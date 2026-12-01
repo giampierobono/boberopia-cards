@@ -2,8 +2,19 @@ import type { CreatureMatch } from './types';
 
 /**
  * The match tiers, highest first. An entity id word sits strictly below an icon keyword,
- * so an explicit icon always beats a word that only happens to be in the id; the catch-all
- * tier (Peeplet's plain `sensor`) sits below both.
+ * so an explicit icon always beats a word that only happens to be in the id.
+ *
+ * The catch-all tier (0.25) sits below every other tier. It is for domains that say little
+ * about the device: Peeplet's plain `sensor` and friends, and Rebootle's plain `button`
+ * (often an appliance's own control). Any real match, even an id word, beats it, and it
+ * still beats nothing, so such an entity gets that creature rather than Blockle.
+ *
+ * One creature does not use these tiers: Rollipede scores 3 for `domain: cover`, the card
+ * type tier, not 2. A cover is a shutter on whatever card shows it, and Rollipede is the only
+ * shutter creature, so a cover keeps it even on a card type another creature owns: at 3 it
+ * ties that creature, and the registry keeps the lower dex number, Rollipede's #004 (only
+ * Breezle, #003, keeps its own fan card). It shipped that way with the covers card before
+ * the tiers existed, and `test/rollipede.test.ts` pins it.
  */
 export const SCORE = {
   cardType: 3,
@@ -16,6 +27,7 @@ export const SCORE = {
 /**
  * What a creature lives on. Scores, highest first (see SCORE): 3 for one of its card
  * types, 2 for a domain or device class, 1 for an icon keyword, 0.5 for an entity id word.
+ * A creature's own `matches()` may add the 0.25 catch-all tier (see SCORE).
  * Generic only: no entity ids or names.
  */
 export interface MatchRules {
