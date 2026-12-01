@@ -171,9 +171,22 @@ export class BoberopiaCoversCard extends CoversCardLogic {
         font-weight: 700;
         overflow-wrap: anywhere;
         border-radius: 6px;
+        position: relative;
         cursor: pointer;
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
+      }
+      /*
+       * The row name is about 18–22px tall; an invisible band centred on it makes the tap target
+       * 40px without moving anything.
+       */
+      .row-name::after {
+        content: '';
+        position: absolute;
+        top: calc(50% - 20px);
+        right: 0;
+        left: 0;
+        height: 40px;
       }
       .row-main {
         display: flex;
@@ -373,6 +386,10 @@ export class BoberopiaCoversCard extends CoversCardLogic {
         font-size: 15px;
         line-height: 1.2;
         white-space: nowrap;
+      }
+      /* The text inside clips with an ellipsis, so the name's hit band is not clipped with it. */
+      .medium .row-name-text {
+        display: block;
         overflow: hidden;
         text-overflow: ellipsis;
       }
@@ -563,9 +580,12 @@ export class BoberopiaCoversCard extends CoversCardLogic {
     });
   }
 
-  private renderRowName(r: CoverRow, name: string): TemplateResult {
+  /** The row name; a tap opens more-info. The medium row clips it, so it carries a `title` there. */
+  private renderRowName(r: CoverRow, name: string, clipped: boolean): TemplateResult {
     const open = () => fireMoreInfo(this, r.entity);
-    return html`<div class="row-name" ${press({ tap: open })}>${name}</div>`;
+    const text = html`<span class="row-name-text">${name}</span>`;
+    const title = clipped ? name : nothing;
+    return html`<div class="row-name" title=${title} ${press({ tap: open })}>${text}</div>`;
   }
 
   /** The big row: the name, the window beside a column of worded buttons, the bar, the toggles. */
@@ -573,7 +593,7 @@ export class BoberopiaCoversCard extends CoversCardLogic {
     const look = coverLook(m);
     const name = this.rowName(r);
     return html`<div class="row ${m.status}">
-      ${this.renderRowName(r, name)}
+      ${this.renderRowName(r, name, false)}
       <div class="row-main">
         ${this.renderWindow(m, look, BIG)} ${this.renderCoverButtons(r, m, name, true)}
       </div>
@@ -588,7 +608,7 @@ export class BoberopiaCoversCard extends CoversCardLogic {
     return html`<div class="row ${m.status}">
       ${this.renderWindow(m, look, MEDIUM)}
       <div class="row-head">
-        ${this.renderRowName(r, name)}<span class="row-value">${mediumValue(m, look)}</span>
+        ${this.renderRowName(r, name, true)}<span class="row-value">${mediumValue(m, look)}</span>
       </div>
       ${this.renderBar(m, look)}
       <div class="row-ctrls">
