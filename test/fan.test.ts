@@ -20,11 +20,17 @@ const mount = (cfg: Record<string, unknown> = {}, h = hass(fan('on'))) =>
   mountCard<BoberopiaFanCard>(TAG, { entity: ID, ...cfg }, h);
 const btns = (c: HTMLElement) => [...root(c).querySelectorAll<HTMLButtonElement>('.brick-btn')];
 const q = (c: HTMLElement, sel: string) => root(c).querySelector<HTMLElement>(sel);
+const fanCss = () =>
+  (BoberopiaFanCard.styles as unknown[])
+    .flat(Infinity as 1)
+    .map(String)
+    .join('\n');
 const creatureOf = (c: HTMLElement) => q(c, '.peek .creature')!;
 const bubble = (c: HTMLElement) => q(c, '.peek-bubble .bubble')!;
 
 afterEach(() => {
   document.body.replaceChildren();
+  vi.useRealTimers();
 });
 
 describe('fan words', () => {
@@ -277,21 +283,62 @@ describe('boberopia-fan', () => {
     expect(q(off, '.wheel')!.classList.contains('spin')).toBe(false);
   });
 
-  it('keeps the pinwheel node across hass updates', async () => {
+  it('keeps the pinwheel node and its phase across hass updates', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(1_000_000_000_000 + 700));
     const c = await mount();
-    const el = q(c, '.wheel');
+    const el = q(c, '.wheel')!;
+    const spinOf = () =>
+      `${el.style.getPropertyValue('--boberopia-spin')}|${el.style.getPropertyValue('--boberopia-spin-delay')}`;
+    const style = spinOf();
+    expect(el.style.getPropertyValue('--boberopia-spin-delay')).toMatch(/^-\d+(\.\d+)?s$/);
+    vi.setSystemTime(new Date(1_000_000_000_000 + 5700));
     c.hass = hass(fan('on', { friendly_name: 'changed' }));
     await c.updateComplete;
     expect(q(c, '.wheel')).toBe(el);
+    expect(spinOf()).toBe(style);
+    // A new speed changes the duration, so the phase is recomputed.
+    c.hass = hass(fan('on', { percentage: 33 }));
+    await c.updateComplete;
+    expect(q(c, '.wheel')).toBe(el);
+    expect(el.style.getPropertyValue('--boberopia-spin')).toBe('1.87s');
+    expect(spinOf()).not.toBe(style);
+    // Off: no delay at all.
+    c.hass = hass(fan('off'));
+    await c.updateComplete;
+    expect(el.style.getPropertyValue('--boberopia-spin-delay')).toBe('');
+  });
+
+  it('the spin delay reaches the turning blades through the animation', () => {
+    expect(fanCss()).toMatch(/animation-delay: var\(--boberopia-spin-delay, 0s\)/);
   });
 
   it('controls wrap on a narrow card instead of overflowing', () => {
-    const css = (BoberopiaFanCard.styles as unknown[])
-      .flat(Infinity as 1)
-      .map(String)
-      .join('\n');
+    const css = fanCss();
     expect(css).toMatch(/\.controls \{[^}]*flex-wrap: wrap/);
+    expect(css).toMatch(/\.speeds \{[^}]*display: grid/);
+    expect(css).toMatch(/\.speeds \{[^}]*flex-basis: 100%/);
+    expect(css).toMatch(
+      /\.speeds \{[^}]*grid-template-columns: repeat\(\s*auto-fit,\s*minmax\(min\(100%, 44px\), 1fr\)\s*\)/,
+    );
     expect(css).toMatch(/\.speeds \.brick-btn \{[^}]*min-width: 0/);
+  });
+
+  it('keeps one speed brick per core step: 10 at a 10% step, 100 at a 1% step', async () => {
+    const ten = await mount(
+      { presets: [] },
+      hass(fan('on', { percentage_step: 10, percentage: 40 })),
+    );
+    const b10 = [...root(ten).querySelectorAll<HTMLButtonElement>('.speeds .brick-btn')];
+    expect(b10).toHaveLength(10);
+    expect(b10.filter((b) => b.classList.contains('lit'))).toHaveLength(4);
+    const hundred = await mount(
+      { presets: [] },
+      hass(fan('on', { percentage_step: 1, percentage: 50 })),
+    );
+    const b100 = [...root(hundred).querySelectorAll<HTMLButtonElement>('.speeds .brick-btn')];
+    expect(b100).toHaveLength(100);
+    expect(b100[49].getAttribute('aria-pressed')).toBe('true');
   });
 
   it('stub type is custom:boberopia-fan', () => {

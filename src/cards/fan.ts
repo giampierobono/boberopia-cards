@@ -197,14 +197,15 @@ export class BoberopiaFanCard extends FanCardLogic {
         flex: 0 0 auto;
         min-width: 84px;
       }
+      /* One brick per core step, wrapping like the terminal twin's segment grid. */
       .speeds {
-        display: flex;
-        flex: 1 1 120px;
-        gap: 6px;
+        display: grid;
+        flex-basis: 100%;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 44px), 1fr));
+        gap: 10px 6px;
         min-width: 0;
       }
       .speeds .brick-btn {
-        flex: 1 1 0;
         min-width: 0;
         padding-inline: 4px;
       }
@@ -226,6 +227,7 @@ export class BoberopiaFanCard extends FanCardLogic {
         .wheel.spin .blades {
           animation: boberopia-fan-spin 2s linear infinite;
           animation-duration: var(--boberopia-spin, 2s);
+          animation-delay: var(--boberopia-spin-delay, 0s);
         }
         @keyframes boberopia-fan-spin {
           from {
@@ -260,10 +262,35 @@ export class BoberopiaFanCard extends FanCardLogic {
     });
   }
 
+  /**
+   * The spin the pinwheel's current animation started with. The negative delay is
+   * computed once per start (off to on, or a new duration) and kept across renders, so a
+   * re-render never restarts the phase and a new speed carries on from the same angle.
+   */
+  private spin?: { spinS: string; delay: string };
+
+  /** Animation delay for the current spin; computed when the spin starts or its duration changes. */
+  private delayFor(on: boolean, spinS: string): string {
+    if (!on) {
+      this.spin = undefined;
+      return '';
+    }
+    if (this.spin?.spinS !== spinS) {
+      const phase = ((Date.now() / 1000) % Number(spinS)).toFixed(2);
+      this.spin = { spinS, delay: `-${phase}s` };
+    }
+    return this.spin.delay;
+  }
+
   private renderWheel(m: FanModel | null): TemplateResult {
     const dead = !m || m.dead;
     const on = !!m?.on;
-    const spin = styleMap({ '--boberopia-spin': `${spinSeconds(m?.pct ?? 0)}s` });
+    const spinS = spinSeconds(m?.pct ?? 0);
+    const delay = this.delayFor(on, spinS);
+    const spin = styleMap({
+      '--boberopia-spin': `${spinS}s`,
+      '--boberopia-spin-delay': delay || undefined,
+    });
     return html`<div class="wheel ${on ? 'spin' : 'off'}" style=${spin} aria-hidden="true">
       <svg viewBox="0 0 100 100">
         <g class="blades">

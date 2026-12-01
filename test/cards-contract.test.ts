@@ -207,6 +207,23 @@ describe('cards contract', () => {
     }
   });
 
+  it('clips the resident track sideways so it never widens the card', () => {
+    for (const type of cardTypes()) {
+      const css = cssOf(type);
+      if (!css.includes('.peek-walker')) continue;
+      const peek = rulesOf(css).filter((r) => r.selector === '.peek');
+      expect(peek.length, type).toBeGreaterThan(0);
+      expect(
+        peek.some((r) => /overflow-x:\s*clip/.test(r.body)),
+        type,
+      ).toBe(true);
+      expect(
+        peek.some((r) => /(?<![\w-])overflow(-y)?:\s*(hidden|clip)/.test(r.body)),
+        type,
+      ).toBe(false);
+    }
+  });
+
   it('keeps brick buttons at least 40px tall', () => {
     for (const type of cardTypes()) {
       const base = rulesOf(cssOf(type)).filter((r) => r.selector === '.brick-btn');

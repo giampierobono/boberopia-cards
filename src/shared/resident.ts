@@ -73,6 +73,9 @@ export const residentStyles = css`
     height: ${CREATURE_H}px;
     z-index: 2;
     pointer-events: none;
+    /* The walker box spills right while parked (translateX(100%)); clip it sideways only,
+       so the z's, the bob and the bubble still rise above the card. */
+    overflow-x: clip;
   }
   .peek-walker {
     width: calc(100% - ${CREATURE_W}px);
