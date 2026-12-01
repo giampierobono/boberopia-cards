@@ -65,6 +65,14 @@ describe('renderEntityHead', () => {
     expect(head.querySelector('svg.creature-head')!.getAttribute('class')).toContain('mood-happy');
   });
 
+  it('passes the entity id to the registry, so its id words can match', () => {
+    const h = hass({
+      'sensor.example_dry_left_time': ent('12', {}, 'sensor.example_dry_left_time'),
+    });
+    const head = mount(renderEntityHead(h, { entity: 'sensor.example_dry_left_time', cardType }));
+    expect(head.dataset.creature).toBe('dampling');
+  });
+
   it('falls back to Blockle, not the badge, when an entity fits no creature', () => {
     const h = hass({ 'sensor.example': ent('12', {}, 'sensor.example') });
     const head = mount(testHead()(h, { entity: 'sensor.example', cardType }));

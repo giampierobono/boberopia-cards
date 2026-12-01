@@ -80,6 +80,7 @@ function pick(
     domain: o.entity?.split('.')[0],
     deviceClass: str(attrs?.device_class),
     icon: str(attrs?.icon),
+    entityId: o.entity,
   });
 }
 

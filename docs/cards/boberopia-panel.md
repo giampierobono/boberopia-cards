@@ -50,7 +50,8 @@ tap_action:
 
 ## What the creature does
 
-- **Fits the device.** It is picked from the entity's domain, device class and icon:
+- **Fits the device.** It is picked from the entity's domain, device class and icon, and
+  from the words of its id (`cook`, `fryer`, `dry`, `tank`, `purifier`, `fan`, `air`, ...):
   Fryble for cooking icons, Dampling for humidifiers and dehumidifiers, Breezle for fans,
   purifiers and air quality, Blockle when nothing fits. `creature` picks one by hand.
 - **Walks only while the appliance works.** While the entity is cooking, drying, running,

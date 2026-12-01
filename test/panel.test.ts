@@ -331,3 +331,20 @@ describe('boberopia-panel actions', () => {
     ]);
   });
 });
+
+describe('boberopia-panel creature from the entity id', () => {
+  it('picks Fryble from a start-cook button with no cooking icon', async () => {
+    const id = 'button.example_start_cook_a';
+    const card = await mount(
+      { title: 'Start', entity: id },
+      hass({ [id]: ent('unknown', {}, id) }),
+    );
+    expect(creatureOf(card)!.getAttribute('aria-label')).toBe('Fryble');
+  });
+
+  it('picks Dampling from a dry time sensor', async () => {
+    const id = 'sensor.example_dry_left_time';
+    const card = await mount({ title: 'Dry', entity: id }, hass({ [id]: ent('12', {}, id) }));
+    expect(creatureOf(card)!.getAttribute('aria-label')).toBe('Dampling');
+  });
+});

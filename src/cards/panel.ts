@@ -202,6 +202,7 @@ export class BoberopiaPanelCard extends PanelCardLogic {
       domain: id.split('.')[0],
       deviceClass: str(attrs?.device_class),
       icon: str(attrs?.icon),
+      entityId: id,
     });
   }
 

@@ -76,6 +76,7 @@ function head(mood: Mood): SVGTemplateResult {
 }
 
 const RULES: MatchRules = {
+  idWords: ['purifier', 'purify', 'fan', 'air'],
   cardTypes: ['fan'],
   domains: ['fan', 'air_quality'],
   deviceClasses: ['aqi', 'pm1', 'pm25', 'pm10', 'volatile_organic_compounds'],

@@ -71,6 +71,7 @@ function head(mood: Mood): SVGTemplateResult {
 }
 
 const RULES: MatchRules = {
+  idWords: ['cook', 'fryer', 'fry', 'oven', 'airfryer'],
   icons: [
     'pot-steam',
     'pot-mix',

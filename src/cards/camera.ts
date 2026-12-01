@@ -345,7 +345,11 @@ export class BoberopiaCameraCard extends CameraCardLogic {
   protected override renderBody(): TemplateResult {
     const m = this.model();
     const look = cameraLook(m);
-    const hootle = creatureFor({ cardType: BoberopiaCameraCard.cardType, domain: 'camera' });
+    const hootle = creatureFor({
+      cardType: BoberopiaCameraCard.cardType,
+      domain: 'camera',
+      entityId: this.config.entity,
+    });
     return html`${renderResident(hootle, look.mood, { walk: false, bubble: look.bubble })}
       <div class="frame">
         <div class="screen">

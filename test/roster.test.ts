@@ -135,3 +135,30 @@ describe('say', () => {
     expect('say' in byId('hootle')).toBe(false);
   });
 });
+
+describe('matching by entity id words', () => {
+  const pick = (entityId: string, extra: CreatureMatch = {}) =>
+    creatureFor({ domain: entityId.split('.')[0], entityId, ...extra }).id;
+
+  it('finds the appliance creature from the object id words', () => {
+    expect(pick('button.example_start_cook_a')).toBe('fryble');
+    expect(pick('sensor.example_dry_left_time')).toBe('dampling');
+    expect(pick('sensor.example_purifier_pm25')).toBe('breezle');
+  });
+
+  it('keeps a device class (2) above an id word (1)', () => {
+    expect(pick('sensor.example_temperature', { deviceClass: 'temperature' })).toBe('thermole');
+    expect(pick('sensor.example_air_temperature', { deviceClass: 'temperature' })).toBe('thermole');
+  });
+
+  it('leaves an id with no creature word as before', () => {
+    expect(pick('sensor.random_value')).toBe('peeplet');
+    expect(creatureFor({ entityId: 'light.random_value' }).id).toBe('blockle');
+  });
+
+  it('matches whole words only, never inside a word or in the domain', () => {
+    expect(pick('sensor.example_drywall')).toBe('peeplet');
+    expect(creatureFor({ entityId: 'fan.example_value' }).id).toBe('blockle');
+    expect(creatureFor({ entityId: 'sensor.example.fryer-power' }).id).toBe('fryble');
+  });
+});

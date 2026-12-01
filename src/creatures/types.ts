@@ -15,6 +15,8 @@ export interface CreatureMatch {
   deviceClass?: string;
   /** The entity's icon, e.g. `mdi:window-shutter`. */
   icon?: string;
+  /** The entity id, e.g. `sensor.example_dry_left_time`; its object id words can match. */
+  entityId?: string;
 }
 
 /**
