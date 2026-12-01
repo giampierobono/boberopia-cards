@@ -147,9 +147,22 @@ export class BoberopiaVacuumCard extends VacuumCardLogic {
     titleStyles,
     css`
       .link {
+        position: relative;
         cursor: pointer;
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
+      }
+      /*
+       * The source link is about 17px tall; an invisible band centred on it makes the tap target
+       * 40px without moving anything.
+       */
+      .link::after {
+        content: '';
+        position: absolute;
+        top: calc(50% - 20px);
+        right: 0;
+        left: 0;
+        height: 40px;
       }
       .vac-main {
         display: flex;
