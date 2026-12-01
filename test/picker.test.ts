@@ -25,6 +25,11 @@ const EXPECTED: readonly (readonly [string, string, string])[] = [
     'A live camera in a brick frame, with Hootle perched on top keeping watch',
   ],
   [
+    'boberopia-control',
+    'Boberopia Control',
+    'A compact control brick with a creature head, the name and its state',
+  ],
+  [
     'boberopia-covers',
     'Boberopia Covers',
     'Shutters with a window that shows their real position, and Rollipede rolling along',
@@ -40,6 +45,16 @@ const EXPECTED: readonly (readonly [string, string, string])[] = [
     'Gauges as energy bars with warn and bad thresholds, and Peeplet keeping watch',
   ],
   [
+    'boberopia-kv',
+    'Boberopia Key/Value',
+    'Labels and values in rows with a creature head; tap a row to open its entity',
+  ],
+  [
+    'boberopia-number',
+    'Boberopia Number',
+    'A stepper with − and + bricks and a creature head for number entities',
+  ],
+  [
     'boberopia-panel',
     'Boberopia Panel',
     'A free-form text panel with live markup, and the appliance creature living on it',
@@ -48,6 +63,11 @@ const EXPECTED: readonly (readonly [string, string, string])[] = [
     'boberopia-restart-button',
     'Boberopia Restart Button',
     'A container restart brick with Rebootle, its live state, cpu, memory and uptime',
+  ],
+  [
+    'boberopia-select',
+    'Boberopia Select',
+    'A wrapping row of option bricks with a creature head; the current one is butter',
   ],
   [
     'boberopia-setpoint',

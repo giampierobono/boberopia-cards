@@ -19,6 +19,10 @@ pastel bricks on top of the public `bober-core` library. This project is a work 
 | [`boberopia-action`](docs/cards/boberopia-action.md)                 | the device's head     | A small command brick that squashes when pressed                              |
 | [`boberopia-button`](docs/cards/boberopia-button.md)                 | the device's head     | A touch brick, butter while its entity is on                                  |
 | [`boberopia-restart-button`](docs/cards/boberopia-restart-button.md) | #014 Rebootle         | A container restart brick with its live state, cpu, memory and uptime         |
+| [`boberopia-control`](docs/cards/boberopia-control.md)               | the device's head     | A compact control brick with the name and the state in a pill                 |
+| [`boberopia-number`](docs/cards/boberopia-number.md)                 | the device's head     | A stepper: − and + bricks around the value                                    |
+| [`boberopia-select`](docs/cards/boberopia-select.md)                 | the device's head     | A wrapping row of option bricks, the current one butter                       |
+| [`boberopia-kv`](docs/cards/boberopia-kv.md)                         | the first row's head  | Labels and values in rows; a tap opens a row's entity                         |
 
 ### `boberopia-covers`
 
@@ -95,6 +99,27 @@ details and an example.
 Options: `name`, `icon`, `container_name`, `containers_entity`, `stats_entity`, `icon_color`,
 `border_color`, `tap_action`, `hold_action` and an optional `creature` override. See
 [the card doc](docs/cards/boberopia-restart-button.md) for the details and an example.
+
+### `boberopia-control`
+
+Options: `entity` (required), `name`, `icon`, `tap_action`, `hold_action` and an optional
+`creature` override. See [the card doc](docs/cards/boberopia-control.md) for the details and an
+example.
+
+### `boberopia-number`
+
+Options: `entity`, `name`, `step` and an optional `creature` override. See
+[the card doc](docs/cards/boberopia-number.md) for the details and an example.
+
+### `boberopia-select`
+
+Options: `entity`, `name`, `options`, `min` and an optional `creature` override. See
+[the card doc](docs/cards/boberopia-select.md) for the details and an example.
+
+### `boberopia-kv`
+
+Options: `title`, `source`, `rows` and an optional `creature` override for the first row's head.
+See [the card doc](docs/cards/boberopia-kv.md) for the details and an example.
 
 ## Font
 
