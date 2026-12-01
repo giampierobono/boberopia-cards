@@ -63,16 +63,14 @@ function checkCard(card, where) {
   if (type.startsWith('custom:bober-terminal-')) {
     throw new Error(`${where}: ${type} is a bober-terminal card; rename it to custom:boberopia-*`);
   }
-  if (type.startsWith('custom:') && !type.startsWith('custom:boberopia-')) {
-    throw new Error(`${where}: ${type} is not a Boberopia or core card`);
-  }
   if (Array.isArray(card.cards)) card.cards.forEach((c, i) => checkCard(c, `${where}.cards[${i}]`));
   if (card.card !== undefined) checkCard(card.card, `${where}.card`);
 }
 
 /**
- * Checks the preview document: views, each with a cards list, and only
- * `custom:boberopia-*` or core card types.
+ * Checks the preview document: views, each with a `cards` list, a `sections` list whose
+ * sections have `cards`, or both. Every card type is allowed except a leftover
+ * `custom:bober-terminal-*`, which would load the terminal set instead.
  * @param {unknown} doc
  */
 export function validatePreview(doc) {
@@ -80,10 +78,21 @@ export function validatePreview(doc) {
     throw new Error('the preview needs a non-empty views list');
   }
   doc.views.forEach((view, v) => {
-    if (!isObject(view) || !Array.isArray(view.cards)) {
-      throw new Error(`views[${v}]: needs a cards list`);
+    const hasCards = isObject(view) && Array.isArray(view.cards);
+    const hasSections = isObject(view) && Array.isArray(view.sections);
+    if (!hasCards && !hasSections) {
+      throw new Error(`views[${v}]: needs a cards or sections list`);
     }
-    view.cards.forEach((c, i) => checkCard(c, `views[${v}].cards[${i}]`));
+    if (hasCards) view.cards.forEach((c, i) => checkCard(c, `views[${v}].cards[${i}]`));
+    if (hasSections) {
+      view.sections.forEach((section, s) => {
+        const where = `views[${v}].sections[${s}]`;
+        if (!isObject(section) || !Array.isArray(section.cards)) {
+          throw new Error(`${where}: needs a cards list`);
+        }
+        section.cards.forEach((c, i) => checkCard(c, `${where}.cards[${i}]`));
+      });
+    }
   });
 }
 

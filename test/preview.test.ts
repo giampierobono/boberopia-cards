@@ -15,7 +15,7 @@ const doc = () => ({
     {
       title: 'Boberopia',
       path: 'home',
-      cards: [{ type: 'custom:boberopia-covers', rows: [{ entity: 'cover.living_room' }] }],
+      cards: [{ type: 'custom:boberopia-covers', rows: [{ entity: 'cover.example' }] }],
     },
   ],
 });
@@ -59,10 +59,48 @@ describe('validatePreview', () => {
     expect(() => validatePreview(d)).not.toThrow();
   });
 
-  it('refuses a third-party custom card', () => {
+  it('allows a third-party custom card', () => {
     const d = doc();
     d.views[0].cards.push({ type: 'custom:button-card' } as never);
-    expect(() => validatePreview(d)).toThrow(/button-card/);
+    expect(() => validatePreview(d)).not.toThrow();
+  });
+
+  it('accepts a sections view and checks the cards inside it', () => {
+    const d = {
+      views: [
+        {
+          type: 'sections',
+          sections: [
+            { type: 'grid', cards: [{ type: 'custom:boberopia-covers' }, { type: 'tile' }] },
+            { type: 'grid', cards: [{ type: 'custom:button-card' }] },
+          ],
+        },
+      ],
+    };
+    expect(() => validatePreview(d)).not.toThrow();
+  });
+
+  it('still refuses a bober-terminal card inside a section, nested or not', () => {
+    const flat = { views: [{ sections: [{ cards: [{ type: 'custom:bober-terminal-covers' }] }] }] };
+    expect(() => validatePreview(flat)).toThrow(/sections\[0\]\.cards\[0\].*bober-terminal/);
+    const nested = {
+      views: [
+        {
+          sections: [
+            {
+              cards: [{ type: 'vertical-stack', cards: [{ type: 'custom:bober-terminal-tile' }] }],
+            },
+          ],
+        },
+      ],
+    };
+    expect(() => validatePreview(nested)).toThrow(/bober-terminal/);
+  });
+
+  it('refuses a section without a cards list', () => {
+    expect(() => validatePreview({ views: [{ sections: [{ type: 'grid' }] }] })).toThrow(
+      /sections\[0\].*cards/,
+    );
   });
 
   it('refuses a document without views', () => {
