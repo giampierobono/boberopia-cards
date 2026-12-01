@@ -1,12 +1,14 @@
 import type { StrategyCopy } from 'bober-core/strategy/view';
 
+import { sentence } from '../shared/words';
+
 /** Every word of the `custom:boberopia` dashboard, in the set's gentle voice. */
 export const BOBEROPIA_COPY: StrategyCopy = {
   prompt: 'Welcome home',
   homeTitle: 'Home',
   otherName: 'Other',
   homeCommand: 'Everything at a glance',
-  groupCommand: (id) => (id === 'other' ? 'Odds and ends' : `Inside ${id}`),
+  groupCommand: (id) => (id === 'other' ? 'Odds and ends' : `Inside ${sentence(id)}`),
   sections: {
     controls: 'Switches and lights',
     climate: 'Climate',
