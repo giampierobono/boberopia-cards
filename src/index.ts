@@ -25,6 +25,7 @@ import './cards/tile';
 import './cards/uplink';
 import './cards/vacuum';
 import './cards/wg-peers';
+import './strategy/dashboard';
 
 import { ensureFont } from './shared/font';
 

@@ -179,6 +179,12 @@ example.
 Options: `entity`, `title`, `rows`, `quiet` and an optional `creature` override. See
 [the card doc](docs/cards/boberopia-event-log.md) for the details and an example.
 
+## Strategy
+
+Pick **Boberopia** when you add a dashboard (Settings, Dashboards, Add dashboard) and get a Home
+view, one view per area and an Other view, all built from your devices with these cards. See
+[the strategy doc](docs/strategy.md) for what it generates and its one option, `prompt`.
+
 ## Font
 
 The cards bundle Fredoka, copyright 2016 The Fredoka Project Authors, under the
