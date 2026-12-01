@@ -276,8 +276,9 @@ export class BoberopiaFanCard extends FanCardLogic {
 
   /**
    * The spin the pinwheel's current animation started with. The negative delay is
-   * computed once per start (off to on, or a new duration) and kept across renders, so a
-   * re-render never restarts the phase and a new speed carries on from the same angle.
+   * computed once per start (off to on, or a new duration) from the wall clock and kept
+   * across renders, so a re-render at the same speed never restarts the phase. A new speed
+   * takes a fresh phase, so the wheel may jump to another angle when the speed changes.
    */
   private spin?: { spinS: string; delay: string };
 
