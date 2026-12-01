@@ -1,29 +1,20 @@
 import { nothing, svg, type SVGTemplateResult } from 'lit';
 
 import { v } from '../shared/palette';
+import { CHEEK, GREY, GREY_DARK, INK, n, OUTLINE, zee } from './art';
 import { registerCreature } from './registry';
 import type { Creature, Mood } from './types';
 
 /*
  * Blockle (#000), the fallback creature: a small cream brick with two studs on top, a
  * leaf sprout between them and stubby feet. Only its face changes with the mood, and it
- * turns grey when offline.
+ * turns grey when offline. Colours follow the rule in ./art.
  */
 
-/** The outline and face lines (the art contract's fixed hexes). Theme-able colours go in
- * `style`, not in presentation attributes, so the theme variables resolve in every browser. */
-const OUTLINE = '#5A4636';
-const INK = '#4A3828';
 /** The cream brick. */
 const BRICK = '#FBE5BE';
-/** Every offline creature is this grey. */
-const GREY = '#D9D2C8';
-const GREY_DARK = '#BDB4A8';
-/** The open mouth and the sleepy "z". */
+/** The open mouth. */
 const MOUTH = '#E06A5A';
-
-/** Rounds to two decimals so the path data stays short. */
-const n = (x: number): number => Math.round(x * 100) / 100;
 
 /** Where a face sits and how big it is: centre x, eye line y, scale. */
 interface FaceBox {
@@ -57,8 +48,8 @@ function face(mood: Mood, f: FaceBox): SVGTemplateResult {
   const cheeks =
     mood === 'offline'
       ? nothing
-      : svg`<circle cx=${n(x - 16 * k)} cy=${n(y + 6 * k)} r=${n(3.5 * k)} style="fill: ${v('cheek')}"></circle>
-          <circle cx=${n(x + 16 * k)} cy=${n(y + 6 * k)} r=${n(3.5 * k)} style="fill: ${v('cheek')}"></circle>`;
+      : svg`<circle cx=${n(x - 16 * k)} cy=${n(y + 6 * k)} r=${n(3.5 * k)} style="fill: ${CHEEK}"></circle>
+          <circle cx=${n(x + 16 * k)} cy=${n(y + 6 * k)} r=${n(3.5 * k)} style="fill: ${CHEEK}"></circle>`;
 
   switch (mood) {
     case 'happy':
@@ -111,12 +102,6 @@ function colours(mood: Mood): { brick: string; leaf: string; leafDark: string } 
     ? { brick: GREY, leaf: GREY_DARK, leafDark: GREY_DARK }
     : { brick: BRICK, leaf: v('leaf'), leafDark: v('leafDark') };
 }
-
-/** The "z" of a sleeping creature, drawn with paths, at (x, y) with height h. */
-const zee = (x: number, y: number, h: number, w: number): SVGTemplateResult =>
-  svg`<path d="M${n(x)} ${n(y)} L${n(x + h)} ${n(y)} L${n(x)} ${n(y + h)} L${n(x + h)} ${n(y + h)}"
-    fill="none" style="stroke: ${v('muted')}" stroke-width=${w} stroke-linecap="round"
-    stroke-linejoin="round"></path>`;
 
 /** A sweat drop with its tip at (x, y), height h. */
 const drop = (x: number, y: number, h: number, w: number): SVGTemplateResult =>
