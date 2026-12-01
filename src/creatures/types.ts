@@ -1,0 +1,46 @@
+import type { SVGTemplateResult } from 'lit';
+
+import type { TypeTag } from '../shared/palette';
+
+/** How a creature feels; it follows the device state (see moodForState). */
+export type Mood = 'happy' | 'busy' | 'asleep' | 'worried' | 'offline';
+
+/** What a card knows about its device, used to pick the creature that lives on it. */
+export interface CreatureMatch {
+  /** The card type without the `custom:boberopia-` prefix, e.g. `cover`. */
+  cardType?: string;
+  /** The entity domain, e.g. `cover`. */
+  domain?: string;
+  /** The entity's `device_class`, e.g. `shutter`. */
+  deviceClass?: string;
+  /** The entity's icon, e.g. `mdi:window-shutter`. */
+  icon?: string;
+}
+
+/**
+ * A creature: its dex entry and its art.
+ *
+ * Art contract:
+ * - `body` draws into `viewBox="0 0 96 72"` and `head` into `viewBox="0 0 32 32"`; the
+ *   render helpers supply the `<svg>` element, the art supplies only its shapes;
+ * - fills come from PALETTE via v(), or are literal sketch hexes;
+ * - the outline is `#5A4636`, stroke width 3 on the body and 2 on the head;
+ * - the offline art is grey (`#D9D2C8`);
+ * - no `<image>`, no `href`, no external URL and no text elements.
+ */
+export interface Creature {
+  /** A stable, unique, lowercase id, e.g. `blockle`. */
+  readonly id: string;
+  /** The unique dex number; shown as `#000`. */
+  readonly dexNo: number;
+  readonly name: string;
+  readonly tag: TypeTag;
+  /** One line about the creature, shown as a card subtitle. */
+  readonly blurb: string;
+  /** The full creature. `pose` carries creature-specific values, e.g. a cover position. */
+  body(mood: Mood, pose?: Record<string, number>): SVGTemplateResult;
+  /** The face alone, small enough for a row or a chip. */
+  head(mood: Mood): SVGTemplateResult;
+  /** How well this creature fits the device: 0 means no match, higher wins. */
+  matches(m: CreatureMatch): number;
+}

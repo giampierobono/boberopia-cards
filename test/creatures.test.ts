@@ -1,0 +1,108 @@
+import '../src/creatures/index';
+
+import { html, render, type SVGTemplateResult, type TemplateResult } from 'lit';
+import { describe, expect, it } from 'vitest';
+
+import { allCreatures } from '../src/creatures/registry';
+import { renderCreature, renderHead } from '../src/creatures/render';
+import type { Mood } from '../src/creatures/types';
+
+const MOODS: readonly Mood[] = ['happy', 'busy', 'asleep', 'worried', 'offline'];
+
+/** Draws raw creature art inside an svg with the given viewBox. */
+const drawn = (viewBox: string, art: SVGTemplateResult): SVGSVGElement =>
+  mount(html`<svg viewBox=${viewBox}>${art}</svg>`);
+
+function mount(t: TemplateResult): SVGSVGElement {
+  const host = document.createElement('div');
+  render(t, host);
+  return host.querySelector('svg')!;
+}
+
+const creatures = allCreatures();
+
+describe('creatures', () => {
+  it('include Blockle as #000', () => {
+    expect(creatures.find((c) => c.dexNo === 0)?.id).toBe('blockle');
+  });
+
+  it('have unique ids, names and dexNos', () => {
+    const uniq = (xs: unknown[]): number => new Set(xs).size;
+    expect(uniq(creatures.map((c) => c.id))).toBe(creatures.length);
+    expect(uniq(creatures.map((c) => c.name))).toBe(creatures.length);
+    expect(uniq(creatures.map((c) => c.dexNo))).toBe(creatures.length);
+  });
+
+  describe.each(creatures.map((c) => [c.name, c] as const))('%s', (_name, c) => {
+    it.each(MOODS)('draws a safe body and head when %s', (mood) => {
+      for (const [box, el] of [
+        ['0 0 96 72', mount(renderCreature(c, mood))],
+        ['0 0 32 32', mount(renderHead(c, mood))],
+        ['0 0 96 72', drawn('0 0 96 72', c.body(mood))],
+      ] as const) {
+        expect(el.getAttribute('viewBox')).toBe(box);
+        const markup = el.outerHTML;
+        expect(el.children.length).toBeGreaterThan(0);
+        expect(markup).not.toMatch(/<image/i);
+        expect(markup).not.toMatch(/href/i);
+        expect(markup).not.toMatch(/http/i);
+        expect(markup).not.toMatch(/<text/i);
+        expect(markup).not.toMatch(/<foreignObject/i);
+      }
+    });
+
+    it('turns grey when offline', () => {
+      expect(mount(renderCreature(c, 'offline')).outerHTML).toContain('#D9D2C8');
+      expect(mount(renderHead(c, 'offline')).outerHTML).toContain('#D9D2C8');
+    });
+
+    it('carries the mood class', () => {
+      for (const mood of MOODS) {
+        const el = mount(renderCreature(c, mood));
+        expect(el.classList.contains('creature')).toBe(true);
+        expect(el.classList.contains(`mood-${mood}`)).toBe(true);
+      }
+    });
+
+    it('is an image with a label, and hidden without one', () => {
+      const labelled = mount(renderCreature(c, 'happy', { label: 'A happy creature' }));
+      expect(labelled.getAttribute('role')).toBe('img');
+      expect(labelled.getAttribute('aria-label')).toBe('A happy creature');
+      expect(labelled.hasAttribute('aria-hidden')).toBe(false);
+      const hidden = mount(renderCreature(c, 'happy'));
+      expect(hidden.getAttribute('aria-hidden')).toBe('true');
+      expect(hidden.hasAttribute('role')).toBe(false);
+      expect(mount(renderHead(c, 'happy')).getAttribute('aria-hidden')).toBe('true');
+    });
+  });
+});
+
+describe('render helpers', () => {
+  const c = allCreatures()[0];
+
+  it('size the body 96 wide by default, keeping the 4:3 box', () => {
+    const el = mount(renderCreature(c, 'happy'));
+    expect(el.getAttribute('width')).toBe('96');
+    expect(el.getAttribute('height')).toBe('72');
+    const big = mount(renderCreature(c, 'happy', { size: 128 }));
+    expect(big.getAttribute('width')).toBe('128');
+    expect(big.getAttribute('height')).toBe('96');
+  });
+
+  it('size the head 28 by default', () => {
+    const el = mount(renderHead(c, 'happy'));
+    expect(el.getAttribute('width')).toBe('28');
+    expect(el.getAttribute('height')).toBe('28');
+    expect(mount(renderHead(c, 'happy', 40)).getAttribute('width')).toBe('40');
+  });
+
+  it('bob only an awake creature when idle', () => {
+    for (const mood of ['happy', 'busy', 'worried'] as const) {
+      expect(mount(renderCreature(c, mood, { idle: true })).classList.contains('idle')).toBe(true);
+    }
+    for (const mood of ['asleep', 'offline'] as const) {
+      expect(mount(renderCreature(c, mood, { idle: true })).classList.contains('idle')).toBe(false);
+    }
+    expect(mount(renderCreature(c, 'happy')).classList.contains('idle')).toBe(false);
+  });
+});
