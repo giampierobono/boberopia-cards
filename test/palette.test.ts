@@ -13,6 +13,7 @@ describe('palette', () => {
     expect(v('card')).toBe('var(--boberopia-card, #FFF8EC)');
     expect(v('skyLight')).toBe('var(--boberopia-sky-light, #E4F6FD)');
     expect(v('leafDark')).toBe('var(--boberopia-leaf-dark, #B5DC8A)');
+    expect(v('skyDark')).toBe('var(--boberopia-sky-dark, #2F7FB5)');
   });
 
   it('has the full token set', () => {
@@ -33,6 +34,7 @@ describe('palette', () => {
         'alert',
         'sky',
         'skyLight',
+        'skyDark',
         'wood',
         'leaf',
         'leafDark',

@@ -25,6 +25,8 @@ const HEX = {
   // Garden decorations: sky, window wood, leaves and the creatures' blush.
   sky: '#A9DCF5',
   skyLight: '#E4F6FD',
+  // A deep sky blue that reads on cream (4.1:1): the terminal's cyan text and icons.
+  skyDark: '#2F7FB5',
   wood: '#C8956A',
   leaf: '#C8E6A0',
   leafDark: '#B5DC8A',
