@@ -7,44 +7,32 @@ import { registerCreature } from './registry';
 import type { Creature, CreatureMatch, Mood } from './types';
 
 /*
- * Peeplet (#009), the measuring creature: a little flower whose round head is a gauge.
- * Sunny petals ring a cream dial with a red end zone; the needle is its stamen, a line
- * with a round tip, and its face sits on the dial below. It stands on a short green
- * stalk body with two leaf arms. The needle follows `pose.value` (0 left, 1 right);
- * without it the needle points up, and swings into the red when worried.
+ * Peeplet (#009), the measuring seedling: a plump pea-green bean with a big cream gauge
+ * window on its tummy (ticks, a red end zone and a needle), one curled fern frond for an
+ * antenna, tiny leaf arms and leaf feet. On the small head the gauge becomes a half-dial
+ * visor above its eyes. The needle follows `pose.value` (0 left, 1 right); without it
+ * the needle points up, and swings into the red when worried.
  */
 
-const PETAL = '#FFD66B';
-const DIAL = '#FFF8EC';
-const STALK = '#8CCB78';
-const LEAF = '#B4E09A';
-const FOOT = '#6FAE5E';
+const BEAN = '#A9DC9A';
+const FROND = '#5E9F4E';
+const LEAF = '#7FC46E';
+const WINDOW = '#FFF8EC';
 const RED = '#E8655A';
-const ANTHER = '#F08A4B';
 const TICK = '#B8A898';
 
 interface Colours {
-  readonly petal: string;
-  readonly dial: string;
-  readonly stalk: string;
+  readonly bean: string;
+  readonly frond: string;
   readonly leaf: string;
-  readonly foot: string;
+  readonly window: string;
   readonly red: string;
-  readonly anther: string;
 }
 
 const colours = (mood: Mood): Colours =>
   mood === 'offline'
-    ? {
-        petal: GREY_DARK,
-        dial: GREY,
-        stalk: GREY_DARK,
-        leaf: GREY,
-        foot: GREY_DARK,
-        red: GREY_DARK,
-        anther: GREY_DARK,
-      }
-    : { petal: PETAL, dial: DIAL, stalk: STALK, leaf: LEAF, foot: FOOT, red: RED, anther: ANTHER };
+    ? { bean: GREY, frond: GREY_DARK, leaf: GREY_DARK, window: GREY, red: GREY_DARK }
+    : { bean: BEAN, frond: FROND, leaf: LEAF, window: WINDOW, red: RED };
 
 /** The needle position 0..1. */
 function needle(mood: Mood, pose?: Record<string, number>): number {
@@ -59,33 +47,11 @@ const at = (cx: number, cy: number, r: number, t: number): [number, number] => {
   return [n(cx + Math.cos(a) * r), n(cy - Math.sin(a) * r)];
 };
 
-/** The ring of petals around (cx, cy): `count` petals at distance d, size rx by ry. */
-function petals(
-  c: Colours,
-  cx: number,
-  cy: number,
-  d: number,
-  rx: number,
-  ry: number,
-  w: number,
-): SVGTemplateResult {
-  const count = 10;
-  return svg`${Array.from({ length: count }, (_, i) => {
-    const deg = (360 / count) * i;
-    const a = (deg * Math.PI) / 180;
-    const px = n(cx + Math.cos(a) * d);
-    const py = n(cy + Math.sin(a) * d);
-    return svg`<ellipse cx=${px} cy=${py} rx=${rx} ry=${ry} transform="rotate(${n(deg + 90)} ${px} ${py})"
-      fill=${c.petal} stroke=${OUTLINE} stroke-width=${w}></ellipse>`;
-  })}`;
-}
-
 /**
- * The dial face: the cream disc, the red end zone and the stamen needle. The gauge sits
- * in the upper part (pivot `lift` above the centre) so the face below stays clear;
- * `ticks` adds the scale marks, left out on the small head.
+ * The gauge on a half-dial pivoting at (cx, cy) with radius r: the red end zone, the
+ * ticks (when asked) and the needle. The window behind it is drawn by the caller.
  */
-function dial(
+function gauge(
   c: Colours,
   cx: number,
   cy: number,
@@ -94,59 +60,75 @@ function dial(
   w: number,
   ticks: boolean,
 ): SVGTemplateResult {
-  const py = n(cy - r * 0.22);
-  const marks = [0, 0.25, 0.5, 0.75]
+  const marks = [0, 0.25, 0.5, 0.75, 1]
     .map((p) => {
-      const [x1, y1] = at(cx, py, r * 0.6, p);
-      const [x2, y2] = at(cx, py, r * 0.74, p);
+      const [x1, y1] = at(cx, cy, r * 0.72, p);
+      const [x2, y2] = at(cx, cy, r * 0.92, p);
       return `M${x1} ${y1} L${x2} ${y2}`;
     })
     .join(' ');
-  const [z1x, z1y] = at(cx, py, r * 0.67, 0.78);
-  const [z2x, z2y] = at(cx, py, r * 0.67, 1);
-  const [nx, ny] = at(cx, py, r * 0.5, t);
-  return svg`<circle cx=${cx} cy=${cy} r=${r} fill=${c.dial} stroke=${OUTLINE} stroke-width=${w}></circle>
-    ${ticks ? stroke(marks, n(w * 0.55), TICK) : nothing}
-    <path d="M${z1x} ${z1y} A${n(r * 0.67)} ${n(r * 0.67)} 0 0 1 ${z2x} ${z2y}" fill="none"
-      stroke=${c.red} stroke-width=${n(w * 0.9)} stroke-linecap="round"></path>
-    ${stroke(`M${cx} ${py} L${nx} ${ny}`, n(w * 0.7), INK)}
-    <circle cx=${nx} cy=${ny} r=${n(w * 0.7)} fill=${c.anther} stroke=${OUTLINE}
-      stroke-width=${n(w * 0.4)}></circle>
-    <circle cx=${cx} cy=${py} r=${n(w * 0.55)} fill=${INK}></circle>`;
+  const [z1x, z1y] = at(cx, cy, r * 0.84, 0.75);
+  const [z2x, z2y] = at(cx, cy, r * 0.84, 1);
+  const [nx, ny] = at(cx, cy, r * 0.78, t);
+  return svg`${ticks ? stroke(marks, n(w * 0.6), TICK) : nothing}
+    <path d="M${z1x} ${z1y} A${n(r * 0.84)} ${n(r * 0.84)} 0 0 1 ${z2x} ${z2y}" fill="none"
+      stroke=${c.red} stroke-width=${n(w * 1.1)} stroke-linecap="round"></path>
+    ${stroke(`M${cx} ${cy} L${nx} ${ny}`, w, INK)}
+    <circle cx=${cx} cy=${cy} r=${n(w * 0.95)} fill=${INK}></circle>`;
 }
+
+/** A small leaf centred on (x, y), length l, turned by `deg`. */
+const leaf = (
+  fill: string,
+  x: number,
+  y: number,
+  l: number,
+  deg: number,
+  w: number,
+  cls = '',
+): SVGTemplateResult =>
+  svg`<path class=${cls || nothing} transform="translate(${x} ${y}) rotate(${deg})"
+    d="M${-l / 2} 0 Q0 ${n(-l * 0.42)} ${l / 2} 0 Q0 ${n(l * 0.42)} ${-l / 2} 0 Z" fill=${fill}
+    stroke=${OUTLINE} stroke-width=${w} stroke-linejoin="round"></path>`;
+
+/** The curled fern frond: a stem rising from (x, y) that rolls into a fiddlehead, scale k. */
+const frond = (c: Colours, x: number, y: number, k: number, w: number): SVGTemplateResult =>
+  svg`<g transform="translate(${x} ${y}) scale(${k})">
+    ${stroke('M0 0 C-1 -7 1 -13 7 -15 C12 -16.5 15 -12.5 12.5 -9.5 C10.5 -7.5 7.5 -9 8.5 -11.5', w / k, OUTLINE)}
+    ${stroke('M0 0 C-1 -7 1 -13 7 -15 C12 -16.5 15 -12.5 12.5 -9.5 C10.5 -7.5 7.5 -9 8.5 -11.5', n((w / k) * 0.45), c.frond)}
+  </g>`;
 
 function body(mood: Mood, pose?: Record<string, number>): SVGTemplateResult {
   const c = colours(mood);
   return svg`
-    <rect class="creature-foot-a" x="37" y="59" width="10" height="8" rx="3.5" fill=${c.foot}
-      stroke=${OUTLINE} stroke-width="2"></rect>
-    <rect class="creature-foot-b" x="49" y="59" width="10" height="8" rx="3.5" fill=${c.foot}
-      stroke=${OUTLINE} stroke-width="2"></rect>
-    <path d="M41 51 C35 54 27 51 24 44 C31 41 38 44 41 51 Z" fill=${c.leaf} stroke=${OUTLINE}
-      stroke-width="2.5" stroke-linejoin="round"></path>
-    <path d="M55 51 C61 54 69 51 72 44 C65 41 58 44 55 51 Z" fill=${c.leaf} stroke=${OUTLINE}
-      stroke-width="2.5" stroke-linejoin="round"></path>
-    <rect x="40" y="38" width="16" height="23" rx="7" fill=${c.stalk} stroke=${OUTLINE}
-      stroke-width="3"></rect>
-    ${petals(c, 48, 25, 15.5, 5, 7.5, 2.5)}
-    ${dial(c, 48, 25, 14, needle(mood, pose), 3, true)}
-    ${face(mood, { x: 48, y: 31, k: 0.62, lw: 2.2 }, { dx: 9, my: 6, cheekDx: 16, busy: 'oh', smile: 'line' })}
-    ${mood === 'busy' ? stroke('M78 18 Q82 22 78 26 M83 14 Q89 22 83 30', 2.2, FOOT) : nothing}
-    ${mood === 'asleep' ? svg`${zee(76, 8, 6, 2.3)}${zee(85, 1, 4.5, 1.8)}` : nothing}
-    ${mood === 'worried' ? sweat(76, 30, 11, 2) : nothing}
+    ${leaf(c.leaf, 38, 64, 13, -12, 2, 'creature-foot-a')}
+    ${leaf(c.leaf, 58, 64, 13, 12, 2, 'creature-foot-b')}
+    ${leaf(c.leaf, 19.5, 45, 11, -35, 2)}
+    ${leaf(c.leaf, 76.5, 45, 11, 35, 2)}
+    ${frond(c, 47, 21, 1, 3)}
+    <ellipse cx="48" cy="42" rx="27" ry="21.5" fill=${c.bean} stroke=${OUTLINE} stroke-width="3"></ellipse>
+    ${mood === 'offline' ? nothing : svg`<path d="M28 31 Q31 25.5 37 23.5" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.75"></path>`}
+    <path d="M31 57 L31 50 A17 17 0 0 1 65 50 L65 57 Q65 59 63 59 L33 59 Q31 59 31 57 Z"
+      fill=${c.window} stroke=${OUTLINE} stroke-width="2.5" stroke-linejoin="round"></path>
+    ${gauge(c, 48, 55, 14, needle(mood, pose), 2.2, true)}
+    ${face(mood, { x: 48, y: 30, k: 0.68, lw: 2.3 }, { dx: 11, my: 5.2, cheekDx: 21, busy: 'oh', smile: 'line' })}
+    ${mood === 'busy' ? stroke('M82 24 Q86 28 82 32 M87 20 Q93 28 87 36', 2.2, FROND) : nothing}
+    ${mood === 'asleep' ? svg`${zee(72, 9, 6.5, 2.3)}${zee(82, 1.5, 4.5, 1.8)}` : nothing}
+    ${mood === 'worried' ? sweat(79, 22, 11, 2) : nothing}
   `;
 }
 
 function head(mood: Mood): SVGTemplateResult {
   const c = colours(mood);
   return svg`
-    <rect x="13" y="22" width="6" height="9" rx="2.5" fill=${c.stalk} stroke=${OUTLINE}
-      stroke-width="1.6"></rect>
-    ${petals(c, 16, 13.5, 9, 3, 4.3, 1.5)}
-    ${dial(c, 16, 13.5, 8.5, needle(mood), 1.6, false)}
-    ${face(mood, { x: 16, y: 17, k: 0.42, lw: 1.4 }, { dx: 9, my: 5.5, cheekDx: 15, busy: 'oh', smile: 'line' })}
-    ${mood === 'asleep' ? zee(26.5, 22, 4, 1.5) : nothing}
-    ${mood === 'worried' ? sweat(28.5, 21, 6, 1.2) : nothing}
+    ${frond(c, 16, 7, 0.42, 1.6)}
+    <circle cx="16" cy="18.5" r="12.5" fill=${c.bean} stroke=${OUTLINE} stroke-width="2"></circle>
+    <path d="M7 16 A9 9 0 0 1 25 16 Z" fill=${c.window} stroke=${OUTLINE} stroke-width="1.5"
+      stroke-linejoin="round"></path>
+    ${gauge(c, 16, 16, 8, needle(mood), 1.4, false)}
+    ${face(mood, { x: 16, y: 21, k: 0.48, lw: 1.5 }, { dx: 10, my: 5.5, cheekDx: 18, busy: 'oh', smile: 'line' })}
+    ${mood === 'asleep' ? zee(26.5, 0.5, 4, 1.5) : nothing}
+    ${mood === 'worried' ? sweat(29.5, 4, 6, 1.2) : nothing}
   `;
 }
 

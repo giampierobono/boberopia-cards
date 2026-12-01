@@ -32,7 +32,7 @@ const colours = (mood: Mood): Colours =>
 function body(mood: Mood): SVGTemplateResult {
   const c = colours(mood);
   return svg`
-    ${mood === 'busy' ? svg`${stroke('M40 16 q-4.5 -4 0 -8 q4.5 -4 0 -8', 2.5, STEAM)}${stroke('M56 16 q4.5 -4 0 -8 q-4.5 -4 0 -8', 2.5, STEAM)}` : nothing}
+    ${mood === 'busy' ? svg`${stroke('M40 18 q-4.5 -4 0 -8 q4.5 -4 0 -8', 2.5, STEAM)}${stroke('M56 18 q4.5 -4 0 -8 q-4.5 -4 0 -8', 2.5, STEAM)}` : nothing}
     <rect class="creature-foot-a" x="30" y="58" width="11" height="9" rx="3" fill=${OUTLINE}></rect>
     <rect class="creature-foot-b" x="55" y="58" width="11" height="9" rx="3" fill=${OUTLINE}></rect>
     <rect x="13" y="35" width="10" height="12" rx="4" fill=${c.lid} stroke=${OUTLINE} stroke-width="3"></rect>
