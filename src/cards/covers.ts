@@ -31,14 +31,29 @@ import { renderBubble, renderEnergyBar, renderIdentity } from '../shared/ui';
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
 
-/** The window: its outer box, the wood frame and so the glass height. */
-const WINDOW_W = 120;
-const WINDOW_H = 84;
-const FRAME = 5;
-const GLASS_H = WINDOW_H - 2 * FRAME;
-/** The shutter's bottom rail, and the head that rides on it. */
-const RAIL = 3;
-const RIDER = 26;
+/** A window's size: its outer box, the wood frame, the bottom rail and the riding head. */
+interface WindowSize {
+  readonly w: number;
+  readonly h: number;
+  readonly frame: number;
+  readonly rail: number;
+  readonly rider: number;
+}
+
+/** The big layout's window. */
+const BIG: WindowSize = { w: 120, h: 84, frame: 5, rail: 3, rider: 26 };
+/** The medium layout's window: the big one scaled to about two thirds. */
+const MEDIUM: WindowSize = { w: 80, h: 60, frame: 4, rail: 2, rider: 20 };
+
+/** How far the rail travels down the glass, from fully open to fully closed. */
+const railTravel = (z: WindowSize): number => z.h - 2 * z.frame - z.rail;
+
+/** How the rows are laid out: `medium` (the default) or `big`. */
+export type CoversLayout = 'medium' | 'big';
+
+/** The layout a config asks for; anything but `big` is medium. */
+export const coversLayout = (config: { layout?: unknown }): CoversLayout =>
+  config.layout === 'big' ? 'big' : 'medium';
 
 const OFFLINE_BUBBLE = "I can't reach this shutter";
 
@@ -78,6 +93,17 @@ export function coverLook(m: CoverRowModel): CoverLook {
   };
 }
 
+/**
+ * The medium row's value text: the position when the cover rests open, else the status
+ * word (with the position while it moves).
+ */
+function mediumValue(m: CoverRowModel, look: CoverLook): string {
+  const pct = m.posText === null ? null : `${m.posText}%`;
+  if (m.status === 'open') return pct ?? look.label;
+  if (m.status === 'moving' && pct !== null) return `${look.label} ${pct}`;
+  return look.label;
+}
+
 /** The riding head's mood: it dozes behind a closed shutter. */
 const RIDER_MOOD: Readonly<Record<CoverRowModel['status'], Mood>> = {
   offline: 'offline',
@@ -95,6 +121,9 @@ function cardMood(models: readonly CoverRowModel[]): Mood {
   if (models.some((m) => m.status === 'open')) return 'happy';
   return 'asleep';
 }
+
+/** The medium row's height without wrapped chips: name, bar and buttons. */
+const MEDIUM_ROW = 90;
 
 /** Rounds to two decimals, for transforms. */
 const r2 = (x: number): number => Math.round(x * 100) / 100;
@@ -195,9 +224,9 @@ export class BoberopiaCoversCard extends CoversCardLogic {
         position: relative;
         flex: none;
         box-sizing: border-box;
-        width: ${WINDOW_W}px;
-        height: ${WINDOW_H}px;
-        border: ${FRAME}px solid ${c('wood')};
+        width: ${BIG.w}px;
+        height: ${BIG.h}px;
+        border: ${BIG.frame}px solid ${c('wood')};
         border-radius: 8px;
         box-shadow: 0 0 0 2px ${c('outline')};
         background: ${c('wood')};
@@ -240,15 +269,15 @@ export class BoberopiaCoversCard extends CoversCardLogic {
         top: 0;
         left: 0;
         right: 0;
-        height: ${RAIL}px;
+        height: ${BIG.rail}px;
         background: ${c('outline')};
       }
       .rider {
         position: absolute;
-        top: ${r2(RAIL / 2 - RIDER / 2)}px;
+        top: ${r2(BIG.rail / 2 - BIG.rider / 2)}px;
         right: 8px;
-        width: ${RIDER}px;
-        height: ${RIDER}px;
+        width: ${BIG.rider}px;
+        height: ${BIG.rider}px;
         z-index: 1;
       }
       .rider .creature-head {
@@ -308,6 +337,174 @@ export class BoberopiaCoversCard extends CoversCardLogic {
         }
       }
 
+      /*
+       * The medium layout (the default): a smaller window on the left; on the right the
+       * name and value, the bar, then one line of icon-only buttons and the chips. Its
+       * rules are all scoped to .medium, so the big layout above stays as it was.
+       */
+      /* The rows box is the container for the narrow query: a row cannot query itself. */
+      .rows.medium {
+        container-type: inline-size;
+        gap: 10px;
+      }
+      .medium .row {
+        display: grid;
+        grid-template-columns: ${MEDIUM.w}px minmax(0, 1fr);
+        grid-template-areas:
+          'win head'
+          'win bar'
+          'win ctrls';
+        align-items: center;
+        gap: 6px 12px;
+      }
+      .medium .row + .row {
+        padding-top: 10px;
+      }
+      .medium .window {
+        grid-area: win;
+        /* Centred on the first 90px (name, bar, buttons), even when the chips wrap below. */
+        align-self: start;
+        width: ${MEDIUM.w}px;
+        height: ${MEDIUM.h}px;
+        margin-top: ${(MEDIUM_ROW - MEDIUM.h) / 2}px;
+        border-width: ${MEDIUM.frame}px;
+        border-radius: 6px;
+      }
+      .medium .glass {
+        border-radius: 2px;
+      }
+      .medium .cloud {
+        left: 10px;
+        bottom: 9px;
+        width: 20px;
+        height: 6px;
+      }
+      .medium .cloud::before {
+        left: 5px;
+        bottom: 3px;
+        width: 9px;
+        height: 8px;
+      }
+      .medium .shutter {
+        background: repeating-linear-gradient(${c('leaf')} 0 6px, ${c('leafDark')} 6px 8px);
+      }
+      .medium .rail {
+        height: ${MEDIUM.rail}px;
+      }
+      .medium .rider {
+        top: ${r2(MEDIUM.rail / 2 - MEDIUM.rider / 2)}px;
+        right: 5px;
+        width: ${MEDIUM.rider}px;
+        height: ${MEDIUM.rider}px;
+      }
+      .row-head {
+        grid-area: head;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        min-width: 0;
+      }
+      .medium .row-name {
+        flex: 0 1 auto;
+        align-self: auto;
+        min-width: 0;
+        font-size: 15px;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .row-value {
+        flex: none;
+        margin-left: auto;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+      .medium .energy-row {
+        grid-area: bar;
+      }
+      /* The bar's label and value are already on the line above. */
+      .medium .energy-label,
+      .medium .energy-value {
+        display: none;
+      }
+      .row-ctrls {
+        grid-area: ctrls;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .medium .cover-btns {
+        flex: none;
+        flex-direction: row;
+        gap: 6px;
+      }
+      .medium .cover-btns .brick-btn {
+        flex: none;
+        width: 48px;
+        min-width: 44px;
+        padding-inline: 0;
+      }
+      .medium .glyph {
+        font-size: 15px;
+        line-height: 1;
+      }
+      .medium .toggles {
+        flex: 0 1 auto;
+        gap: 6px;
+      }
+      .medium .toggles .brick-btn {
+        flex: none;
+        min-width: 0;
+        min-height: 32px;
+        padding: 2px 11px;
+        font-size: 13px;
+        border-radius: 999px;
+        box-shadow: 0 3px 0 ${c('outline')};
+      }
+      .medium .toggles .brick-btn:active:not([disabled]) {
+        transform: translateY(3px);
+        box-shadow: 0 0 0 ${c('outline')};
+      }
+      /* A narrow medium row: the buttons share the full width, the chips get their own line. */
+      @container (max-width: 299px) {
+        .medium .row {
+          grid-template-areas:
+            'win head'
+            'win bar'
+            'ctrls ctrls';
+          row-gap: 8px;
+        }
+        .medium .window {
+          align-self: center;
+          margin-top: 0;
+        }
+        /* The value drops below the name rather than squeezing it. */
+        .medium .row-head {
+          flex-wrap: wrap;
+          row-gap: 2px;
+        }
+        .medium .row-name {
+          flex: 1 0 auto;
+          max-width: 100%;
+        }
+        .medium .cover-btns {
+          flex: 1 1 100%;
+        }
+        .medium .cover-btns .brick-btn {
+          flex: 1 1 0;
+          width: auto;
+        }
+        .medium .toggles {
+          flex: 1 1 100%;
+          flex-wrap: wrap;
+        }
+      }
+
       /* The shutter and its rider glide to a new position only when motion is welcome. */
       @media (prefers-reduced-motion: no-preference) {
         .shutter,
@@ -324,9 +521,9 @@ export class BoberopiaCoversCard extends CoversCardLogic {
     ensureFont();
   }
 
-  private renderWindow(m: CoverRowModel, look: CoverLook): TemplateResult {
+  private renderWindow(m: CoverRowModel, look: CoverLook, size: WindowSize): TemplateResult {
     const s = look.shutterPct / 100;
-    const railY = r2(s * (GLASS_H - RAIL));
+    const railY = r2(s * railTravel(size));
     const mood: Mood = RIDER_MOOD[m.status];
     return html`<div class="window" aria-hidden="true">
       <div class="glass">
@@ -335,25 +532,16 @@ export class BoberopiaCoversCard extends CoversCardLogic {
         <div class="rail" style=${styleMap({ transform: `translateY(${railY}px)` })}></div>
       </div>
       <div class="rider" style=${styleMap({ transform: `translateY(${railY}px)` })}>
-        ${renderHead(creatureFor({ domain: 'cover' }), mood, RIDER)}
+        ${renderHead(creatureFor({ domain: 'cover' }), mood, size.rider)}
       </div>
     </div>`;
   }
 
-  private renderRow(r: CoverRow, m: CoverRowModel): TemplateResult {
-    const look = coverLook(m);
-    const name = this.rowName(r);
-    const cover = (glyph: string, text: string, cmd: CoverCommand, cls: string) =>
-      html`<button
-        class="brick-btn ${cls}"
-        ?disabled=${m.disabled[cmd]}
-        aria-label="${text} ${name}"
-        ${press({ tap: () => this.coverCommand(r.entity, cmd) })}
-      >
-        <span class="glyph" aria-hidden="true">${glyph}</span> ${text}
-      </button>`;
+  /** A row's Auto and lock toggles, or nothing when it has neither. */
+  private renderToggles(r: CoverRow, m: CoverRowModel): TemplateResult | typeof nothing {
     const autoId = r.auto_entity;
     const lockId = r.lock_entity;
+    if (!autoId && !lockId) return nothing;
     // Auto is a pressed/unpressed toggle; the lock says its state in its label instead.
     const toggle = (id: string, text: string, cls: string, pressed?: boolean) =>
       html`<button
@@ -363,38 +551,80 @@ export class BoberopiaCoversCard extends CoversCardLogic {
       >
         ${text}
       </button>`;
-    const toggles =
-      autoId || lockId
-        ? html`<div class="toggles">
-            ${autoId ? toggle(autoId, 'Auto', m.autoOn ? 'lit' : 'off', m.autoOn) : nothing}
-            ${
-              lockId
-                ? toggle(lockId, m.locked ? 'Locked' : 'Unlocked', m.locked ? 'off' : 'lit')
-                : nothing
-            }
-          </div>`
-        : nothing;
+    return html`<div class="toggles">
+      ${autoId ? toggle(autoId, 'Auto', m.autoOn ? 'lit' : 'off', m.autoOn) : nothing}
+      ${lockId ? toggle(lockId, m.locked ? 'Locked' : 'Unlocked', m.locked ? 'off' : 'lit') : nothing}
+    </div>`;
+  }
+
+  /** Open, Stop and Close; `withText` adds the word after the glyph (big layout). */
+  private renderCoverButtons(
+    r: CoverRow,
+    m: CoverRowModel,
+    name: string,
+    withText: boolean,
+  ): TemplateResult {
+    const cover = (glyph: string, text: string, cmd: CoverCommand, cls: string) =>
+      html`<button
+        class="brick-btn ${cls}"
+        ?disabled=${m.disabled[cmd]}
+        aria-label="${text} ${name}"
+        ${press({ tap: () => this.coverCommand(r.entity, cmd) })}
+      >
+        <span class="glyph" aria-hidden="true">${glyph}</span>${withText ? ` ${text}` : nothing}
+      </button>`;
+    return html`<div class="cover-btns">
+      ${cover('▲', 'Open', 'open', 'go')} ${cover('■', 'Stop', 'stop', 'neutral')}
+      ${cover('▼', 'Close', 'close', 'close')}
+    </div>`;
+  }
+
+  private renderBar(m: CoverRowModel, look: CoverLook): TemplateResult {
+    return renderEnergyBar({
+      pct: m.pos,
+      level: look.level,
+      label: look.label,
+      valueText: m.posText === null ? undefined : `${m.posText}%`,
+    });
+  }
+
+  private renderRowName(r: CoverRow, name: string): TemplateResult {
+    const open = () => fireMoreInfo(this, r.entity);
+    return html`<div class="row-name" ${press({ tap: open })}>${name}</div>`;
+  }
+
+  /** The big row: the name, the window beside a column of worded buttons, the bar, the toggles. */
+  private renderBigRow(r: CoverRow, m: CoverRowModel): TemplateResult {
+    const look = coverLook(m);
+    const name = this.rowName(r);
     return html`<div class="row ${m.status}">
-      <div class="row-name" ${press({ tap: () => fireMoreInfo(this, r.entity) })}>${name}</div>
+      ${this.renderRowName(r, name)}
       <div class="row-main">
-        ${this.renderWindow(m, look)}
-        <div class="cover-btns">
-          ${cover('▲', 'Open', 'open', 'go')} ${cover('■', 'Stop', 'stop', 'neutral')}
-          ${cover('▼', 'Close', 'close', 'close')}
-        </div>
+        ${this.renderWindow(m, look, BIG)} ${this.renderCoverButtons(r, m, name, true)}
       </div>
-      ${renderEnergyBar({
-        pct: m.pos,
-        level: look.level,
-        label: look.label,
-        valueText: m.posText === null ? undefined : `${m.posText}%`,
-      })}
-      ${toggles}
+      ${this.renderBar(m, look)} ${this.renderToggles(r, m)}
+    </div>`;
+  }
+
+  /** The medium row: a small window beside the name and value, the bar and one line of controls. */
+  private renderMediumRow(r: CoverRow, m: CoverRowModel): TemplateResult {
+    const look = coverLook(m);
+    const name = this.rowName(r);
+    return html`<div class="row ${m.status}">
+      ${this.renderWindow(m, look, MEDIUM)}
+      <div class="row-head">
+        ${this.renderRowName(r, name)}<span class="row-value">${mediumValue(m, look)}</span>
+      </div>
+      ${this.renderBar(m, look)}
+      <div class="row-ctrls">
+        ${this.renderCoverButtons(r, m, name, false)} ${this.renderToggles(r, m)}
+      </div>
     </div>`;
   }
 
   protected override renderBody(): TemplateResult {
     const cfg = this.config;
+    const layout = coversLayout(cfg as { layout?: unknown });
     const rows = cfg.rows.map((r) => ({ r, m: this.rowModel(r) }));
     const models = rows.map((x) => x.m);
     const looks = models.map(coverLook);
@@ -419,7 +649,11 @@ export class BoberopiaCoversCard extends CoversCardLogic {
         tag: creature.tag,
         subtitle: `${cfg.title ?? 'Shutters'}${source ? ` · ${source}` : ''}`,
       })}
-      <div class="rows">${rows.map(({ r, m }) => this.renderRow(r, m))}</div>`;
+      <div class="rows ${layout}">
+        ${rows.map(({ r, m }) =>
+          layout === 'big' ? this.renderBigRow(r, m) : this.renderMediumRow(r, m),
+        )}
+      </div>`;
   }
 }
 

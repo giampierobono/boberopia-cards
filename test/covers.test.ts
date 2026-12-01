@@ -3,7 +3,7 @@ import '../src/index';
 import { coverModel, type CoverRowModel } from 'bober-core/cards/covers';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { BoberopiaCoversCard, coverLook } from '../src/cards/covers';
+import { BoberopiaCoversCard, coverLook, coversLayout } from '../src/cards/covers';
 import { boberopiaStyles } from '../src/shared/styles';
 import { collectActions, ent, hass, mountCard, root, tap } from './helpers';
 
@@ -26,8 +26,14 @@ const rows = [
   { label: 'Kitchen', entity: X, auto_entity: AUTO, lock_entity: LOCK },
   { label: 'Study', entity: Y },
 ];
-const mount = (cfg: Record<string, unknown> = {}, h = states()) =>
-  mountCard<BoberopiaCoversCard>('boberopia-covers', { rows, ...cfg }, h);
+const mountIn =
+  (layout: string | undefined) =>
+  (cfg: Record<string, unknown> = {}, h = states()) =>
+    mountCard<BoberopiaCoversCard>(
+      'boberopia-covers',
+      { rows, ...(layout === undefined ? {} : { layout }), ...cfg },
+      h,
+    );
 
 const rowEls = (c: HTMLElement) => [...root(c).querySelectorAll<HTMLElement>('.row')];
 const coverBtns = (r: Element) => [
@@ -130,7 +136,10 @@ describe('coverLook', () => {
   });
 });
 
-describe('boberopia-covers', () => {
+// Every behaviour holds in both layouts; only the button text differs.
+describe.each(['medium', 'big'] as const)('boberopia-covers (%s)', (layout) => {
+  const mount = mountIn(layout);
+
   it('connects before setConfig without throwing', () => {
     const card = document.createElement('boberopia-covers');
     expect(() => document.body.appendChild(card)).not.toThrow();
@@ -190,7 +199,14 @@ describe('boberopia-covers', () => {
     const c = await mount({}, h);
     const events = collectActions(c);
     const b = coverBtns(rowEls(c)[0]);
-    expect(b.map((x) => text(x))).toEqual(['▲ Open', '■ Stop', '▼ Close']);
+    expect(b.map((x) => text(x))).toEqual(
+      layout === 'big' ? ['▲ Open', '■ Stop', '▼ Close'] : ['▲', '■', '▼'],
+    );
+    expect(b.map((x) => x.getAttribute('aria-label'))).toEqual([
+      'Open Kitchen',
+      'Stop Kitchen',
+      'Close Kitchen',
+    ]);
     expect(b.map((x) => [...x.classList].filter((k) => k !== 'brick-btn'))).toEqual([
       ['go'],
       ['neutral'],
@@ -361,6 +377,78 @@ describe('boberopia-covers', () => {
   });
 });
 
+describe('covers layouts', () => {
+  const layoutOf = (c: HTMLElement) => {
+    const el = root(c).querySelector('.rows')!;
+    return ['medium', 'big'].filter((k) => el.classList.contains(k));
+  };
+
+  it('is medium by default and for unknown values', async () => {
+    expect(layoutOf(await mountIn(undefined)())).toEqual(['medium']);
+    expect(layoutOf(await mountIn('huge')())).toEqual(['medium']);
+    expect(layoutOf(await mountIn('big')())).toEqual(['big']);
+    expect(coversLayout({})).toBe('medium');
+    expect(coversLayout({ layout: 'BIG' })).toBe('medium');
+    expect(coversLayout({ layout: 'big' })).toBe('big');
+  });
+
+  it('big keeps the name above the window and its column of worded buttons', async () => {
+    const r = rowEls(await mountIn('big')())[0];
+    expect([...r.children].map((e) => e.className)).toEqual([
+      'row-name',
+      'row-main',
+      'energy-row',
+      'toggles',
+    ]);
+    const main = r.querySelector('.row-main')!;
+    expect([...main.children].map((e) => e.className)).toEqual(['window', 'cover-btns']);
+    expect(r.querySelector('.rider svg')!.getAttribute('width')).toBe('26');
+    expect(r.querySelector('.row-head')).toBeNull();
+    // At 60% open the rail sits 40% down its 71px travel.
+    expect(r.querySelector<HTMLElement>('.rail')!.style.transform).toBe('translateY(28.4px)');
+  });
+
+  it('medium: the window beside the name and value, the bar and one line of controls', async () => {
+    const r = rowEls(await mountIn(undefined)())[0];
+    expect([...r.children].map((e) => e.className)).toEqual([
+      'window',
+      'row-head',
+      'energy-row',
+      'row-ctrls',
+    ]);
+    expect(text(r.querySelector('.row-head .row-name'))).toBe('Kitchen');
+    expect(text(r.querySelector('.row-head .row-value'))).toBe('60%');
+    const ctrls = r.querySelector('.row-ctrls')!;
+    expect([...ctrls.children].map((e) => e.className)).toEqual(['cover-btns', 'toggles']);
+    expect(toggleBtns(r).map((x) => text(x))).toEqual(['Auto', 'Unlocked']);
+    expect(r.querySelector('.rider svg')!.getAttribute('width')).toBe('20');
+    // At 60% open the rail sits 40% down its 50px travel.
+    expect(r.querySelector<HTMLElement>('.rail')!.style.transform).toBe('translateY(20px)');
+    expect(r.querySelector('.row-main')).toBeNull();
+  });
+
+  it('medium buttons are icon-only, named by their aria-label', async () => {
+    const r = rowEls(await mountIn('medium')())[1];
+    for (const [b, word] of coverBtns(r).map(
+      (x, i) => [x, ['Open', 'Stop', 'Close'][i]] as const,
+    )) {
+      expect(b.getAttribute('aria-label')).toBe(`${word} Study`);
+      expect(b.querySelector('.glyph')!.getAttribute('aria-hidden')).toBe('true');
+      expect(text(b)).toMatch(/^[▲■▼]$/);
+    }
+  });
+
+  it('medium value: the position when open, else the status word', async () => {
+    const value = async (e: ReturnType<typeof ent>) =>
+      text(rowEls(await mountIn(undefined)({}, states({ [X]: e })))[0].querySelector('.row-value'));
+    expect(await value(ent('open', { current_position: 60 }, X))).toBe('60%');
+    expect(await value(ent('closed', { current_position: 0 }, X))).toBe('Closed');
+    expect(await value(ent('opening', { current_position: 30 }, X))).toBe('Opening… 30%');
+    expect(await value(ent('closing', {}, X))).toBe('Closing…');
+    expect(await value(ent('unavailable', {}, X))).toBe('Offline');
+  });
+});
+
 describe('covers styles', () => {
   const css = sheet();
 
@@ -375,6 +463,31 @@ describe('covers styles', () => {
     expect(at).toBeGreaterThanOrEqual(0);
     const query = css.slice(at, css.indexOf('}\n', css.indexOf('flex-wrap', at)) + 1);
     expect(query).toContain('flex-wrap: wrap');
+  });
+
+  it('medium: icon buttons at least 44 by 40, chips at least 32 tall', () => {
+    expect(css).toMatch(
+      /\.medium \.cover-btns \.brick-btn\s*\{[^}]*width: 48px;[^}]*min-width: 44px/,
+    );
+    expect(css).toMatch(/\.medium \.toggles \.brick-btn\s*\{[^}]*min-height: 32px/);
+  });
+
+  it('a narrow medium row puts the controls under the window and the chips on their own line', () => {
+    const queries = [...css.matchAll(/@container \(max-width: 299px\)\s*\{/g)].map((m) => {
+      let depth = 0;
+      for (let i = m.index + m[0].length - 1; i < css.length; i++) {
+        if (css[i] === '{') depth++;
+        else if (css[i] === '}' && --depth === 0) return css.slice(m.index, i + 1);
+      }
+      return '';
+    });
+    // A row cannot query its own width, so the medium rows box is the container.
+    expect(css).toMatch(/\.rows\.medium\s*\{[^}]*container-type: inline-size/);
+    const medium = queries.find((q) => q.includes('.medium'));
+    expect(medium).toBeDefined();
+    expect(medium).toMatch(/\.medium \.row\s*\{[^}]*'ctrls ctrls'/);
+    expect(medium).toMatch(/\.medium \.toggles\s*\{[^}]*flex: 1 1 100%;[^}]*flex-wrap: wrap/);
+    expect(medium).toMatch(/\.medium \.cover-btns \.brick-btn\s*\{[^}]*flex: 1 1 0/);
   });
 
   // Review Focus 5: motion.

@@ -11,9 +11,10 @@ pastel bricks on top of the public `bober-core` library. This project is a work 
 
 ### `boberopia-covers`
 
-Options: `title` (the subtitle, `Shutters` by default), `source` (plain text or a template) and
-`rows`. Each row takes `entity`, and optionally `label`, `auto_entity` and `lock_entity`. See
-[the card doc](docs/cards/boberopia-covers.md) for the details and an example.
+Options: `title` (the subtitle, `Shutters` by default), `source` (plain text or a template),
+`layout` (`medium`, the default, or `big`) and `rows`. Each row takes `entity`, and optionally
+`label`, `auto_entity` and `lock_entity`. See [the card doc](docs/cards/boberopia-covers.md)
+for the details and an example.
 
 ## Font
 

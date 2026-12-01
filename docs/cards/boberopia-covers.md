@@ -4,8 +4,18 @@
 
 Shutters, blinds and other covers, one row each. Every row is a little window: the shutter
 covers as much of the glass as the cover is closed, and a small Rollipede head rides on its
-bottom rail. Next to the window are the Open, Stop and Close brick buttons; below it, an
-energy bar with the status and the position, and the optional Auto and lock toggles.
+bottom rail. Each row also has the Open, Stop and Close brick buttons, an energy bar with the
+status and the position, and the optional Auto and lock toggles.
+
+## Layouts
+
+- **`medium`** (the default) keeps each row short, about 90px on a 360px card. A smaller window
+  sits on the left. On the right are the row name with the position (or the status, such as
+  `Closed`, `Opening… 30%` or `Offline`), the energy bar, and one line of controls: the ▲ ■ ▼
+  buttons, then the Auto and lock chips. On a narrow card the buttons move under the window
+  and share its width, and the chips take a line of their own.
+- **`big`** gives every row a large window with a column of worded buttons (`▲ Open`,
+  `■ Stop`, `▼ Close`) beside it, and the bar and toggles below.
 
 ## Options
 
@@ -14,6 +24,7 @@ energy bar with the status and the position, and the optional Auto and lock togg
 | `title`  | string | `Shutters` | The subtitle under the Rollipede identity line.                            |
 | `source` | string |            | Plain text or a Home Assistant template, shown after the title (`· text`). |
 | `rows`   | list   | required   | The covers, one row each (see below).                                      |
+| `layout` | string | `medium`   | `medium` or `big` (see Layouts); any other value is medium.                |
 
 Rows are edited in YAML (use the code editor). Each row takes:
 
@@ -33,6 +44,7 @@ row is locked or offline.
 ```yaml
 type: custom:boberopia-covers
 title: Upstairs
+layout: medium
 source: "{{ 'Follows the sun' if is_state('input_boolean.sun_mode', 'on') else 'Manual' }}"
 rows:
   - label: Bedroom
