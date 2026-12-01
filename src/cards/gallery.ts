@@ -21,7 +21,6 @@ import { renderResident, residentStyles } from '../shared/resident';
 import { creatureOption, isDead } from '../shared/small';
 import { boberopiaStyles, bubbleStyles, creatureStyles } from '../shared/styles';
 import { titleStyles } from '../shared/title';
-import { plural } from '../shared/words';
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
@@ -56,16 +55,17 @@ export interface GalleryLook {
 /**
  * Hootle's look over the images. An image whose entity is missing or unavailable is
  * offline: with every image offline Hootle is offline, with some it is worried, and either
- * way it names the one offline image (`<label>: I can't see anything`) or counts them
- * (`2 images: I can't see anything`). Otherwise it is happy while any image has a picture
+ * way it names the one offline image (`<label>: I can't see anything`) or, with several,
+ * the card (`<title>: I can't see anything`). Otherwise it is happy while any image has a picture
  * and asleep when none has.
  */
 export function galleryLook(
   shots: readonly { shot: GalleryShotModel; stateObj: HassEntity | undefined; entity: string }[],
+  title: string,
 ): GalleryLook {
   const dead = shots.filter((s) => isDead(s.entity, s.stateObj?.state));
   if (dead.length) {
-    const who = dead.length === 1 ? dead[0].shot.label : plural(dead.length, 'image');
+    const who = dead.length === 1 ? dead[0].shot.label : title;
     return {
       mood: dead.length === shots.length ? 'offline' : 'worried',
       bubble: `${who}: ${OFFLINE_BUBBLE}`,
@@ -97,7 +97,7 @@ export class BoberopiaGalleryCard extends GalleryCardLogic {
       .gallery {
         display: grid;
         grid-template-columns: repeat(
-          auto-fit,
+          auto-fill,
           minmax(min(100%, var(--boberopia-min, ${unsafeCSS(DEFAULT_MIN)})), 1fr)
         );
         gap: 12px;
@@ -241,7 +241,7 @@ export class BoberopiaGalleryCard extends GalleryCardLogic {
       shot: this.shotModel(im),
       stateObj: this.hass?.states[im.entity],
     }));
-    const look = galleryLook(shots);
+    const look = galleryLook(shots, cfg.title || DEFAULT_TITLE);
     const grid = styleMap({ '--boberopia-min': cfg.min || DEFAULT_MIN });
     // A gallery is not a device on the move: its resident stays parked.
     return html`${renderResident(this.resident(), look.mood, { walk: false, bubble: look.bubble })}

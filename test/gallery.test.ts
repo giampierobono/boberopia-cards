@@ -69,30 +69,38 @@ describe('galleryLook', () => {
   };
 
   it('is happy while a picture shows, quiet', () => {
-    expect(galleryLook([shot(A, '1', '/a.jpg'), shot(B, '1')])).toEqual({
+    expect(galleryLook([shot(A, '1', '/a.jpg'), shot(B, '1')], 'Snaps')).toEqual({
       mood: 'happy',
       bubble: null,
     });
   });
 
   it('is asleep when no image has a picture, quiet; unknown is not offline', () => {
-    expect(galleryLook([shot(A, 'unknown'), shot(B, '1')])).toEqual({
+    expect(galleryLook([shot(A, 'unknown'), shot(B, '1')], 'Snaps')).toEqual({
       mood: 'asleep',
       bubble: null,
     });
   });
 
   it('is worried and names the one offline image', () => {
-    expect(galleryLook([shot(A, '1', '/a.jpg'), shot(B, 'unavailable')])).toEqual({
+    expect(galleryLook([shot(A, '1', '/a.jpg'), shot(B, 'unavailable')], 'Snaps')).toEqual({
       mood: 'worried',
       bubble: "example_b: I can't see anything",
     });
   });
 
-  it('is offline and counts the images when all are missing or unavailable', () => {
-    expect(galleryLook([shot(A, null), shot(B, 'unavailable')])).toEqual({
+  it('is offline and names the card when all are missing or unavailable', () => {
+    expect(galleryLook([shot(A, null), shot(B, 'unavailable')], 'Snaps')).toEqual({
       mood: 'offline',
-      bubble: "2 images: I can't see anything",
+      bubble: "Snaps: I can't see anything",
+    });
+  });
+
+  it('names the card when several images are offline among live ones', () => {
+    const three = [shot(A, null), shot(B, 'unavailable'), shot('image.example_c', '1', '/c.jpg')];
+    expect(galleryLook(three, 'Snaps')).toEqual({
+      mood: 'worried',
+      bubble: "Snaps: I can't see anything",
     });
   });
 });
@@ -190,9 +198,9 @@ describe('render', () => {
     expect(css).toMatch(/\.pic \{[^}]*aspect-ratio: 4 \/ 3;/);
   });
 
-  it('wraps the grid with auto-fit and has no button sheet', () => {
+  it('wraps the grid with auto-fill like the twin, and has no button sheet', () => {
     expect(css).toMatch(
-      /repeat\(\s*auto-fit,\s*minmax\(min\(100%, var\(--boberopia-min, 120px\)\), 1fr\)/,
+      /repeat\(\s*auto-fill,\s*minmax\(min\(100%, var\(--boberopia-min, 120px\)\), 1fr\)/,
     );
     expect(css).not.toContain('.brick-btn');
   });
@@ -221,7 +229,7 @@ describe('resident', () => {
     ]);
     expect(cap(shots(c)[0])).toBe('visit · No data');
     expect(residentMood(c)).toBe('mood-offline');
-    expect(bubble(c).textContent).toBe("2 images: I can't see anything");
+    expect(bubble(c).textContent).toBe("Snapshots: I can't see anything");
   });
 
   it('lets `creature` pick the resident', async () => {
