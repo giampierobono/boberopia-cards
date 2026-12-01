@@ -84,6 +84,9 @@ function head(mood: Mood): SVGTemplateResult {
   `;
 }
 
+/** The vacuum states in which the robot needs a hand (the core's `error` status). */
+const STUCK_STATES = new Set(['error', 'problem']);
+
 const RULES: MatchRules = {
   cardTypes: ['vacuum'],
   domains: ['vacuum', 'lawn_mower'],
@@ -99,6 +102,8 @@ export const scuttlebot: Creature = {
   body,
   head,
   matches: (m) => matchScore(m, RULES),
+  say: ({ state, name }) =>
+    state !== undefined && STUCK_STATES.has(state) ? `${name}: I'm stuck, can you help?` : null,
 };
 
 registerCreature(scuttlebot);

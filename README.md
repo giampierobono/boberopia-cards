@@ -14,6 +14,7 @@ pastel bricks on top of the public `bober-core` library. This project is a work 
 | [`boberopia-gauges`](docs/cards/boberopia-gauges.md)           | #009 Peeplet          | Gauges as energy bars with warn and bad thresholds, and a footer of values |
 | [`boberopia-setpoint`](docs/cards/boberopia-setpoint.md)       | #007 Thermole         | A value against its target on a scale with a tolerance band                |
 | [`boberopia-switchboard`](docs/cards/boberopia-switchboard.md) | #008 Plugsy           | Rows of toggle bricks, each with its device's creature head                |
+| [`boberopia-vacuum`](docs/cards/boberopia-vacuum.md)           | #006 Scuttlebot       | A robot vacuum on a floor tile, a battery bar and command bricks           |
 
 ### `boberopia-covers`
 
@@ -59,6 +60,12 @@ Options: `title`, `source`, `rows` (each with `label`, an optional `entity` and 
 with `label`, `entity` and an optional `hold_entity`), `min` and an optional `creature`
 override. See [the card doc](docs/cards/boberopia-switchboard.md) for the details and an
 example.
+
+### `boberopia-vacuum`
+
+Options: `entity`, `title`, `source`, `battery_entity`, `charging_entity`, `locate` and an
+optional `creature` override. See [the card doc](docs/cards/boberopia-vacuum.md) for the
+details and an example.
 
 ## Font
 

@@ -44,6 +44,11 @@ const EXPECTED: readonly (readonly [string, string, string])[] = [
     'Boberopia Switchboard',
     'Rows of toggle bricks with a creature head each; tap toggles, hold opens the entity',
   ],
+  [
+    'boberopia-vacuum',
+    'Boberopia Vacuum',
+    'A robot vacuum lapping its floor tile, a battery bar and command bricks, with Scuttlebot',
+  ],
 ];
 
 describe('card picker', () => {

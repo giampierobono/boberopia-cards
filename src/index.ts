@@ -7,6 +7,7 @@ import './cards/gauges';
 import './cards/panel';
 import './cards/setpoint';
 import './cards/switchboard';
+import './cards/vacuum';
 
 import { ensureFont } from './shared/font';
 

@@ -131,6 +131,17 @@ describe('say', () => {
     expect(b.say!({ state: 'on', attrs: { filter_life: null }, name })).toBeNull();
   });
 
+  it('Scuttlebot asks for help when stuck', () => {
+    const s = byId('scuttlebot');
+    const text = "Kitchen helper: I'm stuck, can you help?";
+    expect(s.say!({ state: 'error', name })).toBe(text);
+    expect(s.say!({ state: 'problem', name })).toBe(text);
+    for (const state of ['cleaning', 'docked', 'returning', 'idle', 'unavailable']) {
+      expect(s.say!({ state, name }), state).toBeNull();
+    }
+    expect(s.say!({ name })).toBeNull();
+  });
+
   it('Hootle has nothing of its own to say', () => {
     expect('say' in byId('hootle')).toBe(false);
   });
