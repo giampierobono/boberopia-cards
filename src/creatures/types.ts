@@ -47,4 +47,9 @@ export interface Creature {
   head(mood: Mood): SVGTemplateResult;
   /** How well this creature fits the device: 0 means no match, higher wins. */
   matches(m: CreatureMatch): number;
+  /**
+   * A short speech bubble for this creature's own events (a finished cycle, a full
+   * tank), or `null` for every other state. `name` is the device's display name.
+   */
+  say?(s: { state?: string; attrs?: Record<string, unknown>; name: string }): string | null;
 }
