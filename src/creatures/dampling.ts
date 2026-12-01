@@ -94,6 +94,10 @@ const RULES: MatchRules = {
   ],
 };
 
+/** True for a full-tank flag: `true`, or the string `true` or `on` in any case. */
+const tankFull = (x: unknown): boolean =>
+  x === true || (typeof x === 'string' && ['true', 'on'].includes(x.trim().toLowerCase()));
+
 export const dampling: Creature = {
   id: 'dampling',
   dexNo: 2,
@@ -104,7 +108,7 @@ export const dampling: Creature = {
   head,
   matches: (m) => matchScore(m, RULES),
   say: ({ state, attrs, name }) =>
-    attrs?.tank_full === true || state?.toLowerCase() === 'full'
+    tankFull(attrs?.tank_full) || state?.toLowerCase() === 'full'
       ? `${name}: my tank is full`
       : null,
 };

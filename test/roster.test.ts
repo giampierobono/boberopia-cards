@@ -2,7 +2,9 @@ import '../src/creatures/index';
 
 import { describe, expect, it } from 'vitest';
 
-import { allCreatures, creatureFor } from '../src/creatures/registry';
+import { blockle } from '../src/creatures/blockle';
+import { peeplet } from '../src/creatures/peeplet';
+import { allCreatures, createRegistry, creatureFor } from '../src/creatures/registry';
 import type { Creature, CreatureMatch } from '../src/creatures/types';
 
 const byId = (id: string): Creature => {
@@ -60,6 +62,25 @@ describe('batch A roster', () => {
     expect(creatureFor({ domain: 'sensor', deviceClass: 'humidity' }).id).toBe('dampling');
   });
 
+  it('gives the catch-all sensor domains only 1, so any specific creature wins', () => {
+    expect(peeplet.matches({ domain: 'sensor' })).toBe(1);
+    expect(peeplet.matches({ domain: 'binary_sensor' })).toBe(1);
+    expect(peeplet.matches({ cardType: 'boberopia-gauges' })).toBe(3);
+    const r = createRegistry();
+    r.register(blockle);
+    r.register(peeplet);
+    const link: Creature = {
+      ...blockle,
+      id: 'linky',
+      dexNo: 950,
+      name: 'Linky',
+      matches: (m) => (m.domain === 'binary_sensor' && m.deviceClass === 'connectivity' ? 2 : 0),
+    };
+    r.register(link);
+    expect(r.creatureFor({ domain: 'binary_sensor', deviceClass: 'connectivity' })).toBe(link);
+    expect(r.creatureFor({ domain: 'binary_sensor', deviceClass: 'door' })).toBe(peeplet);
+  });
+
   it('matches icon keywords as whole parts of the icon name', () => {
     expect(byId('breezle').matches({ icon: 'mdi:ceiling-fan' })).toBe(1);
     expect(byId('breezle').matches({ icon: 'mdi:fan-off' })).toBe(1);
@@ -87,7 +108,14 @@ describe('say', () => {
       'Kitchen helper: my tank is full',
     );
     expect(d.say!({ state: 'full', name })).toBe('Kitchen helper: my tank is full');
-    expect(d.say!({ state: 'on', attrs: { tank_full: false }, name })).toBeNull();
+    for (const flag of ['true', 'on', 'ON', 'True']) {
+      expect(d.say!({ state: 'on', attrs: { tank_full: flag }, name }), flag).toBe(
+        'Kitchen helper: my tank is full',
+      );
+    }
+    for (const flag of [false, 'off', 'false', null, 1]) {
+      expect(d.say!({ state: 'on', attrs: { tank_full: flag }, name }), String(flag)).toBeNull();
+    }
   });
 
   it('Breezle asks for a new filter', () => {
@@ -99,6 +127,8 @@ describe('say', () => {
     expect(b.say!({ state: 'on', attrs: { filter_life: 10 }, name })).toBeNull();
     expect(b.say!({ state: 'on', attrs: { filter_life: 80 }, name })).toBeNull();
     expect(b.say!({ state: 'on', name })).toBeNull();
+    expect(b.say!({ state: 'on', attrs: { filter_life: 'abc' }, name })).toBeNull();
+    expect(b.say!({ state: 'on', attrs: { filter_life: null }, name })).toBeNull();
   });
 
   it('Hootle has nothing of its own to say', () => {

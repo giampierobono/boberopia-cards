@@ -4,42 +4,47 @@ import { GREY, GREY_DARK, INK, n, OUTLINE, stroke, sweat, zee } from './art';
 import { face } from './face';
 import { type MatchRules, matchScore } from './match';
 import { registerCreature } from './registry';
-import type { Creature, Mood } from './types';
+import type { Creature, CreatureMatch, Mood } from './types';
 
 /*
- * Peeplet (#009), the measuring creature: a little garden mushroom whose green cap is a
- * gauge, a cream dial with a needle. It peeks out from under the cap to read things.
- * The needle follows `pose.value` (0 left, 1 right); without it the needle sits in the
- * middle, and swings into the red when worried.
+ * Peeplet (#009), the measuring creature: a little flower whose round head is a gauge.
+ * Sunny petals ring a cream dial with a red end zone; the needle is its stamen, a line
+ * with a round tip, and its face sits on the dial below. It stands on a short green
+ * stalk body with two leaf arms. The needle follows `pose.value` (0 left, 1 right);
+ * without it the needle points up, and swings into the red when worried.
  */
 
-const CAP = '#86C76F';
-const CAP_DARK = '#5E9F4E';
-const STEM = '#FFF6E6';
-const DIAL = '#FFFDF6';
+const PETAL = '#FFD66B';
+const DIAL = '#FFF8EC';
+const STALK = '#8CCB78';
+const LEAF = '#B4E09A';
+const FOOT = '#6FAE5E';
 const RED = '#E8655A';
-const FOOT = '#D9C2A5';
+const ANTHER = '#F08A4B';
+const TICK = '#B8A898';
 
 interface Colours {
-  readonly cap: string;
-  readonly capDark: string;
-  readonly stem: string;
+  readonly petal: string;
   readonly dial: string;
-  readonly red: string;
+  readonly stalk: string;
+  readonly leaf: string;
   readonly foot: string;
+  readonly red: string;
+  readonly anther: string;
 }
 
 const colours = (mood: Mood): Colours =>
   mood === 'offline'
     ? {
-        cap: GREY_DARK,
-        capDark: GREY_DARK,
-        stem: GREY,
+        petal: GREY_DARK,
         dial: GREY,
-        red: GREY_DARK,
+        stalk: GREY_DARK,
+        leaf: GREY,
         foot: GREY_DARK,
+        red: GREY_DARK,
+        anther: GREY_DARK,
       }
-    : { cap: CAP, capDark: CAP_DARK, stem: STEM, dial: DIAL, red: RED, foot: FOOT };
+    : { petal: PETAL, dial: DIAL, stalk: STALK, leaf: LEAF, foot: FOOT, red: RED, anther: ANTHER };
 
 /** The needle position 0..1. */
 function needle(mood: Mood, pose?: Record<string, number>): number {
@@ -48,7 +53,38 @@ function needle(mood: Mood, pose?: Record<string, number>): number {
   return mood === 'worried' ? 0.92 : mood === 'asleep' || mood === 'offline' ? 0.08 : 0.5;
 }
 
-/** The dial: a half disc at (cx, cy) of radius r with a red end zone, ticks and the needle. */
+/** A point at `r` from (cx, cy) on the upper half: t 0 is left, 1 is right. */
+const at = (cx: number, cy: number, r: number, t: number): [number, number] => {
+  const a = Math.PI * (1 - t);
+  return [n(cx + Math.cos(a) * r), n(cy - Math.sin(a) * r)];
+};
+
+/** The ring of petals around (cx, cy): `count` petals at distance d, size rx by ry. */
+function petals(
+  c: Colours,
+  cx: number,
+  cy: number,
+  d: number,
+  rx: number,
+  ry: number,
+  w: number,
+): SVGTemplateResult {
+  const count = 10;
+  return svg`${Array.from({ length: count }, (_, i) => {
+    const deg = (360 / count) * i;
+    const a = (deg * Math.PI) / 180;
+    const px = n(cx + Math.cos(a) * d);
+    const py = n(cy + Math.sin(a) * d);
+    return svg`<ellipse cx=${px} cy=${py} rx=${rx} ry=${ry} transform="rotate(${n(deg + 90)} ${px} ${py})"
+      fill=${c.petal} stroke=${OUTLINE} stroke-width=${w}></ellipse>`;
+  })}`;
+}
+
+/**
+ * The dial face: the cream disc, the red end zone and the stamen needle. The gauge sits
+ * in the upper part (pivot `lift` above the centre) so the face below stays clear;
+ * `ticks` adds the scale marks, left out on the small head.
+ */
 function dial(
   c: Colours,
   cx: number,
@@ -56,62 +92,78 @@ function dial(
   r: number,
   t: number,
   w: number,
+  ticks: boolean,
 ): SVGTemplateResult {
-  const a = Math.PI * (1 - t);
-  const nx = n(cx + Math.cos(a) * r * 0.78);
-  const ny = n(cy - Math.sin(a) * r * 0.78);
-  const red = Math.PI * 0.22;
-  const rx = n(cx + Math.cos(red) * r);
-  const ry = n(cy - Math.sin(red) * r);
-  return svg`<path d="M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy} Z" fill=${c.dial}
-      stroke=${OUTLINE} stroke-width=${w} stroke-linejoin="round"></path>
-    <path d="M${rx} ${ry} A${r} ${r} 0 0 1 ${cx + r} ${cy} L${cx} ${cy} Z" fill=${c.red}></path>
-    <path d="M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none"
-      stroke=${OUTLINE} stroke-width=${w}></path>
-    ${stroke(`M${cx} ${cy} L${nx} ${ny}`, w, INK)}
-    <circle cx=${cx} cy=${cy} r=${n(w * 0.9)} fill=${INK}></circle>`;
+  const py = n(cy - r * 0.22);
+  const marks = [0, 0.25, 0.5, 0.75]
+    .map((p) => {
+      const [x1, y1] = at(cx, py, r * 0.6, p);
+      const [x2, y2] = at(cx, py, r * 0.74, p);
+      return `M${x1} ${y1} L${x2} ${y2}`;
+    })
+    .join(' ');
+  const [z1x, z1y] = at(cx, py, r * 0.67, 0.78);
+  const [z2x, z2y] = at(cx, py, r * 0.67, 1);
+  const [nx, ny] = at(cx, py, r * 0.5, t);
+  return svg`<circle cx=${cx} cy=${cy} r=${r} fill=${c.dial} stroke=${OUTLINE} stroke-width=${w}></circle>
+    ${ticks ? stroke(marks, n(w * 0.55), TICK) : nothing}
+    <path d="M${z1x} ${z1y} A${n(r * 0.67)} ${n(r * 0.67)} 0 0 1 ${z2x} ${z2y}" fill="none"
+      stroke=${c.red} stroke-width=${n(w * 0.9)} stroke-linecap="round"></path>
+    ${stroke(`M${cx} ${py} L${nx} ${ny}`, n(w * 0.7), INK)}
+    <circle cx=${nx} cy=${ny} r=${n(w * 0.7)} fill=${c.anther} stroke=${OUTLINE}
+      stroke-width=${n(w * 0.4)}></circle>
+    <circle cx=${cx} cy=${py} r=${n(w * 0.55)} fill=${INK}></circle>`;
 }
 
 function body(mood: Mood, pose?: Record<string, number>): SVGTemplateResult {
   const c = colours(mood);
   return svg`
-    <rect class="creature-foot-a" x="35" y="59" width="10" height="8" rx="3.5" fill=${c.foot}
+    <rect class="creature-foot-a" x="37" y="59" width="10" height="8" rx="3.5" fill=${c.foot}
       stroke=${OUTLINE} stroke-width="2"></rect>
-    <rect class="creature-foot-b" x="51" y="59" width="10" height="8" rx="3.5" fill=${c.foot}
+    <rect class="creature-foot-b" x="49" y="59" width="10" height="8" rx="3.5" fill=${c.foot}
       stroke=${OUTLINE} stroke-width="2"></rect>
-    <rect x="31" y="28" width="34" height="34" rx="13" fill=${c.stem} stroke=${OUTLINE}
+    <path d="M41 51 C35 54 27 51 24 44 C31 41 38 44 41 51 Z" fill=${c.leaf} stroke=${OUTLINE}
+      stroke-width="2.5" stroke-linejoin="round"></path>
+    <path d="M55 51 C61 54 69 51 72 44 C65 41 58 44 55 51 Z" fill=${c.leaf} stroke=${OUTLINE}
+      stroke-width="2.5" stroke-linejoin="round"></path>
+    <rect x="40" y="38" width="16" height="23" rx="7" fill=${c.stalk} stroke=${OUTLINE}
       stroke-width="3"></rect>
-    <path d="M16 33 C16 9 80 9 80 33 Q48 39 16 33 Z" fill=${c.cap} stroke=${OUTLINE}
-      stroke-width="3" stroke-linejoin="round"></path>
-    <circle cx="25" cy="25" r="2.6" fill=${c.capDark}></circle>
-    <circle cx="71" cy="25" r="2.6" fill=${c.capDark}></circle>
-    ${dial(c, 48, 31, 12, needle(mood, pose), 2)}
-    ${face(mood, { x: 48, y: 44, k: 0.75, lw: 2.5 }, { dx: 9, my: 7, cheekDx: 14, busy: 'oh', smile: 'line' })}
-    ${mood === 'busy' ? stroke('M84 20 Q88 24 84 28 M88 16 Q94 24 88 32', 2.2, CAP_DARK) : nothing}
-    ${mood === 'asleep' ? svg`${zee(78, 9, 6, 2.3)}${zee(87, 1.5, 4.5, 1.8)}` : nothing}
-    ${mood === 'worried' ? sweat(70, 37, 11, 2) : nothing}
+    ${petals(c, 48, 25, 15.5, 5, 7.5, 2.5)}
+    ${dial(c, 48, 25, 14, needle(mood, pose), 3, true)}
+    ${face(mood, { x: 48, y: 31, k: 0.62, lw: 2.2 }, { dx: 9, my: 6, cheekDx: 16, busy: 'oh', smile: 'line' })}
+    ${mood === 'busy' ? stroke('M78 18 Q82 22 78 26 M83 14 Q89 22 83 30', 2.2, FOOT) : nothing}
+    ${mood === 'asleep' ? svg`${zee(76, 8, 6, 2.3)}${zee(85, 1, 4.5, 1.8)}` : nothing}
+    ${mood === 'worried' ? sweat(76, 30, 11, 2) : nothing}
   `;
 }
 
 function head(mood: Mood): SVGTemplateResult {
   const c = colours(mood);
   return svg`
-    <rect x="7" y="12" width="18" height="18.5" rx="7" fill=${c.stem} stroke=${OUTLINE}
-      stroke-width="2"></rect>
-    <path d="M1 15 C1 1 31 1 31 15 Q16 18.5 1 15 Z" fill=${c.cap} stroke=${OUTLINE}
-      stroke-width="2" stroke-linejoin="round"></path>
-    ${dial(c, 16, 13.5, 6.5, needle(mood), 1.3)}
-    ${face(mood, { x: 16, y: 21.5, k: 0.55, lw: 1.6 }, { dx: 8, my: 6.5, cheekDx: 13, busy: 'oh', smile: 'line' })}
-    ${mood === 'asleep' ? zee(26.5, 18, 4, 1.5) : nothing}
-    ${mood === 'worried' ? sweat(29, 18, 6, 1.2) : nothing}
+    <rect x="13" y="22" width="6" height="9" rx="2.5" fill=${c.stalk} stroke=${OUTLINE}
+      stroke-width="1.6"></rect>
+    ${petals(c, 16, 13.5, 9, 3, 4.3, 1.5)}
+    ${dial(c, 16, 13.5, 8.5, needle(mood), 1.6, false)}
+    ${face(mood, { x: 16, y: 17, k: 0.42, lw: 1.4 }, { dx: 9, my: 5.5, cheekDx: 15, busy: 'oh', smile: 'line' })}
+    ${mood === 'asleep' ? zee(26.5, 22, 4, 1.5) : nothing}
+    ${mood === 'worried' ? sweat(28.5, 21, 6, 1.2) : nothing}
   `;
 }
 
 const RULES: MatchRules = {
   cardTypes: ['gauges'],
-  domains: ['sensor', 'binary_sensor', 'input_number', 'number', 'counter'],
+  domains: ['input_number', 'number', 'counter'],
   icons: ['gauge', 'speedometer', 'chart', 'counter', 'sine-wave', 'information', 'numeric'],
 };
+
+/**
+ * The catch-all sensor domains score only 1, like an icon keyword, so any creature
+ * that matches the device class or a more specific domain wins over Peeplet.
+ */
+const CATCH_ALL: ReadonlySet<string> = new Set(['sensor', 'binary_sensor']);
+
+const matches = (m: CreatureMatch): number =>
+  Math.max(matchScore(m, RULES), m.domain !== undefined && CATCH_ALL.has(m.domain) ? 1 : 0);
 
 export const peeplet: Creature = {
   id: 'peeplet',
@@ -121,7 +173,7 @@ export const peeplet: Creature = {
   blurb: 'Peeks at every number in the garden',
   body,
   head,
-  matches: (m) => matchScore(m, RULES),
+  matches,
 };
 
 registerCreature(peeplet);

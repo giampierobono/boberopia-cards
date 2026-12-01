@@ -1,21 +1,22 @@
 import { nothing, svg, type SVGTemplateResult } from 'lit';
 
-import { GREY, GREY_DARK, OUTLINE, stroke, sweat, zee } from './art';
+import { GREY, GREY_DARK, INK, n, OUTLINE, stroke, sweat, zee } from './art';
 import { face } from './face';
 import { type MatchRules, matchScore } from './match';
 import { registerCreature } from './registry';
 import type { Creature, Mood } from './types';
 
 /*
- * Scuttlebot (#006), the floor-sweeping creature: a wide butter-yellow disc with a cream
- * dome for a head, two short feelers with coral lights, side brushes and two little
- * wheels. It leaves a trail of gathered dust while it cleans, and naps on a mint dock.
+ * Scuttlebot (#006), the floor-sweeping creature: a wide, flat butter-yellow disc with a
+ * low cream dome for a head, a small square sensor puck on top, two star-shaped side
+ * brushes and two little wheels. It leaves a trail of gathered dust while it cleans, and naps on a mint dock.
  */
 
 const BASE = '#FFE08A';
 const DOME = '#FFF2C2';
 const BUMPER = '#E9C85A';
 const LIGHT = '#FF9E8A';
+const PUCK = '#A9B8CC';
 const DOCK = '#9ED9B8';
 const DUST = '#D9CFC4';
 
@@ -24,48 +25,62 @@ interface Colours {
   readonly dome: string;
   readonly bumper: string;
   readonly light: string;
+  readonly puck: string;
+  readonly slit: string;
 }
 
 const colours = (mood: Mood): Colours =>
   mood === 'offline'
-    ? { base: GREY, dome: GREY, bumper: GREY_DARK, light: GREY_DARK }
-    : { base: BASE, dome: DOME, bumper: BUMPER, light: LIGHT };
+    ? { base: GREY, dome: GREY, bumper: GREY_DARK, light: GREY_DARK, puck: GREY_DARK, slit: GREY }
+    : { base: BASE, dome: DOME, bumper: BUMPER, light: LIGHT, puck: PUCK, slit: INK };
+
+/** A star-shaped side brush of six bristles centred on (x, y), radius r. */
+function brush(c: Colours, x: number, y: number, r: number, w: number): SVGTemplateResult {
+  const d = [0, 1, 2, 3, 4, 5]
+    .map((i) => {
+      const a = (Math.PI / 3) * i + Math.PI / 6;
+      return `M${x} ${y} L${n(x + Math.cos(a) * r)} ${n(y + Math.sin(a) * r)}`;
+    })
+    .join(' ');
+  return svg`${stroke(d, w, OUTLINE)}<circle cx=${x} cy=${y} r=${n(r * 0.32)} fill=${c.light}
+    stroke=${OUTLINE} stroke-width=${n(w * 0.7)}></circle>`;
+}
 
 function body(mood: Mood): SVGTemplateResult {
   const c = colours(mood);
   return svg`
     ${mood === 'asleep' ? svg`<rect x="8" y="63" width="80" height="7" rx="3.5" fill=${DOCK} stroke=${OUTLINE} stroke-width="2.5"></rect>` : nothing}
-    ${mood === 'busy' ? svg`<circle cx="4" cy="62" r="2.5" fill=${DUST}></circle><circle cx="9" cy="57" r="3.2" fill=${DUST}></circle><circle cx="5" cy="51" r="2" fill=${DUST}></circle>` : nothing}
-    ${stroke('M40 29 L35 15 M56 29 L61 15', 2.5, OUTLINE)}
-    <circle cx="35" cy="14" r="3.6" fill=${c.light} stroke=${OUTLINE} stroke-width="2"></circle>
-    <circle cx="61" cy="14" r="3.6" fill=${c.light} stroke=${OUTLINE} stroke-width="2"></circle>
-    ${stroke('M17 58 L10 64 M79 58 L86 64', 2.5, OUTLINE)}
-    <rect class="creature-foot-a" x="26" y="57" width="10" height="9" rx="4.5" fill=${OUTLINE}></rect>
-    <rect class="creature-foot-b" x="60" y="57" width="10" height="9" rx="4.5" fill=${OUTLINE}></rect>
-    <ellipse cx="48" cy="50" rx="36" ry="11" fill=${c.base} stroke=${OUTLINE} stroke-width="3"></ellipse>
-    ${stroke('M16 53 Q48 66 80 53', 2.5, c.bumper)}
-    <path d="M24 49 C24 22 72 22 72 49 Z" fill=${c.dome} stroke=${OUTLINE} stroke-width="3"
+    ${mood === 'busy' ? svg`<circle cx="4" cy="50" r="2.5" fill=${DUST}></circle><circle cx="9" cy="45" r="3.2" fill=${DUST}></circle><circle cx="4" cy="40" r="2" fill=${DUST}></circle>` : nothing}
+    <rect class="creature-foot-a" x="28" y="56" width="10" height="9" rx="4.5" fill=${OUTLINE}></rect>
+    <rect class="creature-foot-b" x="58" y="56" width="10" height="9" rx="4.5" fill=${OUTLINE}></rect>
+    <ellipse cx="48" cy="50" rx="37" ry="11.5" fill=${c.base} stroke=${OUTLINE} stroke-width="3"></ellipse>
+    ${stroke('M15 53 Q48 66 81 53', 2.5, c.bumper)}
+    ${brush(c, 19, 60, 7.5, 2.2)}${brush(c, 77, 60, 7.5, 2.2)}
+    <rect x="40" y="27" width="16" height="9" rx="3" fill=${c.puck} stroke=${OUTLINE}
+      stroke-width="2.5"></rect>
+    <rect x="43" y="30.2" width="10" height="2.4" rx="1.2" fill=${c.slit}></rect>
+    <path d="M21 49 C21 31 75 31 75 49 Z" fill=${c.dome} stroke=${OUTLINE} stroke-width="3"
       stroke-linejoin="round"></path>
-    ${mood === 'offline' ? nothing : svg`<path d="M32 36 Q35 30 41 28" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>`}
-    ${face(mood, { x: 48, y: 37, k: 0.8, lw: 2.5 }, { dx: 9, my: 6.5, cheekDx: 15.5, busy: 'focus' })}
-    ${mood === 'busy' ? stroke('M84 36 L92 36 M86 42 L94 42', 2.5, OUTLINE) : nothing}
-    ${mood === 'asleep' ? svg`${zee(74, 14, 7, 2.5)}${zee(84, 5, 5, 2)}` : nothing}
-    ${mood === 'worried' ? sweat(78, 20, 12, 2) : nothing}
+    ${mood === 'offline' ? nothing : svg`<path d="M28 43 Q31 38.5 37 37" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>`}
+    ${face(mood, { x: 48, y: 41.5, k: 0.72, lw: 2.4 }, { dx: 10, my: 6, cheekDx: 19, busy: 'focus' })}
+    ${mood === 'busy' ? stroke('M86 34 L93 34 M88 40 L95 40', 2.5, OUTLINE) : nothing}
+    ${mood === 'asleep' ? svg`${zee(72, 14, 7, 2.5)}${zee(82, 5, 5, 2)}` : nothing}
+    ${mood === 'worried' ? sweat(80, 18, 12, 2) : nothing}
   `;
 }
 
 function head(mood: Mood): SVGTemplateResult {
   const c = colours(mood);
   return svg`
-    ${stroke('M12 12 L9.5 5 M20 12 L22.5 5', 1.6, OUTLINE)}
-    <circle cx="9.5" cy="4.5" r="2.3" fill=${c.light} stroke=${OUTLINE} stroke-width="1.3"></circle>
-    <circle cx="22.5" cy="4.5" r="2.3" fill=${c.light} stroke=${OUTLINE} stroke-width="1.3"></circle>
-    <ellipse cx="16" cy="25" rx="14.5" ry="5.5" fill=${c.base} stroke=${OUTLINE} stroke-width="2"></ellipse>
-    <path d="M4.5 25 C4.5 6 27.5 6 27.5 25 Z" fill=${c.dome} stroke=${OUTLINE} stroke-width="2"
-      stroke-linejoin="round"></path>
-    ${face(mood, { x: 16, y: 17, k: 0.58, lw: 1.7 }, { dx: 9, my: 6.5, cheekDx: 15, busy: 'focus' })}
+    <ellipse cx="16" cy="24" rx="14.5" ry="6" fill=${c.base} stroke=${OUTLINE} stroke-width="2"></ellipse>
+    <rect x="11.5" y="8.5" width="9" height="6" rx="1.8" fill=${c.puck} stroke=${OUTLINE}
+      stroke-width="1.6"></rect>
+    <path d="M3.5 23.5 C3.5 11.5 28.5 11.5 28.5 23.5 Z" fill=${c.dome} stroke=${OUTLINE}
+      stroke-width="2" stroke-linejoin="round"></path>
+    ${brush(c, 5, 28, 3.6, 1.3)}${brush(c, 27, 28, 3.6, 1.3)}
+    ${face(mood, { x: 16, y: 18, k: 0.52, lw: 1.6 }, { dx: 11, my: 6.5, cheekDx: 19, busy: 'focus' })}
     ${mood === 'asleep' ? zee(26, 0.5, 4, 1.5) : nothing}
-    ${mood === 'worried' ? sweat(29.5, 6, 6.5, 1.2) : nothing}
+    ${mood === 'worried' ? sweat(29.5, 5, 6.5, 1.2) : nothing}
   `;
 }
 

@@ -41,7 +41,12 @@ export interface Creature {
   readonly tag: TypeTag;
   /** One line about the creature, shown as a card subtitle. */
   readonly blurb: string;
-  /** The full creature. `pose` carries creature-specific values, e.g. a cover position. */
+  /**
+   * The full creature. `pose` carries optional creature-specific values:
+   * - `unroll` (Rollipede): the cover position, 0 curled up to 1 stretched out;
+   * - `tank` (Dampling): the water tank level, 0 empty to 1 full;
+   * - `value` (Peeplet): the dial needle, 0 at the left end to 1 at the right (red) end.
+   */
   body(mood: Mood, pose?: Record<string, number>): SVGTemplateResult;
   /** The face alone, small enough for a row or a chip. */
   head(mood: Mood): SVGTemplateResult;
