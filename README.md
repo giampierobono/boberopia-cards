@@ -5,11 +5,13 @@ pastel bricks on top of the public `bober-core` library. This project is a work 
 
 ## Cards
 
-| Card                                                 | Creature              | What it shows                                                          |
-| ---------------------------------------------------- | --------------------- | ---------------------------------------------------------------------- |
-| [`boberopia-covers`](docs/cards/boberopia-covers.md) | #004 Rollipede        | Shutters as little windows with Open / Stop / Close and a position bar |
-| [`boberopia-camera`](docs/cards/boberopia-camera.md) | #005 Hootle           | A live camera in a brick frame, with an optional pan/tilt pad          |
-| [`boberopia-panel`](docs/cards/boberopia-panel.md)   | the device's creature | A free-form text panel with live markup and templates                  |
+| Card                                                     | Creature              | What it shows                                                              |
+| -------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------- |
+| [`boberopia-covers`](docs/cards/boberopia-covers.md)     | #004 Rollipede        | Shutters as little windows with Open / Stop / Close and a position bar     |
+| [`boberopia-camera`](docs/cards/boberopia-camera.md)     | #005 Hootle           | A live camera in a brick frame, with an optional pan/tilt pad              |
+| [`boberopia-panel`](docs/cards/boberopia-panel.md)       | the device's creature | A free-form text panel with live markup and templates                      |
+| [`boberopia-gauges`](docs/cards/boberopia-gauges.md)     | #009 Peeplet          | Gauges as energy bars with warn and bad thresholds, and a footer of values |
+| [`boberopia-setpoint`](docs/cards/boberopia-setpoint.md) | #007 Thermole         | A value against its target on a scale with a tolerance band                |
 
 ### `boberopia-covers`
 
@@ -30,6 +32,19 @@ Options: `title`, `source` and `body` (plain text, markup or templates), `entity
 creature that lives on the card; none without it), `size` (`s`, `m` or `l`), `tap_action`,
 `hold_action` and an optional `creature` override. See
 [the card doc](docs/cards/boberopia-panel.md) for the details and an example.
+
+### `boberopia-gauges`
+
+Options: `title`, `source`, `items` (each with `entity`, and optionally `label`, `max`, `unit`,
+`warn`, `bad` and `invert`), `footer` and an optional `creature` override. See
+[the card doc](docs/cards/boberopia-gauges.md) for the details and an example.
+
+### `boberopia-setpoint`
+
+Options: `entity`, `target_entity` or a fixed `target`, `title`, `source`, `attribute`,
+`target_attribute`, `min`, `max`, `unit`, `tolerance`, `decimals`, `direction` and an optional
+`creature` override. The card is read-only. See [the card doc](docs/cards/boberopia-setpoint.md)
+for the details and an example.
 
 ## Font
 

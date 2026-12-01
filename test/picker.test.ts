@@ -20,9 +20,19 @@ const EXPECTED: readonly (readonly [string, string, string])[] = [
     'Shutters with a window that shows their real position, and Rollipede rolling along',
   ],
   [
+    'boberopia-gauges',
+    'Boberopia Gauges',
+    'Gauges as energy bars with warn and bad thresholds, and Peeplet keeping watch',
+  ],
+  [
     'boberopia-panel',
     'Boberopia Panel',
     'A free-form text panel with live markup, and the appliance creature living on it',
+  ],
+  [
+    'boberopia-setpoint',
+    'Boberopia Setpoint',
+    'A value against its target on a scale with a tolerance band, with Thermole',
   ],
 ];
 

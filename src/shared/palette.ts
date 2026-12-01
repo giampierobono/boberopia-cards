@@ -84,3 +84,10 @@ export const LEVEL_FILL: Readonly<Record<EnergyLevel, string>> = Object.freeze({
   alert: v('alert'),
   off: v('beige'),
 });
+
+/**
+ * The energy level of each core level (`ok`, `warn`, `bad`, `off`): fine, keep an eye, needs
+ * you, and an empty beige bar without a value.
+ */
+export const CORE_LEVEL_ENERGY: Readonly<Record<'ok' | 'warn' | 'bad' | 'off', EnergyLevel>> =
+  Object.freeze({ ok: 'fine', warn: 'watch', bad: 'alert', off: 'off' });
