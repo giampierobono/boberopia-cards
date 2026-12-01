@@ -1,0 +1,33 @@
+import '../src/index';
+
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+import { describe, expect, it } from 'vitest';
+
+import { DOCS_URL } from '../src/shared/docs';
+
+/** The picker entries: [type, name, description]. */
+const EXPECTED: readonly (readonly [string, string, string])[] = [
+  [
+    'boberopia-covers',
+    'Boberopia Covers',
+    'Shutters with a window that shows their real position, and Rollipede rolling along',
+  ],
+];
+
+describe('card picker', () => {
+  it('registers the expected picker entries', () => {
+    const cards = window.customCards ?? [];
+    expect(cards.map((c) => c.type).sort()).toEqual(EXPECTED.map(([t]) => t).sort());
+    for (const [type, name, description] of EXPECTED) {
+      const card = cards.find((c) => c.type === type);
+      expect(card, type).toBeDefined();
+      expect(card?.name).toBe(name);
+      expect(card?.description).toBe(description);
+      expect(card?.preview).toBe(true);
+      expect(card?.documentationURL).toBe(`${DOCS_URL}/blob/main/docs/cards/${type}.md`);
+      expect(existsSync(resolve(__dirname, '..', 'docs', 'cards', `${type}.md`)), type).toBe(true);
+    }
+  });
+});
