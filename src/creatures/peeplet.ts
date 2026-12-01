@@ -20,6 +20,8 @@ const LEAF = '#7FC46E';
 const WINDOW = '#FFF8EC';
 const RED = '#E8655A';
 const TICK = '#B8A898';
+/** The head's visor dial: a touch of butter so it never reads as a plain white cap. */
+const VISOR = '#FFF0C2';
 
 interface Colours {
   readonly bean: string;
@@ -77,7 +79,11 @@ function gauge(
     <circle cx=${cx} cy=${cy} r=${n(w * 0.95)} fill=${INK}></circle>`;
 }
 
-/** A small leaf centred on (x, y), length l, turned by `deg`. */
+/**
+ * A small leaf centred on (x, y), length l, turned by `deg`. A hook class (`cls`) goes on
+ * an outer group with no transform attribute, because a resident moves the hooks with a
+ * CSS transform, which would replace the leaf's own placement.
+ */
 const leaf = (
   fill: string,
   x: number,
@@ -86,10 +92,12 @@ const leaf = (
   deg: number,
   w: number,
   cls = '',
-): SVGTemplateResult =>
-  svg`<path class=${cls || nothing} transform="translate(${x} ${y}) rotate(${deg})"
+): SVGTemplateResult => {
+  const shape = svg`<path transform="translate(${x} ${y}) rotate(${deg})"
     d="M${-l / 2} 0 Q0 ${n(-l * 0.42)} ${l / 2} 0 Q0 ${n(l * 0.42)} ${-l / 2} 0 Z" fill=${fill}
     stroke=${OUTLINE} stroke-width=${w} stroke-linejoin="round"></path>`;
+  return cls ? svg`<g class=${cls}>${shape}</g>` : shape;
+};
 
 /** The curled fern frond: a stem rising from (x, y) that rolls into a fiddlehead, scale k. */
 const frond = (c: Colours, x: number, y: number, k: number, w: number): SVGTemplateResult =>
@@ -123,7 +131,7 @@ function head(mood: Mood): SVGTemplateResult {
   return svg`
     ${frond(c, 16, 7, 0.42, 1.6)}
     <circle cx="16" cy="18.5" r="12.5" fill=${c.bean} stroke=${OUTLINE} stroke-width="2"></circle>
-    <path d="M7 16 A9 9 0 0 1 25 16 Z" fill=${c.window} stroke=${OUTLINE} stroke-width="1.5"
+    <path d="M7 16 A9 9 0 0 1 25 16 Z" fill=${mood === 'offline' ? c.window : VISOR} stroke=${OUTLINE} stroke-width="1.5"
       stroke-linejoin="round"></path>
     ${gauge(c, 16, 16, 8, needle(mood), 1.4, false)}
     ${face(mood, { x: 16, y: 21, k: 0.48, lw: 1.5 }, { dx: 10, my: 5.5, cheekDx: 18, busy: 'oh', smile: 'line' })}

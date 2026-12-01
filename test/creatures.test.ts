@@ -66,6 +66,17 @@ describe('creatures', () => {
       expect(el.querySelectorAll('.creature-foot-b').length).toBeGreaterThan(0);
     });
 
+    it.each(MOODS)('keeps transform attributes off its walk hooks when %s', (mood) => {
+      // A resident moves the hooks with a CSS transform, which replaces a transform
+      // attribute; a hook that relied on one would jump to the origin while walking.
+      const el = mount(renderCreature(c, mood));
+      const hooks = el.querySelectorAll('.creature-eyes, .creature-foot-a, .creature-foot-b');
+      expect(hooks.length).toBeGreaterThan(0);
+      for (const hook of hooks) {
+        expect(hook.hasAttribute('transform'), hook.outerHTML.slice(0, 80)).toBe(false);
+      }
+    });
+
     it('turns grey when offline', () => {
       expect(mount(renderCreature(c, 'offline')).outerHTML).toContain('#D9D2C8');
       expect(mount(renderHead(c, 'offline')).outerHTML).toContain('#D9D2C8');
