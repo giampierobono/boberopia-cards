@@ -68,8 +68,9 @@ rows:
 - **Shows how the shutters are doing.** It is busy while any shutter moves, happy when one is
   open, asleep when all are closed, worried when a shutter is offline and grey when none
   answers.
-- **Talks when something is wrong.** When a cover is offline, it says so in a speech bubble,
-  for example `Bedroom: I can't reach this shutter`. Screen readers announce the bubble.
+- **Talks when something is wrong.** When a cover is unavailable or missing, it says so in a
+  speech bubble, for example `Bedroom: I can't reach this shutter`. A cover that is merely
+  unknown shows offline but stays quiet. Screen readers announce the bubble.
 - **Rides every shutter.** A small Rollipede head sits on each shutter's bottom rail and
   dozes while the shutter is closed.
 

@@ -102,8 +102,11 @@ describe('coverLook', () => {
     };
     for (const m of [look('unavailable'), look('unknown'), coverLook(missing)]) {
       expect(m).toMatchObject({ label: 'Offline', level: 'alert' });
-      expect(m.bubble).toBe("I can't reach this shutter");
     }
+    // Missing or unavailable says so; unknown is offline and quiet, like the other residents.
+    expect(look('unavailable').bubble).toBe("I can't reach this shutter");
+    expect(coverLook(missing).bubble).toBe("I can't reach this shutter");
+    expect(look('unknown').bubble).toBeNull();
   });
 
   // Review Focus 1: no position falls back to the status, never NaN.
@@ -327,6 +330,21 @@ describe.each(['medium', 'big'] as const)('boberopia-covers (%s)', (layout) => {
     const c = await mount({}, states({ [Y]: ent('unavailable', {}, Y) }));
     expect(cardCreature(c).classList.contains('mood-worried')).toBe(true);
     expect(text(bubble(c))).toBe("Study: I can't reach this shutter");
+  });
+
+  it('every row unknown: offline and quiet; an unavailable row still names itself', async () => {
+    const quiet = await mount(
+      {},
+      states({ [X]: ent('unknown', {}, X), [Y]: ent('unknown', {}, Y) }),
+    );
+    expect(cardCreature(quiet).classList.contains('mood-offline')).toBe(true);
+    expect(text(bubble(quiet))).toBe('');
+    expect(bubbleBox(quiet).hidden).toBe(true);
+    const one = await mount(
+      {},
+      states({ [X]: ent('unknown', {}, X), [Y]: ent('unavailable', {}, Y) }),
+    );
+    expect(text(bubble(one))).toBe("Study: I can't reach this shutter");
   });
 
   it('keeps one status node across updates; it is never hidden, only the bubble is', async () => {

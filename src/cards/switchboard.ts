@@ -55,14 +55,20 @@ export interface SwitchboardLook {
 }
 
 /**
- * The resident's look from every button: offline (and says so) when every button is
- * unavailable or missing, happy when any switch that can be toggled is on, else asleep.
- * It is never busy, so it never walks.
+ * The resident's look from every button: offline when every button is unavailable, unknown
+ * or missing, and then it says so (`<name>: I can't reach these switches`) unless every one
+ * of them is merely unknown, like the other residents. Happy when any switch that can be
+ * toggled is on, else asleep. It is never busy, so it never walks.
  */
-export function switchboardLook(rows: readonly SwitchboardRowModel[]): SwitchboardLook {
+export function switchboardLook(
+  rows: readonly SwitchboardRowModel[],
+  name: string,
+  hass: HomeAssistant | undefined,
+): SwitchboardLook {
   const buttons = rows.flatMap((r) => r.buttons);
   if (buttons.length > 0 && buttons.every((b) => b.dead)) {
-    return { mood: 'offline', bubble: OFFLINE_BUBBLE };
+    const quiet = buttons.every((b) => hass?.states[b.entity]?.state === 'unknown');
+    return { mood: 'offline', bubble: quiet ? null : `${name}: ${OFFLINE_BUBBLE}` };
   }
   const on = buttons.some((b) => !b.dead && !b.readOnly && b.on);
   return { mood: on ? 'happy' : 'asleep', bubble: null };
@@ -240,11 +246,12 @@ export class BoberopiaSwitchboardCard extends SwitchboardCardLogic {
   protected override renderBody(): TemplateResult {
     const cfg = this.config;
     const rows = this.rowModels();
-    const look = switchboardLook(rows);
+    const title = cfg.title ?? 'Switchboard';
+    const look = switchboardLook(rows, title, this.hass);
     // Only a busy resident walks, and a switchboard never makes it busy: it stays parked.
     return html`${renderResident(this.resident(), look.mood, { walk: false, bubble: look.bubble })}
       <div class="titled">
-        ${renderTitleRow(cfg.title ?? 'Switchboard', cfg.source)}
+        ${renderTitleRow(title, cfg.source)}
         ${rows.map((r) => this.renderRow(r, cfg.min ?? '64px'))}
       </div>`;
   }

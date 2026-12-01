@@ -92,7 +92,11 @@ describe('switchboard words', () => {
 
 describe('switchboard look', () => {
   const look = (h: ReturnType<typeof hass>, r = rows) =>
-    switchboardLook(r.map((x) => switchboardRowModel(x, h)));
+    switchboardLook(
+      r.map((x) => switchboardRowModel(x, h)),
+      'Plugs',
+      h,
+    );
   const swOnly = [{ label: 'A', buttons: [{ label: 'P', entity: SW }] }];
 
   it('is happy when any switch is on, asleep when none is', () => {
@@ -104,7 +108,31 @@ describe('switchboard look', () => {
   });
 
   it('is offline and says so when every button is unreachable', () => {
-    expect(look(hass({}))).toEqual({ mood: 'offline', bubble: "I can't reach these switches" });
+    expect(look(hass({}))).toEqual({
+      mood: 'offline',
+      bubble: "Plugs: I can't reach these switches",
+    });
+  });
+
+  it('is offline and quiet when every button is merely unknown', () => {
+    const unknown = (id: string) => ent('unknown', {}, id);
+    const all = hass(Object.fromEntries([LIGHT, SW, BS, 'cover.x'].map((id) => [id, unknown(id)])));
+    expect(look(all)).toEqual({ mood: 'offline', bubble: null });
+    const one = hass({ [LIGHT]: unknown(LIGHT), [SW]: ent('unavailable', {}, SW) });
+    expect(
+      look(one, [
+        {
+          label: 'A',
+          buttons: [
+            { label: 'L', entity: LIGHT },
+            { label: 'P', entity: SW },
+          ],
+        },
+      ]),
+    ).toEqual({
+      mood: 'offline',
+      bubble: "Plugs: I can't reach these switches",
+    });
   });
 });
 
@@ -189,7 +217,7 @@ describe('boberopia-switchboard', () => {
     expect(creatureOf(off).classList.contains('mood-asleep')).toBe(true);
     const gone = await mount({}, hass({}));
     expect(creatureOf(gone).classList.contains('mood-offline')).toBe(true);
-    expect(bubble(gone).textContent).toBe("I can't reach these switches");
+    expect(bubble(gone).textContent).toBe("Switchboard: I can't reach these switches");
     expect(btns(gone).every((x) => headMood(x) === 'offline')).toBe(true);
     const own = await mount({ creature: 'breezle' });
     expect(creatureOf(own).getAttribute('aria-label')).toBe('Breezle');

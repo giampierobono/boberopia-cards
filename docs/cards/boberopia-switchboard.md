@@ -51,8 +51,9 @@ rows:
 
 - **Happy while anything is on.** With any switch on, Plugsy is happy and parked.
 - **Sleeps when everything is off.** With every switch off it sleeps.
-- **Goes grey when offline.** With every button unavailable or missing it says
-  `I can't reach these switches`.
+- **Goes grey when offline.** With every button unavailable, unknown or missing it goes grey
+  and says so with the card's title, for example `Switchboard: I can't reach these switches`.
+  When every one of them is merely unknown it stays quiet.
 - **Can be swapped.** `creature` picks another resident by id.
 
 With reduced motion turned on in the system, the heads do not pop when they change.

@@ -67,7 +67,7 @@ export interface CoverLook {
   shutterPct: number;
   /** Rollipede's stretch, 0 (curled) to 1 (stretched): a closed shutter stretches it. */
   unroll: number;
-  /** What Rollipede says about this row, or `null`. */
+  /** What Rollipede says about this row, or `null`: only an unavailable or missing cover speaks. */
   bubble: string | null;
 }
 
@@ -92,7 +92,8 @@ export function coverLook(m: CoverRowModel): CoverLook {
     level: offline ? 'alert' : moving ? 'watch' : 'fine',
     shutterPct,
     unroll: shutterPct / 100,
-    bubble: offline ? OFFLINE_BUBBLE : null,
+    // Unknown is offline and quiet, like the other residents.
+    bubble: offline && m.state !== 'unknown' ? OFFLINE_BUBBLE : null,
   };
 }
 
