@@ -228,8 +228,21 @@ describe('cards contract', () => {
     for (const type of cardTypes()) {
       const base = rulesOf(cssOf(type)).filter((r) => r.selector === '.brick-btn');
       const heights = base.map((r) => px(r.body, 'min-height')).filter((h) => h !== undefined);
+      // A card without the button sheet renders no buttons (checked below).
+      if (base.length === 0) continue;
       expect(heights.length, type).toBeGreaterThan(0);
       for (const h of heights) expect(h, type).toBeGreaterThanOrEqual(40);
+    }
+  });
+
+  it('renders no button in a card that leaves out the button sheet', async () => {
+    const h = hass({});
+    for (const type of cardTypes()) {
+      if (rulesOf(cssOf(type)).some((r) => r.selector === '.brick-btn')) continue;
+      const ctor = customElements.get(type) as unknown as CardClass;
+      const card = await mountCard(type, ctor.getStubConfig?.(h) ?? {}, h);
+      expect(card.shadowRoot!.querySelectorAll('.brick-btn, button'), type).toHaveLength(0);
+      card.remove();
     }
   });
 
