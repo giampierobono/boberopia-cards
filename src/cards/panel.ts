@@ -23,7 +23,7 @@ import { ensureFont } from '../shared/font';
 import { markupStyles } from '../shared/markup-styles';
 import { type PaletteToken, v } from '../shared/palette';
 import { renderResident, residentStyles } from '../shared/resident';
-import { boberopiaStyles, bubbleStyles, buttonStyles, creatureStyles } from '../shared/styles';
+import { boberopiaStyles, bubbleStyles, creatureStyles } from '../shared/styles';
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
@@ -106,7 +106,6 @@ export class BoberopiaPanelCard extends PanelCardLogic {
    */
   static override styles = [
     boberopiaStyles,
-    buttonStyles,
     bubbleStyles,
     creatureStyles,
     residentStyles,

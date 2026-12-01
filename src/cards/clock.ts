@@ -11,7 +11,7 @@ import { headStyles, renderEntityHead } from '../shared/head';
 import { markupStyles } from '../shared/markup-styles';
 import { type PaletteToken, v } from '../shared/palette';
 import { creatureOption } from '../shared/small';
-import { boberopiaStyles, buttonStyles } from '../shared/styles';
+import { boberopiaStyles } from '../shared/styles';
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
@@ -31,7 +31,6 @@ export class BoberopiaClockCard extends ClockCardLogic {
 
   static override styles = [
     boberopiaStyles,
-    buttonStyles,
     headStyles,
     markupStyles,
     css`

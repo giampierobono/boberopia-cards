@@ -12,7 +12,7 @@ import { ensureFont } from '../shared/font';
 import { headStyles, renderEntityHead } from '../shared/head';
 import { type PaletteToken, v } from '../shared/palette';
 import { accentStyle, creatureOption, smallCardStyles } from '../shared/small';
-import { boberopiaStyles, buttonStyles } from '../shared/styles';
+import { boberopiaStyles } from '../shared/styles';
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
@@ -46,7 +46,6 @@ export class BoberopiaTileCard extends TileCardLogic {
 
   static override styles = [
     boberopiaStyles,
-    buttonStyles,
     headStyles,
     smallCardStyles,
     css`

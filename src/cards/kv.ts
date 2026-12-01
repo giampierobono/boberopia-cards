@@ -11,7 +11,7 @@ import { ensureFont } from '../shared/font';
 import { headStyles, renderEntityHead } from '../shared/head';
 import { type PaletteToken, v } from '../shared/palette';
 import { creatureOption, smallCardStyles } from '../shared/small';
-import { boberopiaStyles, buttonStyles } from '../shared/styles';
+import { boberopiaStyles } from '../shared/styles';
 import { renderTitleRow, titleStyles } from '../shared/title';
 
 /** A palette token inside a `css` template. */
@@ -61,7 +61,6 @@ export class BoberopiaKvCard extends KvCardLogic {
 
   static override styles = [
     boberopiaStyles,
-    buttonStyles,
     headStyles,
     smallCardStyles,
     titleStyles,

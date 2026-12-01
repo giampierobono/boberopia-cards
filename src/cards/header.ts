@@ -14,7 +14,7 @@ import {
 import { DOCS_URL } from '../shared/docs';
 import { ensureFont } from '../shared/font';
 import { type PaletteToken, v } from '../shared/palette';
-import { boberopiaStyles, buttonStyles } from '../shared/styles';
+import { boberopiaStyles } from '../shared/styles';
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
@@ -61,7 +61,6 @@ export class BoberopiaHeaderCard extends HeaderCardLogic {
 
   static override styles = [
     boberopiaStyles,
-    buttonStyles,
     css`
       /* No creature peeks over a header, so no headroom above it. */
       :host {

@@ -13,7 +13,7 @@ import { headStyles, renderEntityHead } from '../shared/head';
 import { markupStyles } from '../shared/markup-styles';
 import { type PaletteToken, v } from '../shared/palette';
 import { creatureOption } from '../shared/small';
-import { boberopiaStyles, buttonStyles } from '../shared/styles';
+import { boberopiaStyles } from '../shared/styles';
 import { renderTitleRow, titleStyles } from '../shared/title';
 
 /** A palette token inside a `css` template. */
@@ -46,7 +46,6 @@ export class BoberopiaMatrixCard extends MatrixCardLogic {
 
   static override styles = [
     boberopiaStyles,
-    buttonStyles,
     headStyles,
     markupStyles,
     titleStyles,

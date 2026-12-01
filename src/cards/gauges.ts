@@ -22,13 +22,7 @@ import { ensureFont } from '../shared/font';
 import { markupStyles } from '../shared/markup-styles';
 import { CORE_LEVEL_ENERGY, type EnergyLevel, type PaletteToken, v } from '../shared/palette';
 import { renderResident, residentStyles } from '../shared/resident';
-import {
-  barStyles,
-  boberopiaStyles,
-  bubbleStyles,
-  buttonStyles,
-  creatureStyles,
-} from '../shared/styles';
+import { barStyles, boberopiaStyles, bubbleStyles, creatureStyles } from '../shared/styles';
 import { renderTitleRow, titleStyles } from '../shared/title';
 import { renderEnergyBar } from '../shared/ui';
 
@@ -103,7 +97,6 @@ export class BoberopiaGaugesCard extends GaugesCardLogic {
 
   static override styles = [
     boberopiaStyles,
-    buttonStyles,
     bubbleStyles,
     creatureStyles,
     residentStyles,

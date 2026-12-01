@@ -16,7 +16,7 @@ import { ensureFont } from '../shared/font';
 import { headStyles, renderEntityHead } from '../shared/head';
 import { type EnergyLevel, type PaletteToken, v } from '../shared/palette';
 import { creatureOption } from '../shared/small';
-import { barStyles, boberopiaStyles, buttonStyles } from '../shared/styles';
+import { barStyles, boberopiaStyles } from '../shared/styles';
 import { renderTitleRow, titleStyles } from '../shared/title';
 import { renderEnergyBar } from '../shared/ui';
 
@@ -112,7 +112,6 @@ export class BoberopiaCountdownCard extends CountdownCardLogic {
 
   static override styles = [
     boberopiaStyles,
-    buttonStyles,
     barStyles,
     headStyles,
     titleStyles,

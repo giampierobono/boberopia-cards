@@ -25,13 +25,7 @@ import { DOCS_URL } from '../shared/docs';
 import { ensureFont } from '../shared/font';
 import { CORE_LEVEL_ENERGY, LEVEL_FILL, type PaletteToken, v } from '../shared/palette';
 import { renderResident, residentStyles } from '../shared/resident';
-import {
-  barStyles,
-  boberopiaStyles,
-  bubbleStyles,
-  buttonStyles,
-  creatureStyles,
-} from '../shared/styles';
+import { barStyles, boberopiaStyles, bubbleStyles, creatureStyles } from '../shared/styles';
 import { renderTitleRow, titleStyles } from '../shared/title';
 
 /** A palette token inside a `css` template. */
@@ -112,7 +106,6 @@ export class BoberopiaSetpointCard extends SetpointCardLogic {
 
   static override styles = [
     boberopiaStyles,
-    buttonStyles,
     bubbleStyles,
     creatureStyles,
     residentStyles,
