@@ -82,7 +82,7 @@ export function headCreatureId(hass: HomeAssistant | undefined, entity: string):
     entityId: entity,
   };
   const best = creatureFor(m);
-  return best.matches(m) >= 1 ? best.id : 'plugsy';
+  return best.matches(m) > 0 ? best.id : 'plugsy';
 }
 
 /**

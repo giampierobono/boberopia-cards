@@ -163,7 +163,7 @@ describe('boberopia-switchboard', () => {
     const c = await mount({ rows: r }, h);
     const b = btns(c);
     expect(b.map((x) => headOf(x).dataset.creature)).toEqual([
-      'plugsy',
+      'glowmoth',
       'plugsy',
       'peeplet',
       'breezle',

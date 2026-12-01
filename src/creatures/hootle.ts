@@ -154,7 +154,7 @@ function head(mood: Mood): SVGTemplateResult {
 }
 
 const RULES: MatchRules = {
-  cardTypes: ['camera'],
+  cardTypes: ['camera', 'gallery'],
   domains: ['camera', 'image'],
   icons: ['cctv', 'camera', 'webcam', 'video', 'doorbell-video', 'eye'],
 };

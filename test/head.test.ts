@@ -67,9 +67,9 @@ describe('renderEntityHead', () => {
 
   it('passes the entity id to the registry, so its id words can match', () => {
     const h = hass({
-      'sensor.example_dry_left_time': ent('12', {}, 'sensor.example_dry_left_time'),
+      'sensor.example_tank_level': ent('12', {}, 'sensor.example_tank_level'),
     });
-    const head = mount(renderEntityHead(h, { entity: 'sensor.example_dry_left_time', cardType }));
+    const head = mount(renderEntityHead(h, { entity: 'sensor.example_tank_level', cardType }));
     expect(head.dataset.creature).toBe('dampling');
   });
 

@@ -82,7 +82,6 @@ const RULES: MatchRules = {
   icons: [
     'power-plug',
     'power-socket',
-    'power',
     'toggle-switch',
     'light-switch',
     'electric-switch',

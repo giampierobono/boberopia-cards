@@ -43,7 +43,7 @@ describe('batch A roster', () => {
     [{ icon: 'mdi:air-purifier' }, 'breezle'],
     [{ deviceClass: 'temperature' }, 'thermole'],
     [{ domain: 'cover' }, 'rollipede'],
-    [{ domain: 'light' }, 'blockle'],
+    [{ domain: 'lock' }, 'blockle'],
   ] as [CreatureMatch, string][])('resolves %o to %s', (m, id) => {
     expect(creatureFor(m).id).toBe(id);
   });
@@ -62,9 +62,9 @@ describe('batch A roster', () => {
     expect(creatureFor({ domain: 'sensor', deviceClass: 'humidity' }).id).toBe('dampling');
   });
 
-  it('gives the catch-all sensor domains only 1, so any specific creature wins', () => {
-    expect(peeplet.matches({ domain: 'sensor' })).toBe(1);
-    expect(peeplet.matches({ domain: 'binary_sensor' })).toBe(1);
+  it('gives the catch-all sensor domains only 0.25, so any specific creature wins', () => {
+    expect(peeplet.matches({ domain: 'sensor' })).toBe(0.25);
+    expect(peeplet.matches({ domain: 'binary_sensor' })).toBe(0.25);
     expect(peeplet.matches({ cardType: 'boberopia-gauges' })).toBe(3);
     const r = createRegistry();
     r.register(blockle);
@@ -87,6 +87,86 @@ describe('batch A roster', () => {
     expect(byId('breezle').matches({ icon: 'mdi:fanfare' })).toBe(0);
     expect(byId('fryble').matches({ icon: 'mdi:toaster-oven' })).toBe(1);
     expect(creatureFor({ icon: 'mdi:rocket' }).id).toBe('blockle');
+  });
+});
+
+describe('batch B roster', () => {
+  it.each([
+    ['glowmoth', 10, 'Glowmoth', 'SPARK'],
+    ['rackoon', 11, 'Rackoon', 'STONE'],
+    ['wiffle', 12, 'Wiffle', 'WATER'],
+    ['tockle', 13, 'Tockle', 'STONE'],
+    ['rebootle', 14, 'Rebootle', 'LEAF'],
+    ['quillow', 15, 'Quillow', 'LEAF'],
+  ] as const)('registers %s as #%i %s (%s)', (id, dexNo, name, tag) => {
+    const c = byId(id);
+    expect(c.dexNo).toBe(dexNo);
+    expect(c.name).toBe(name);
+    expect(c.tag).toBe(tag);
+    expect(c.blurb.length).toBeGreaterThan(0);
+  });
+
+  it('has all 16 creatures with dex numbers 0 to 15', () => {
+    expect(allCreatures().map((c) => c.dexNo)).toEqual([...Array(16).keys()]);
+  });
+
+  it.each([
+    [{ domain: 'light' }, 'glowmoth'],
+    [{ icon: 'mdi:server' }, 'rackoon'],
+    [{ icon: 'mdi:docker' }, 'rackoon'],
+    [{ cardType: 'boberopia-docker-table' }, 'rackoon'],
+    [{ cardType: 'boberopia-uplink' }, 'wiffle'],
+    [{ cardType: 'boberopia-wg-peers' }, 'wiffle'],
+    [{ deviceClass: 'connectivity' }, 'wiffle'],
+    [{ domain: 'binary_sensor', deviceClass: 'connectivity' }, 'wiffle'],
+    [{ cardType: 'boberopia-clock' }, 'tockle'],
+    [{ cardType: 'boberopia-countdown' }, 'tockle'],
+    [{ domain: 'timer' }, 'tockle'],
+    [{ cardType: 'boberopia-restart-button' }, 'rebootle'],
+    [{ domain: 'script' }, 'rebootle'],
+    [{ domain: 'automation' }, 'rebootle'],
+    [{ domain: 'button' }, 'rebootle'],
+    [{ domain: 'input_button' }, 'rebootle'],
+    [{ cardType: 'boberopia-event-log' }, 'quillow'],
+    [{ cardType: 'boberopia-gallery' }, 'hootle'],
+    [{ icon: 'mdi:lightbulb-outline' }, 'glowmoth'],
+    [{ icon: 'mdi:wifi' }, 'wiffle'],
+    [{ icon: 'mdi:timer-outline' }, 'tockle'],
+    [{ icon: 'mdi:restart' }, 'rebootle'],
+    [{ icon: 'mdi:history' }, 'quillow'],
+  ] as [CreatureMatch, string][])('resolves %o to %s', (m, id) => {
+    expect(creatureFor(m).id).toBe(id);
+  });
+
+  it('finds batch B creatures from generic id words', () => {
+    const pick = (entityId: string) => creatureFor({ domain: entityId.split('.')[0], entityId }).id;
+    expect(pick('sensor.example_lamp_power')).toBe('glowmoth');
+    expect(pick('sensor.example_server_uptime')).toBe('rackoon');
+    expect(pick('sensor.example_docker_count')).toBe('rackoon');
+    expect(pick('sensor.example_wifi_signal')).toBe('wiffle');
+    expect(pick('sensor.example_countdown')).toBe('tockle');
+    expect(pick('sensor.example_reboot_count')).toBe('rebootle');
+    expect(pick('sensor.example_journal')).toBe('quillow');
+  });
+
+  it('resolves icon keyword overlaps the same way every time', () => {
+    // `power` is Rebootle's (a power button); Plugsy keeps the plug and socket icons,
+    // which tie with Rebootle's `power` and go to the lower dex.
+    expect(creatureFor({ icon: 'mdi:power' }).id).toBe('rebootle');
+    expect(creatureFor({ icon: 'mdi:power-cycle' }).id).toBe('rebootle');
+    expect(creatureFor({ icon: 'mdi:power-plug' }).id).toBe('plugsy');
+    expect(creatureFor({ icon: 'mdi:power-socket-eu' }).id).toBe('plugsy');
+    // `eye` stays Hootle's: no batch B creature claims it.
+    expect(creatureFor({ icon: 'mdi:eye' }).id).toBe('hootle');
+    expect(creatureFor({ icon: 'mdi:eye-off-outline' }).id).toBe('hootle');
+    // Two creatures in one icon name: the lower dex wins.
+    expect(creatureFor({ icon: 'mdi:server-network' }).id).toBe('rackoon');
+    expect(creatureFor({ icon: 'mdi:light-switch' }).id).toBe('plugsy');
+    expect(creatureFor({ icon: 'mdi:script-text-play' }).id).toBe('rebootle');
+    expect(creatureFor({ icon: 'mdi:clock-alert' }).id).toBe('tockle');
+    // A domain beats any icon.
+    expect(creatureFor({ domain: 'light', icon: 'mdi:power' }).id).toBe('glowmoth');
+    expect(creatureFor({ domain: 'switch', icon: 'mdi:lightbulb' }).id).toBe('plugsy');
   });
 });
 
@@ -153,8 +233,38 @@ describe('matching by entity id words', () => {
 
   it('finds the appliance creature from the object id words', () => {
     expect(pick('button.example_start_cook_a')).toBe('fryble');
-    expect(pick('sensor.example_dry_left_time')).toBe('dampling');
+    expect(pick('sensor.example_dehumidifier_left_time')).toBe('dampling');
+    expect(pick('sensor.example_dryer_left_time')).toBe('dampling');
+    expect(pick('sensor.example_tank_level')).toBe('dampling');
     expect(pick('sensor.example_purifier_pm25')).toBe('breezle');
+  });
+
+  it('no longer reads a bare `dry` as Dampling, but an icon or class still finds it', () => {
+    expect(pick('sensor.example_dry_left_time')).toBe('peeplet');
+    expect(pick('sensor.example_dry_left_time', { icon: 'mdi:air-humidifier' })).toBe('dampling');
+    expect(pick('sensor.example_dry_humidity', { deviceClass: 'humidity' })).toBe('dampling');
+  });
+
+  it('scores an id word 0.5, strictly below an icon keyword', () => {
+    expect(byId('dampling').matches({ entityId: 'sensor.example_tank_level' })).toBe(0.5);
+    expect(byId('rackoon').matches({ icon: 'mdi:server' })).toBe(1);
+  });
+
+  it("lets an icon keyword beat another creature's id word", () => {
+    // Breezle (#003) has the id word `fan`; Rackoon (#011) has the icon `server`.
+    expect(pick('sensor.example_fan_rpm', { icon: 'mdi:server' })).toBe('rackoon');
+    expect(pick('sensor.server_fan_rpm', { icon: 'mdi:server' })).toBe('rackoon');
+    expect(pick('sensor.example_fan_rpm')).toBe('breezle');
+    // Fryble (#001) has the id word `cook`; Tockle (#013) has the icon `timer`.
+    expect(pick('sensor.example_cook_left', { icon: 'mdi:timer-sand' })).toBe('tockle');
+    expect(pick('sensor.example_cook_left')).toBe('fryble');
+  });
+
+  it('lets an id word beat the catch-all sensor and button domains', () => {
+    expect(pick('sensor.example_docker_cpu')).toBe('rackoon');
+    expect(pick('binary_sensor.example_wan')).toBe('wiffle');
+    expect(pick('button.example_start_cook_a')).toBe('fryble');
+    expect(pick('button.example_anything')).toBe('rebootle');
   });
 
   it('keeps a device class (2) above an id word (1)', () => {

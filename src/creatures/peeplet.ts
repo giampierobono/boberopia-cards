@@ -2,7 +2,7 @@ import { nothing, svg, type SVGTemplateResult } from 'lit';
 
 import { GREY, GREY_DARK, INK, n, OUTLINE, stroke, sweat, zee } from './art';
 import { face } from './face';
-import { type MatchRules, matchScore } from './match';
+import { type MatchRules, matchScore, SCORE } from './match';
 import { registerCreature } from './registry';
 import type { Creature, CreatureMatch, Mood } from './types';
 
@@ -147,13 +147,17 @@ const RULES: MatchRules = {
 };
 
 /**
- * The catch-all sensor domains score only 1, like an icon keyword, so any creature
- * that matches the device class or a more specific domain wins over Peeplet.
+ * The catch-all sensor domains score only SCORE.catchAll, below even an entity id word, so
+ * any creature that matches the device class, a specific domain, an icon or an id word
+ * wins over Peeplet.
  */
 const CATCH_ALL: ReadonlySet<string> = new Set(['sensor', 'binary_sensor']);
 
 const matches = (m: CreatureMatch): number =>
-  Math.max(matchScore(m, RULES), m.domain !== undefined && CATCH_ALL.has(m.domain) ? 1 : 0);
+  Math.max(
+    matchScore(m, RULES),
+    m.domain !== undefined && CATCH_ALL.has(m.domain) ? SCORE.catchAll : 0,
+  );
 
 export const peeplet: Creature = {
   id: 'peeplet',

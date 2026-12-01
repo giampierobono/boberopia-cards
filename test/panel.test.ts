@@ -342,8 +342,8 @@ describe('boberopia-panel creature from the entity id', () => {
     expect(creatureOf(card)!.getAttribute('aria-label')).toBe('Fryble');
   });
 
-  it('picks Dampling from a dry time sensor', async () => {
-    const id = 'sensor.example_dry_left_time';
+  it('picks Dampling from a dehumidifier time sensor', async () => {
+    const id = 'sensor.example_dehumidifier_left_time';
     const card = await mount({ title: 'Dry', entity: id }, hass({ [id]: ent('12', {}, id) }));
     expect(creatureOf(card)!.getAttribute('aria-label')).toBe('Dampling');
   });

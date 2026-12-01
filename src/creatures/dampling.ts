@@ -82,7 +82,7 @@ function head(mood: Mood): SVGTemplateResult {
 }
 
 const RULES: MatchRules = {
-  idWords: ['dry', 'dehumid', 'dehumidifier', 'humid', 'tank'],
+  idWords: ['dehumid', 'dehumidifier', 'dryer', 'humid', 'humidifier', 'tank'],
   domains: ['humidifier'],
   deviceClasses: ['humidifier', 'dehumidifier', 'humidity', 'moisture'],
   icons: [
