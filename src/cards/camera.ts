@@ -303,7 +303,7 @@ export class BoberopiaCameraCard extends CameraCardLogic {
       <div class="pills">
         <span class="pill status"
           ><span class="dot" aria-hidden="true"></span
-          ><span class="status-text"
+          ><span class="status-text" title=${`${look.status} · ${label}`}
             >${look.status}<span class="label"> · ${label}</span></span
           ></span
         >
@@ -359,7 +359,8 @@ export class BoberopiaCameraCard extends CameraCardLogic {
         </div>
       </div>
       <div class="caption">
-        <span class="cam-name">${m.name}</span><span class="cam-state">${look.stateText}</span>
+        <span class="cam-name" title=${m.name}>${m.name}</span
+        ><span class="cam-state">${look.stateText}</span>
       </div>
       ${this.renderPtz()}`;
   }

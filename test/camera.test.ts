@@ -174,6 +174,12 @@ describe('boberopia-camera', () => {
     expect(text(c, '.cam-state')).toBe('Streaming');
   });
 
+  it('titles the clipped name and status with their full text', async () => {
+    const c = await mount({ label: 'Garden' });
+    expect(q(c, '.cam-name')!.title).toBe('Front garden');
+    expect(q(c, '.status-text')!.title).toBe('Live · Garden');
+  });
+
   it('shows an idle camera as live, with a happy Hootle', async () => {
     const c = await mount({}, 'idle');
     expect(text(c, '.status')).toBe(`Live · ${DEFAULT_LABEL}`);

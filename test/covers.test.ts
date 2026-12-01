@@ -409,6 +409,17 @@ describe('covers layouts', () => {
     return ['medium', 'big'].filter((k) => el.classList.contains(k));
   };
 
+  it('titles the clipped medium row name with the full name, not the big one', async () => {
+    const c = await mountIn(undefined)();
+    for (const r of rowEls(c)) {
+      const name = r.querySelector<HTMLElement>('.row-name')!;
+      expect(name.title).toBe(text(name));
+      expect(name.title).not.toBe('');
+    }
+    const big = await mountIn('big')();
+    expect(rowEls(big)[0].querySelector('.row-name')!.hasAttribute('title')).toBe(false);
+  });
+
   it('is medium by default and for unknown values', async () => {
     expect(layoutOf(await mountIn(undefined)())).toEqual(['medium']);
     expect(layoutOf(await mountIn('huge')())).toEqual(['medium']);
