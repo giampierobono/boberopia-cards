@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Builds preview.local.yaml (git-ignored) from Home Assistant dashboard view YAML files,
 // then runs the existing preview. Usage:
-//   npm run preview:from -- [--keep-first] <viewsDir> <view.yaml>...
-// Only two strings are rewritten: `custom:bober-terminal-` becomes `custom:boberopia-` and
-// `/house-dashboard/` becomes `/boberopia-preview/`. Everything else passes through.
+//   npm run preview:from -- [--keep-first] [--from-path /my-dashboard/] <viewsDir> <view.yaml>...
+// Only `custom:bober-terminal-` is rewritten, to `custom:boberopia-`, plus, with
+// `--from-path`, the source dashboard's path, to `/boberopia-preview/`. Everything else
+// passes through.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -13,21 +14,44 @@ import { parseDocument, stringify } from 'yaml';
 import { main as runPreviewMain, validatePreview } from './preview.mjs';
 import { errorText } from './safety.mjs';
 
-const REWRITES = /** @type {const} */ ([
-  ['custom:bober-terminal-', 'custom:boberopia-'],
-  ['/house-dashboard/', '/boberopia-preview/'],
-]);
+const CARD_REWRITE = /** @type {const} */ (['custom:bober-terminal-', 'custom:boberopia-']);
+const PREVIEW_PATH = '/boberopia-preview/';
+const USAGE =
+  'usage: preview:from -- [--keep-first] [--from-path /my-dashboard/] <viewsDir> <view.yaml>...';
+
+/**
+ * A dashboard path as `/name/`, from `name`, `/name` or `/name/`; `undefined` when empty.
+ * @param {string} path
+ */
+function dashboardPath(path) {
+  const name = path.replace(/^\/+|\/+$/g, '');
+  return name ? `/${name}/` : undefined;
+}
+
+/**
+ * The string rewrites: the card types, plus the source dashboard path when one is given.
+ * @param {string | undefined} fromPath
+ * @returns {(readonly [string, string])[]}
+ */
+function rewritesFor(fromPath) {
+  const from = fromPath === undefined ? undefined : dashboardPath(fromPath);
+  return from ? [CARD_REWRITE, [from, PREVIEW_PATH]] : [CARD_REWRITE];
+}
 
 const MAX_INCLUDE_DEPTH = 10;
 
-/** @param {unknown} value @returns {unknown} */
-function rewrite(value) {
+/**
+ * @param {unknown} value
+ * @param {(readonly [string, string])[]} rewrites
+ * @returns {unknown}
+ */
+function rewrite(value, rewrites) {
   if (typeof value === 'string') {
-    return REWRITES.reduce((s, [from, to]) => s.replaceAll(from, to), value);
+    return rewrites.reduce((s, [from, to]) => s.replaceAll(from, to), value);
   }
-  if (Array.isArray(value)) return value.map(rewrite);
+  if (Array.isArray(value)) return value.map((v) => rewrite(v, rewrites));
   if (typeof value === 'object' && value !== null) {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, rewrite(v)]));
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, rewrite(v, rewrites)]));
   }
   return value;
 }
@@ -64,22 +88,24 @@ function loadYaml(path, root, readText, depth) {
 }
 
 /**
- * Reads each view YAML, resolves `!include`, rewrites the terminal names and returns a
- * dashboard config. An include may not leave the parent folder of `viewsDir`.
+ * Reads each view YAML, resolves `!include`, rewrites the terminal names (and the source
+ * dashboard path `fromPath`, when given) and returns a dashboard config. An include may not
+ * leave the parent folder of `viewsDir`.
  * @param {string} viewsDir
  * @param {string[]} viewFiles file names relative to viewsDir
- * @param {{ readText?: (path: string) => string }} [io]
+ * @param {{ readText?: (path: string) => string, fromPath?: string }} [io]
  * @returns {{ views: object[] }}
  */
 export function buildPreviewFromViews(
   viewsDir,
   viewFiles,
-  { readText = (p) => readFileSync(p, 'utf8') } = {},
+  { readText = (p) => readFileSync(p, 'utf8'), fromPath } = {},
 ) {
   const dir = resolve(viewsDir);
   const root = dirname(dir);
+  const rewrites = rewritesFor(fromPath);
   const views = viewFiles.map((file) => {
-    const view = rewrite(loadYaml(resolve(dir, file), root, readText, 0));
+    const view = rewrite(loadYaml(resolve(dir, file), root, readText, 0), rewrites);
     if (typeof view !== 'object' || view === null || Array.isArray(view)) {
       throw new Error(`${file}: a view file must hold one view`);
     }
@@ -113,15 +139,26 @@ export async function run(
   } = {},
 ) {
   const keepFirst = argv.includes('--keep-first');
-  const [viewsDir, ...files] = argv.filter((a) => a !== '--keep-first');
+  const rest = argv.filter((a) => a !== '--keep-first');
+  const at = rest.indexOf('--from-path');
+  let fromPath;
+  if (at >= 0) {
+    fromPath = rest[at + 1];
+    rest.splice(at, 2);
+    if (!fromPath || fromPath.startsWith('--') || !dashboardPath(fromPath)) {
+      err(`preview:from: --from-path needs a dashboard path\n${USAGE}`);
+      return 1;
+    }
+  }
+  const [viewsDir, ...files] = rest;
   if (!viewsDir || files.length === 0) {
-    err('usage: preview:from -- [--keep-first] <viewsDir> <view.yaml>...');
+    err(USAGE);
     return 1;
   }
 
   let text;
   try {
-    const doc = buildPreviewFromViews(viewsDir, files, { readText });
+    const doc = buildPreviewFromViews(viewsDir, files, { readText, fromPath });
     if (keepFirst) {
       const first = parseDocument(readExisting()).toJS()?.views?.[0];
       if (!first) throw new Error('--keep-first: preview.local.yaml has no first view');

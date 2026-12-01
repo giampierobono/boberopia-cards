@@ -40,7 +40,7 @@ describe('assertSafeTarget', () => {
     expect(() => assertSafeTarget('boberopia-preview')).not.toThrow();
   });
 
-  it.each(['house-dashboard', '', 'lovelace', 'boberopia-preview2', ' boberopia-preview', null])(
+  it.each(['my-dashboard', '', 'lovelace', 'boberopia-preview2', ' boberopia-preview', null])(
     'refuses %j',
     (urlPath) => {
       expect(() => assertSafeTarget(urlPath)).toThrow();
@@ -147,9 +147,9 @@ describe('guardMessage', () => {
   it.each([
     { type: 'lovelace/dashboards/delete', dashboard_id: 'boberopia_preview' },
     { type: 'lovelace/config/delete', url_path: 'boberopia-preview' },
-    { type: 'lovelace/config/save', url_path: 'house-dashboard', config: {} },
+    { type: 'lovelace/config/save', url_path: 'my-dashboard', config: {} },
     { type: 'lovelace/config/save', config: {} },
-    { ...buildDashboardRequest(), url_path: 'house-dashboard' },
+    { ...buildDashboardRequest(), url_path: 'my-dashboard' },
     { ...buildDashboardRequest(), require_admin: false },
     { ...buildDashboardRequest(), show_in_sidebar: false },
     { type: 'call_service', domain: 'frontend', service: 'set_theme' },
@@ -174,7 +174,7 @@ describe('guardMessage', () => {
 });
 
 describe('runPreview', () => {
-  const house = { id: 'h1', url_path: 'house-dashboard', mode: 'storage', require_admin: false };
+  const house = { id: 'h1', url_path: 'my-dashboard', mode: 'storage', require_admin: false };
 
   it('creates the dashboard when missing, then saves the config', async () => {
     const send = vi.fn((msg: { type: string }) =>

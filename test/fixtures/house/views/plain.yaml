@@ -11,7 +11,7 @@ cards:
     color: '#00ff9c'
     tap_action:
       action: navigate
-      navigation_path: /house-dashboard/plain
+      navigation_path: /my-dashboard/plain
   - type: custom:mushroom-entity-card
     entity: light.example
     note: custom:bober-terminal-text stays here only as a mention

@@ -16,7 +16,8 @@ interface View {
   cards: Card[];
 }
 
-const build = (...files: string[]) => buildPreviewFromViews(viewsDir, files) as { views: View[] };
+const build = (...files: string[]) =>
+  buildPreviewFromViews(viewsDir, files, { fromPath: '/my-dashboard/' }) as { views: View[] };
 
 describe('buildPreviewFromViews', () => {
   it('rewrites terminal card types to boberopia', () => {
@@ -24,11 +25,24 @@ describe('buildPreviewFromViews', () => {
     expect(view.cards[1].type).toBe('custom:boberopia-tile');
   });
 
-  it('rewrites the navigation path', () => {
+  it('rewrites the --from-path dashboard path to the preview, in any spelling', () => {
     const [view] = build('plain.yaml').views;
+    const nav = (v: View) => (v.cards[1].tap_action as { navigation_path: string }).navigation_path;
+    expect(nav(view)).toBe('/boberopia-preview/plain');
+    for (const fromPath of ['my-dashboard', '/my-dashboard', 'my-dashboard/']) {
+      const [v] = (
+        buildPreviewFromViews(viewsDir, ['plain.yaml'], { fromPath }) as { views: View[] }
+      ).views;
+      expect(nav(v), fromPath).toBe('/boberopia-preview/plain');
+    }
+  });
+
+  it('leaves every path alone without --from-path (there is no default)', () => {
+    const [view] = (buildPreviewFromViews(viewsDir, ['plain.yaml']) as { views: View[] }).views;
     expect((view.cards[1].tap_action as { navigation_path: string }).navigation_path).toBe(
-      '/boberopia-preview/plain',
+      '/my-dashboard/plain',
     );
+    expect(view.cards[1].type).toBe('custom:boberopia-tile');
   });
 
   it('leaves third-party cards and layout untouched', () => {
@@ -104,6 +118,26 @@ describe('run', () => {
     expect(write).not.toHaveBeenCalled();
     expect(preview).not.toHaveBeenCalled();
     expect(err).toHaveBeenCalled();
+  });
+
+  it('takes --from-path anywhere and rewrites that dashboard path', async () => {
+    const { write, go } = setup();
+    expect(await go(['--from-path', '/my-dashboard/', viewsDir, 'plain.yaml'])).toBe(0);
+    expect(firstWrite(write)).toContain('/boberopia-preview/plain');
+    expect(firstWrite(write)).not.toContain('/my-dashboard/');
+  });
+
+  it('refuses --from-path without a path', async () => {
+    for (const args of [
+      [viewsDir, 'plain.yaml', '--from-path'],
+      ['--from-path', '--keep-first', viewsDir, 'plain.yaml'],
+      ['--from-path', '/', viewsDir, 'plain.yaml'],
+    ]) {
+      const { write, err, go } = setup();
+      expect(await go(args), args.join(' ')).toBe(1);
+      expect(write).not.toHaveBeenCalled();
+      expect(err.mock.calls[0][0]).toMatch(/--from-path/);
+    }
   });
 
   it('prints usage without arguments', async () => {

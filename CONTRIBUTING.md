@@ -25,10 +25,11 @@ Copy `.env.example` to `.env`, fill it in and export it (`set -a; . ./.env; set 
   file is git-ignored, so real entity ids never enter the repo. Views may use `cards` or
   `sections`; any card type is accepted except a leftover `custom:bober-terminal-*`. No other
   dashboard is touched.
-- `npm run preview:from -- [--keep-first] <viewsDir> <view.yaml>...` builds `preview.local.yaml`
-  from Home Assistant dashboard view files (file names are relative to `<viewsDir>`), then runs
-  the preview. It resolves `!include` (never outside the parent of `<viewsDir>`), rewrites
-  `custom:bober-terminal-` to `custom:boberopia-` and `/house-dashboard/` to
-  `/boberopia-preview/`, and changes nothing else. Any other custom YAML tag fails with an
-  error. It overwrites `preview.local.yaml`; `--keep-first` keeps the existing file's first view
+- `npm run preview:from -- [--keep-first] [--from-path /my-dashboard/] <viewsDir> <view.yaml>...`
+  builds `preview.local.yaml` from Home Assistant dashboard view files (file names are relative
+  to `<viewsDir>`), then runs the preview. It resolves `!include` (never outside the parent of
+  `<viewsDir>`), rewrites `custom:bober-terminal-` to `custom:boberopia-` and, with
+  `--from-path`, the source dashboard's path (here `/my-dashboard/`) to `/boberopia-preview/`,
+  so navigation stays inside the preview. There is no default path. It changes nothing else.
+  Any other custom YAML tag fails with an error. It overwrites `preview.local.yaml`; `--keep-first` keeps the existing file's first view
   in front of the generated ones.
