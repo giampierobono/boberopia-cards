@@ -2,6 +2,7 @@ import { render, type TemplateResult } from 'lit';
 import { describe, expect, it } from 'vitest';
 
 import { TYPE_TAGS } from '../src/shared/palette';
+import { bubbleStyles } from '../src/shared/styles';
 import { renderBubble, renderEnergyBar, renderIdentity } from '../src/shared/ui';
 
 function mount(t: TemplateResult): HTMLElement {
@@ -68,24 +69,48 @@ describe('renderEnergyBar', () => {
 });
 
 describe('renderBubble', () => {
-  it('is a status region and escapes its text', () => {
+  const status = (el: HTMLElement) => el.querySelector<HTMLElement>('[role="status"]')!;
+
+  it('is a bubble inside a status region and escapes its text', () => {
     const el = mount(renderBubble('<b>hi</b>'));
-    const bubble = el.querySelector('.bubble')!;
-    expect(bubble.getAttribute('role')).toBe('status');
+    const region = status(el);
+    expect(region.classList.contains('bubble-status')).toBe(true);
+    const bubble = region.querySelector<HTMLElement>(':scope > .bubble')!;
+    expect(bubble.hasAttribute('role')).toBe(false);
     expect(bubble.textContent).toBe('<b>hi</b>');
     expect(bubble.querySelector('b')).toBeNull();
-    expect(bubble.hasAttribute('hidden')).toBe(false);
+    expect(bubble.hidden).toBe(false);
+    expect(region.textContent).toBe('<b>hi</b>');
   });
 
-  it('with nothing to say stays mounted, empty and hidden', () => {
+  it('keeps the same status node across updates, never hidden; only the bubble hides', () => {
     const el = document.createElement('div');
     render(renderBubble(null), el);
-    const region = el.querySelector<HTMLElement>('[role="status"]')!;
-    expect(region.hidden).toBe(true);
-    expect(region.textContent).toBe('');
-    render(renderBubble('hello'), el);
-    expect(el.querySelector('[role="status"]')).toBe(region);
+    const region = status(el);
+    const bubble = region.querySelector<HTMLElement>('.bubble')!;
     expect(region.hidden).toBe(false);
+    expect(region.hasAttribute('hidden')).toBe(false);
+    expect(region.textContent).toBe('');
+    expect(bubble.hidden).toBe(true);
+
+    render(renderBubble('hello'), el);
+    expect(status(el)).toBe(region);
+    expect(region.querySelector('.bubble')).toBe(bubble);
+    expect(region.hidden).toBe(false);
+    expect(bubble.hidden).toBe(false);
     expect(region.textContent).toBe('hello');
+
+    render(renderBubble(null), el);
+    expect(status(el)).toBe(region);
+    expect(region.hidden).toBe(false);
+    expect(region.textContent).toBe('');
+    expect(bubble.hidden).toBe(true);
+  });
+
+  it('styles the region as display: contents, never display: none', () => {
+    const css = bubbleStyles.cssText;
+    expect(css).toMatch(/\.bubble-status\s*\{\s*display: contents;\s*\}/);
+    expect(css).not.toMatch(/\.bubble-status[^{]*\{[^}]*display: none/);
+    expect(css).toMatch(/\.bubble\[hidden\]\s*\{\s*display: none;/);
   });
 });

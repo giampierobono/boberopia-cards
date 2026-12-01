@@ -2,6 +2,11 @@
 import './creatures/index';
 import './cards/covers';
 
+import { ensureFont } from './shared/font';
+
+// Register the bundled Fredoka face once, as soon as the bundle loads.
+ensureFont();
+
 // eslint-disable-next-line no-console -- the version banner tells users which build Home Assistant loaded.
 console.info(`BOBEROPIA-CARDS ${__VERSION__}`);
 

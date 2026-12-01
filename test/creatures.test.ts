@@ -26,6 +26,14 @@ describe('creatures', () => {
     expect(creatures.find((c) => c.dexNo === 0)?.id).toBe('blockle');
   });
 
+  it('have integer dex numbers from 0 to 999', () => {
+    for (const c of creatures) {
+      expect(Number.isInteger(c.dexNo), c.id).toBe(true);
+      expect(c.dexNo, c.id).toBeGreaterThanOrEqual(0);
+      expect(c.dexNo, c.id).toBeLessThanOrEqual(999);
+    }
+  });
+
   it('have unique ids, names and dexNos', () => {
     const uniq = (xs: unknown[]): number => new Set(xs).size;
     expect(uniq(creatures.map((c) => c.id))).toBe(creatures.length);

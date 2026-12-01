@@ -53,11 +53,13 @@ export function renderEnergyBar(o: {
 }
 
 /**
- * A creature's speech bubble, announced politely to screen readers. Render it on every
- * update, with `null` when there is nothing to say: the status region then stays mounted,
- * empty and hidden, so a later message is announced (a live region inserted together with
- * its text often is not).
+ * A creature's speech bubble inside a polite status region. Render it on every update,
+ * with `null` when there is nothing to say. The region itself is always displayed (a
+ * live region that is `display: none`, or inserted together with its text, often goes
+ * unannounced); only the `.bubble` inside it hides, and the region is then empty. The
+ * region is `display: contents`, so the bubble lays out exactly as if it stood alone.
  */
 export function renderBubble(text: string | null): TemplateResult {
-  return html`<div class="bubble" role="status" ?hidden=${!text}>${text ?? ''}</div>`;
+  const bubble = html`<div class="bubble" ?hidden=${!text}>${text ?? ''}</div>`;
+  return html`<div class="bubble-status" role="status">${bubble}</div>`;
 }

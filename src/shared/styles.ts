@@ -109,7 +109,6 @@ export const buttonStyles = css`
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    transition: transform 80ms ease-out;
   }
   .brick-btn.go {
     background: ${c('mint')};
@@ -133,6 +132,12 @@ export const buttonStyles = css`
   .brick-btn[disabled] {
     opacity: 0.5;
     cursor: default;
+  }
+  /* The press squash eases only when motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .brick-btn {
+      transition: transform 80ms ease-out;
+    }
   }
 `;
 
@@ -189,6 +194,10 @@ export const tagStyles = css`
 
 /** A creature's speech bubble: cream, outlined, a tail on the left; it pops in when motion is welcome. */
 export const bubbleStyles = css`
+  /* The status region around the bubble: always displayed, never a box of its own. */
+  .bubble-status {
+    display: contents;
+  }
   .bubble {
     position: relative;
     padding: 8px 12px;

@@ -4,7 +4,6 @@ import { coverModel, type CoverRowModel } from 'bober-core/cards/covers';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberopiaCoversCard, coverLook, coversLayout } from '../src/cards/covers';
-import { boberopiaStyles } from '../src/shared/styles';
 import { collectActions, ent, hass, mountCard, root, tap } from './helpers';
 
 const X = 'cover.x';
@@ -46,6 +45,7 @@ const text = (el: Element | null) => (el?.textContent ?? '').replace(/\s+/g, ' '
 const cardCreature = (c: HTMLElement) => root(c).querySelector<SVGElement>('.peek .creature')!;
 const bubble = (c: HTMLElement) =>
   root(c).querySelector<HTMLElement>('.peek-bubble [role="status"]')!;
+const bubbleBox = (c: HTMLElement) => bubble(c).querySelector<HTMLElement>(':scope > .bubble')!;
 
 /** The whole sheet of the card, as one string. */
 const sheet = (): string =>
@@ -53,25 +53,6 @@ const sheet = (): string =>
     .flat(Infinity as 1)
     .map((s) => s.cssText)
     .join('\n');
-
-/** `css` with every `@media (prefers-reduced-motion: no-preference) { … }` block cut out. */
-function withoutMotionBlocks(css: string): string {
-  let out = css;
-  for (;;) {
-    const at = out.indexOf('@media (prefers-reduced-motion: no-preference)');
-    if (at < 0) return out;
-    let depth = 0;
-    let end = out.indexOf('{', at);
-    for (let i = end; i < out.length; i++) {
-      if (out[i] === '{') depth++;
-      else if (out[i] === '}' && --depth === 0) {
-        end = i;
-        break;
-      }
-    }
-    out = out.slice(0, at) + out.slice(end + 1);
-  }
-}
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -125,6 +106,21 @@ describe('coverLook', () => {
   });
 
   // Review Focus 1: no position falls back to the status, never NaN.
+  it.each([
+    [150, 0],
+    [-20, 100],
+    [Infinity, 100],
+  ])('clamps the shutter for position %s to %s', (pos, shutterPct) => {
+    const m: CoverRowModel = {
+      ...coverModel(ent('open', {}, X), false),
+      locked: false,
+      autoOn: false,
+    };
+    const l = coverLook({ ...m, pos });
+    expect(l.shutterPct).toBe(shutterPct);
+    expect(l.unroll).toBe(shutterPct / 100);
+  });
+
   it('without a position follows the status', () => {
     expect(look('open')).toMatchObject({ shutterPct: 0, unroll: 0 });
     expect(look('closed')).toMatchObject({ shutterPct: 100, unroll: 1 });
@@ -322,6 +318,7 @@ describe.each(['medium', 'big'] as const)('boberopia-covers (%s)', (layout) => {
     expect(spy).not.toHaveBeenCalled();
     expect(text(bubble(c))).toBe("Cover: I can't reach this shutter");
     expect(bubble(c).hidden).toBe(false);
+    expect(bubbleBox(c).hidden).toBe(false);
     expect(cardCreature(c).classList.contains('mood-offline')).toBe(true);
   });
 
@@ -331,17 +328,27 @@ describe.each(['medium', 'big'] as const)('boberopia-covers (%s)', (layout) => {
     expect(text(bubble(c))).toBe("Study: I can't reach this shutter");
   });
 
-  it('keeps one status region mounted; it is empty and hidden with nothing to say', async () => {
+  it('keeps one status node across updates; it is never hidden, only the bubble is', async () => {
     const h = states();
     const c = await mount({}, h);
     const region = bubble(c);
-    expect(region.hidden).toBe(true);
+    const box = bubbleBox(c);
+    expect(region.hidden).toBe(false);
+    expect(box.hidden).toBe(true);
     expect(text(region)).toBe('');
     c.hass = states({ [X]: ent('unavailable', {}, X) });
     await c.updateComplete;
     expect(bubble(c)).toBe(region);
+    expect(bubbleBox(c)).toBe(box);
     expect(region.hidden).toBe(false);
+    expect(box.hidden).toBe(false);
     expect(text(region)).toBe("Kitchen: I can't reach this shutter");
+    c.hass = states();
+    await c.updateComplete;
+    expect(bubble(c)).toBe(region);
+    expect(region.hidden).toBe(false);
+    expect(box.hidden).toBe(true);
+    expect(text(region)).toBe('');
     expect(root(c).querySelectorAll('[role="status"]')).toHaveLength(1);
   });
 
@@ -505,11 +512,7 @@ describe('Rollipede walks along the card', () => {
 describe('covers styles', () => {
   const css = sheet();
 
-  // Review Focus 3: touch size and the narrow layout.
-  it('brick buttons keep a 40px touch height', () => {
-    expect(css).toMatch(/\.brick-btn\s*\{[^}]*min-height: 40px/);
-  });
-
+  // Review Focus 3: the narrow layout. The 40px touch height is a cross-card check.
   it('wraps the buttons below the window on a narrow row', () => {
     expect(css).toMatch(/\.row\s*\{[^}]*container-type: inline-size/);
     const at = css.search(/@container \(max-width: 299px\)/);
@@ -523,6 +526,14 @@ describe('covers styles', () => {
       /\.medium \.cover-btns \.brick-btn\s*\{[^}]*width: 48px;[^}]*min-width: 44px/,
     );
     expect(css).toMatch(/\.medium \.toggles \.brick-btn\s*\{[^}]*min-height: 32px/);
+  });
+
+  it('medium chips: hit area ≥40px from an invisible band around the 32px chip', () => {
+    expect(css).toMatch(/\.medium \.toggles \.brick-btn\s*\{[^}]*position: relative;/);
+    // 32px chip − 2 × 3px outline + 2 × 7px band = a 40px tall target.
+    expect(css).toMatch(
+      /\.medium \.toggles \.brick-btn::after\s*\{[^}]*content: '';[^}]*position: absolute;[^}]*inset: -7px 0;/,
+    );
   });
 
   it('a narrow medium row puts the controls under the window and the chips on their own line', () => {
@@ -543,12 +554,7 @@ describe('covers styles', () => {
     expect(medium).toMatch(/\.medium \.cover-btns \.brick-btn\s*\{[^}]*flex: 1 1 0/);
   });
 
-  // Review Focus 5: motion.
-  it('includes the base reduced-motion block', () => {
-    expect(css).toContain(boberopiaStyles.cssText);
-    expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*transition: none !important/);
-  });
-
+  // Review Focus 5: motion. The set-wide motion rules are in cards-contract.test.ts.
   it('the shutter and rider transitions only run when motion is welcome', () => {
     expect(css).toMatch(
       /@media \(prefers-reduced-motion: no-preference\)\s*\{[^@]*\.shutter[^}]*transition: transform 600ms/,
@@ -556,41 +562,11 @@ describe('covers styles', () => {
     expect(css).toMatch(
       /@media \(prefers-reduced-motion: no-preference\)\s*\{[^@]*\.rider[^}]*transition: transform 600ms/,
     );
-    const outside = withoutMotionBlocks(css);
-    // The only transition left outside is the button squash from the shared sheet.
-    const left = outside.match(/transition:[^;]*/g) ?? [];
-    expect(left.filter((t) => !t.includes('none !important'))).toEqual([
-      'transition: transform 80ms ease-out',
-    ]);
   });
 
-  it('every animation and keyframe sits inside a no-preference block', () => {
-    expect(css).toMatch(/@keyframes boberopia-walk-happy/);
-    expect(css).toMatch(/@keyframes boberopia-walk-busy/);
-    expect(css).toMatch(/@keyframes boberopia-blink/);
-    expect(css).toMatch(/@keyframes boberopia-breathe/);
-    const outside = withoutMotionBlocks(css);
-    expect(outside).not.toContain('@keyframes');
-    const left = (outside.match(/animation[\w-]*:[^;]*/g) ?? []).filter(
-      (a) => a !== 'animation: none !important',
-    );
-    expect(left).toEqual([]);
-  });
-
-  it('keyframes move transform only', () => {
-    for (const body of css.match(/@keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*[^}]*\}/g) ?? []) {
-      const props = [...body.matchAll(/([\w-]+):/g)].map((m) => m[1]);
-      expect(
-        props.every((p) => p === 'transform' || p === 'opacity'),
-        body,
-      ).toBe(true);
-    }
-  });
-
-  it('animates only transform and opacity', () => {
-    for (const t of css.match(/transition:[^;]*/g) ?? []) {
-      if (t.includes('none !important')) continue;
-      expect(t).toMatch(/^transition: (transform|opacity)\b/);
+  it('carries the walk, blink and breathe keyframes', () => {
+    for (const name of ['walk-happy', 'walk-busy', 'blink', 'breathe']) {
+      expect(css).toContain(`@keyframes boberopia-${name}`);
     }
   });
 });

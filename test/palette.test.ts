@@ -1,4 +1,8 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 
 import { LEVEL_FILL, PALETTE, type PaletteToken, TYPE_TAGS, v } from '../src/shared/palette';
 
@@ -88,5 +92,24 @@ describe('palette', () => {
       alert: v('alert'),
       off: v('beige'),
     });
+  });
+});
+
+// The theme repo, when it is checked out next to this one (not in CI).
+const THEME = resolve(__dirname, '..', '..', 'boberopia-theme', 'themes', 'boberopia.yaml');
+
+describe.skipIf(!existsSync(THEME))('palette and theme', () => {
+  it('the theme sets every --boberopia-* token to the same hex, and no other', () => {
+    const doc = parse(readFileSync(THEME, 'utf8')) as Record<string, Record<string, unknown>>;
+    const [theme] = Object.values(doc);
+    const fromTheme = Object.fromEntries(
+      Object.entries(theme)
+        .filter(([key]) => key.startsWith('boberopia-'))
+        .map(([key, hex]) => [key, String(hex).toUpperCase()]),
+    );
+    const fromCards = Object.fromEntries(
+      Object.values(PALETTE).map((e) => [e.cssVar.slice(2), e.fallback]),
+    );
+    expect(fromTheme).toEqual(fromCards);
   });
 });

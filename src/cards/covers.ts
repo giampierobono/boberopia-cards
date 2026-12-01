@@ -84,7 +84,9 @@ export function coverLook(m: CoverRowModel): CoverLook {
       : m.status === 'open'
         ? 'Open'
         : 'Closed';
-  const shutterPct = 100 - (m.pos ?? (m.status === 'open' ? 100 : 0));
+  const raw = 100 - (m.pos ?? (m.status === 'open' ? 100 : 0));
+  // A non-finite value shows as closed, like a cover with no position.
+  const shutterPct = Number.isFinite(raw) ? Math.min(100, Math.max(0, raw)) : 100;
   return {
     label,
     level: offline ? 'alert' : moving ? 'watch' : 'fine',
@@ -511,6 +513,7 @@ export class BoberopiaCoversCard extends CoversCardLogic {
         gap: 6px;
       }
       .medium .toggles .brick-btn {
+        position: relative;
         flex: none;
         min-width: 0;
         min-height: 32px;
@@ -518,6 +521,16 @@ export class BoberopiaCoversCard extends CoversCardLogic {
         font-size: 13px;
         border-radius: 999px;
         box-shadow: 0 3px 0 ${c('outline')};
+      }
+      /*
+       * The chips look 32px tall; an invisible band above and below makes the tap target
+       * 40px. The band is placed from the padding box, inside the 3px outline, so it
+       * reaches 4px past the outline with an inset of 3 + 4 = 7px.
+       */
+      .medium .toggles .brick-btn::after {
+        content: '';
+        position: absolute;
+        inset: -7px 0;
       }
       .medium .toggles .brick-btn:active:not([disabled]) {
         transform: translateY(3px);
@@ -610,6 +623,8 @@ export class BoberopiaCoversCard extends CoversCardLogic {
 
   override connectedCallback(): void {
     super.connectedCallback();
+    // The bundle entry already registers the font; this keeps the card self-contained
+    // when its module is loaded alone, and is a no-op otherwise.
     ensureFont();
   }
 

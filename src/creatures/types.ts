@@ -7,7 +7,7 @@ export type Mood = 'happy' | 'busy' | 'asleep' | 'worried' | 'offline';
 
 /** What a card knows about its device, used to pick the creature that lives on it. */
 export interface CreatureMatch {
-  /** The card type without the `custom:boberopia-` prefix, e.g. `cover`. */
+  /** The card's element name (its static `cardType`), e.g. `boberopia-covers`. */
   cardType?: string;
   /** The entity domain, e.g. `cover`. */
   domain?: string;
