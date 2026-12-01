@@ -86,8 +86,8 @@ const RULES: MatchRules = {
   ],
 };
 
-/** The states that mean a cooking cycle has finished. */
-const DONE: ReadonlySet<string> = new Set(['finished', 'done', 'complete']);
+/** The states that mean a cooking cycle has finished (lowercase). */
+export const DONE_STATES: ReadonlySet<string> = new Set(['finished', 'done', 'complete']);
 
 export const fryble: Creature = {
   id: 'fryble',
@@ -99,7 +99,7 @@ export const fryble: Creature = {
   head,
   matches: (m) => matchScore(m, RULES),
   say: ({ state, name }) =>
-    state !== undefined && DONE.has(state.toLowerCase())
+    state !== undefined && DONE_STATES.has(state.toLowerCase())
       ? `${name}: all done, come and get it`
       : null,
 };

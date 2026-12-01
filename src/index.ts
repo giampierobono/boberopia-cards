@@ -2,6 +2,7 @@
 import './creatures/index';
 import './cards/camera';
 import './cards/covers';
+import './cards/panel';
 
 import { ensureFont } from './shared/font';
 

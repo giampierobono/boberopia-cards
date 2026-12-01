@@ -19,6 +19,11 @@ const EXPECTED: readonly (readonly [string, string, string])[] = [
     'Boberopia Covers',
     'Shutters with a window that shows their real position, and Rollipede rolling along',
   ],
+  [
+    'boberopia-panel',
+    'Boberopia Panel',
+    'A free-form text panel with live markup, and the appliance creature living on it',
+  ],
 ];
 
 describe('card picker', () => {

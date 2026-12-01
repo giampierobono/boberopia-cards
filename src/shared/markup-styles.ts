@@ -85,7 +85,7 @@ export const markupStyles = css`
   /* alarm and blink fade (opacity only) when motion is welcome; otherwise they stay solid. */
   @media (prefers-reduced-motion: no-preference) {
     .blink {
-      animation: boberopia-markup-blink 1s steps(1) infinite;
+      animation: boberopia-markup-blink 1s step-end infinite;
     }
     .alarm {
       animation: boberopia-markup-alarm 0.8s ease-in-out infinite;
