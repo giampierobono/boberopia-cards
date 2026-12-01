@@ -2,9 +2,11 @@
 import './creatures/index';
 import './cards/camera';
 import './cards/covers';
+import './cards/fan';
 import './cards/gauges';
 import './cards/panel';
 import './cards/setpoint';
+import './cards/switchboard';
 
 import { ensureFont } from './shared/font';
 

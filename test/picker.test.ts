@@ -20,6 +20,11 @@ const EXPECTED: readonly (readonly [string, string, string])[] = [
     'Shutters with a window that shows their real position, and Rollipede rolling along',
   ],
   [
+    'boberopia-fan',
+    'Boberopia Fan',
+    'A fan or air purifier with a turning pinwheel, speed bricks and presets, with Breezle',
+  ],
+  [
     'boberopia-gauges',
     'Boberopia Gauges',
     'Gauges as energy bars with warn and bad thresholds, and Peeplet keeping watch',
@@ -33,6 +38,11 @@ const EXPECTED: readonly (readonly [string, string, string])[] = [
     'boberopia-setpoint',
     'Boberopia Setpoint',
     'A value against its target on a scale with a tolerance band, with Thermole',
+  ],
+  [
+    'boberopia-switchboard',
+    'Boberopia Switchboard',
+    'Rows of toggle bricks with a creature head each; tap toggles, hold opens the entity',
   ],
 ];
 

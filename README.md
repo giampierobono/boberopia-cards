@@ -5,13 +5,15 @@ pastel bricks on top of the public `bober-core` library. This project is a work 
 
 ## Cards
 
-| Card                                                     | Creature              | What it shows                                                              |
-| -------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------- |
-| [`boberopia-covers`](docs/cards/boberopia-covers.md)     | #004 Rollipede        | Shutters as little windows with Open / Stop / Close and a position bar     |
-| [`boberopia-camera`](docs/cards/boberopia-camera.md)     | #005 Hootle           | A live camera in a brick frame, with an optional pan/tilt pad              |
-| [`boberopia-panel`](docs/cards/boberopia-panel.md)       | the device's creature | A free-form text panel with live markup and templates                      |
-| [`boberopia-gauges`](docs/cards/boberopia-gauges.md)     | #009 Peeplet          | Gauges as energy bars with warn and bad thresholds, and a footer of values |
-| [`boberopia-setpoint`](docs/cards/boberopia-setpoint.md) | #007 Thermole         | A value against its target on a scale with a tolerance band                |
+| Card                                                           | Creature              | What it shows                                                              |
+| -------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------- |
+| [`boberopia-covers`](docs/cards/boberopia-covers.md)           | #004 Rollipede        | Shutters as little windows with Open / Stop / Close and a position bar     |
+| [`boberopia-camera`](docs/cards/boberopia-camera.md)           | #005 Hootle           | A live camera in a brick frame, with an optional pan/tilt pad              |
+| [`boberopia-fan`](docs/cards/boberopia-fan.md)                 | #003 Breezle          | A fan with a turning pinwheel, speed bricks and presets                    |
+| [`boberopia-panel`](docs/cards/boberopia-panel.md)             | the device's creature | A free-form text panel with live markup and templates                      |
+| [`boberopia-gauges`](docs/cards/boberopia-gauges.md)           | #009 Peeplet          | Gauges as energy bars with warn and bad thresholds, and a footer of values |
+| [`boberopia-setpoint`](docs/cards/boberopia-setpoint.md)       | #007 Thermole         | A value against its target on a scale with a tolerance band                |
+| [`boberopia-switchboard`](docs/cards/boberopia-switchboard.md) | #008 Plugsy           | Rows of toggle bricks, each with its device's creature head                |
 
 ### `boberopia-covers`
 
@@ -45,6 +47,18 @@ Options: `entity`, `target_entity` or a fixed `target`, `title`, `source`, `attr
 `target_attribute`, `min`, `max`, `unit`, `tolerance`, `decimals`, `direction` and an optional
 `creature` override. The card is read-only. See [the card doc](docs/cards/boberopia-setpoint.md)
 for the details and an example.
+
+### `boberopia-fan`
+
+Options: `entity`, `title`, `source`, `presets`, `speeds` and an optional `creature` override.
+See [the card doc](docs/cards/boberopia-fan.md) for the details and an example.
+
+### `boberopia-switchboard`
+
+Options: `title`, `source`, `rows` (each with `label`, an optional `entity` and `buttons`, each
+with `label`, `entity` and an optional `hold_entity`), `min` and an optional `creature`
+override. See [the card doc](docs/cards/boberopia-switchboard.md) for the details and an
+example.
 
 ## Font
 
