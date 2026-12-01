@@ -10,6 +10,16 @@ import { DOCS_URL } from '../src/shared/docs';
 /** The picker entries: [type, name, description]. */
 const EXPECTED: readonly (readonly [string, string, string])[] = [
   [
+    'boberopia-action',
+    'Boberopia Action',
+    'A small command brick with a creature head; a tap runs its action',
+  ],
+  [
+    'boberopia-button',
+    'Boberopia Button',
+    'A touch brick with a creature head that lights up while its entity is on',
+  ],
+  [
     'boberopia-camera',
     'Boberopia Camera',
     'A live camera in a brick frame, with Hootle perched on top keeping watch',
@@ -35,6 +45,11 @@ const EXPECTED: readonly (readonly [string, string, string])[] = [
     'A free-form text panel with live markup, and the appliance creature living on it',
   ],
   [
+    'boberopia-restart-button',
+    'Boberopia Restart Button',
+    'A container restart brick with Rebootle, its live state, cpu, memory and uptime',
+  ],
+  [
     'boberopia-setpoint',
     'Boberopia Setpoint',
     'A value against its target on a scale with a tolerance band, with Thermole',
@@ -43,6 +58,11 @@ const EXPECTED: readonly (readonly [string, string, string])[] = [
     'boberopia-switchboard',
     'Boberopia Switchboard',
     'Rows of toggle bricks with a creature head each; tap toggles, hold opens the entity',
+  ],
+  [
+    'boberopia-tile',
+    'Boberopia Tile',
+    'A status tile with a creature head, its value and a level bar on the edge',
   ],
   [
     'boberopia-vacuum',

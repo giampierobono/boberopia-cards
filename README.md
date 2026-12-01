@@ -5,16 +5,20 @@ pastel bricks on top of the public `bober-core` library. This project is a work 
 
 ## Cards
 
-| Card                                                           | Creature              | What it shows                                                              |
-| -------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------- |
-| [`boberopia-covers`](docs/cards/boberopia-covers.md)           | #004 Rollipede        | Shutters as little windows with Open / Stop / Close and a position bar     |
-| [`boberopia-camera`](docs/cards/boberopia-camera.md)           | #005 Hootle           | A live camera in a brick frame, with an optional pan/tilt pad              |
-| [`boberopia-fan`](docs/cards/boberopia-fan.md)                 | #003 Breezle          | A fan with a turning pinwheel, speed bricks and presets                    |
-| [`boberopia-panel`](docs/cards/boberopia-panel.md)             | the device's creature | A free-form text panel with live markup and templates                      |
-| [`boberopia-gauges`](docs/cards/boberopia-gauges.md)           | #009 Peeplet          | Gauges as energy bars with warn and bad thresholds, and a footer of values |
-| [`boberopia-setpoint`](docs/cards/boberopia-setpoint.md)       | #007 Thermole         | A value against its target on a scale with a tolerance band                |
-| [`boberopia-switchboard`](docs/cards/boberopia-switchboard.md) | #008 Plugsy           | Rows of toggle bricks, each with its device's creature head                |
-| [`boberopia-vacuum`](docs/cards/boberopia-vacuum.md)           | #006 Scuttlebot       | A robot vacuum on a floor tile, a battery bar and command bricks           |
+| Card                                                                 | Creature              | What it shows                                                                 |
+| -------------------------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------- |
+| [`boberopia-covers`](docs/cards/boberopia-covers.md)                 | #004 Rollipede        | Shutters as little windows with Open / Stop / Close and a position bar        |
+| [`boberopia-camera`](docs/cards/boberopia-camera.md)                 | #005 Hootle           | A live camera in a brick frame, with an optional pan/tilt pad                 |
+| [`boberopia-fan`](docs/cards/boberopia-fan.md)                       | #003 Breezle          | A fan with a turning pinwheel, speed bricks and presets                       |
+| [`boberopia-panel`](docs/cards/boberopia-panel.md)                   | the device's creature | A free-form text panel with live markup and templates                         |
+| [`boberopia-gauges`](docs/cards/boberopia-gauges.md)                 | #009 Peeplet          | Gauges as energy bars with warn and bad thresholds, and a footer of values    |
+| [`boberopia-setpoint`](docs/cards/boberopia-setpoint.md)             | #007 Thermole         | A value against its target on a scale with a tolerance band                   |
+| [`boberopia-switchboard`](docs/cards/boberopia-switchboard.md)       | #008 Plugsy           | Rows of toggle bricks, each with its device's creature head                   |
+| [`boberopia-vacuum`](docs/cards/boberopia-vacuum.md)                 | #006 Scuttlebot       | A robot vacuum on a floor tile, a battery bar and command bricks              |
+| [`boberopia-tile`](docs/cards/boberopia-tile.md)                     | the device's head     | A compact status tile: a creature head, the value and a level bar on the edge |
+| [`boberopia-action`](docs/cards/boberopia-action.md)                 | the device's head     | A small command brick that squashes when pressed                              |
+| [`boberopia-button`](docs/cards/boberopia-button.md)                 | the device's head     | A touch brick, butter while its entity is on                                  |
+| [`boberopia-restart-button`](docs/cards/boberopia-restart-button.md) | #014 Rebootle         | A container restart brick with its live state, cpu, memory and uptime         |
 
 ### `boberopia-covers`
 
@@ -66,6 +70,31 @@ example.
 Options: `entity`, `title`, `source`, `battery_entity`, `charging_entity`, `locate` and an
 optional `creature` override. See [the card doc](docs/cards/boberopia-vacuum.md) for the
 details and an example.
+
+### `boberopia-tile`
+
+Options: `entity`, `label`, `value`, `sub`, `unit`, `decimals`, `level`, `warn`, `bad`,
+`invert`, `good_states`, `bad_states`, `icon`, `icon_color`, `icon_anim`, `tap_action`,
+`hold_action` and an optional `creature` override. See
+[the card doc](docs/cards/boberopia-tile.md) for the details and an example.
+
+### `boberopia-action`
+
+Options: `name`, `icon`, `icon_color`, `entity`, `tap_action` (required), `hold_action` and an
+optional `creature` override. See [the card doc](docs/cards/boberopia-action.md) for the
+details and an example.
+
+### `boberopia-button`
+
+Options: `name`, `icon`, `icon_color`, `entity`, `size`, `tap_action`, `hold_action` and an
+optional `creature` override. See [the card doc](docs/cards/boberopia-button.md) for the
+details and an example.
+
+### `boberopia-restart-button`
+
+Options: `name`, `icon`, `container_name`, `containers_entity`, `stats_entity`, `icon_color`,
+`border_color`, `tap_action`, `hold_action` and an optional `creature` override. See
+[the card doc](docs/cards/boberopia-restart-button.md) for the details and an example.
 
 ## Font
 
