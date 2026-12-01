@@ -59,9 +59,27 @@ export class BoberopiaSelectCard extends SelectCardLogic {
         font-size: 14px;
       }
       .name {
+        position: relative;
+        min-width: 0;
         cursor: pointer;
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
+      }
+      /*
+       * The name is about 19px tall; an invisible band centred on it makes the tap target
+       * 40px without moving anything.
+       */
+      .name::after {
+        content: '';
+        position: absolute;
+        top: calc(50% - 20px);
+        right: 0;
+        left: 0;
+        height: 40px;
+      }
+      /* The text inside clips with an ellipsis, so the band above is not clipped with it. */
+      .name > .small-name {
+        display: block;
       }
       .current {
         min-width: 0;
@@ -121,11 +139,8 @@ export class BoberopiaSelectCard extends SelectCardLogic {
     const current = capitalize(m.stateText);
     return html`<div class="head-row">
         ${this.head(m)}
-        <span
-          class="name small-name"
-          title=${m.name}
-          ${press({ tap: () => fireMoreInfo(this, id) })}
-          >${m.name}</span
+        <span class="name" title=${m.name} ${press({ tap: () => fireMoreInfo(this, id) })}
+          ><span class="small-name">${m.name}</span></span
         >
         <span class="current ${m.dead ? 'dead' : ''}" title=${current}>${current}</span>
       </div>
