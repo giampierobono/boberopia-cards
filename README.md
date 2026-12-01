@@ -30,6 +30,8 @@ pastel bricks on top of the public `bober-core` library. This project is a work 
 | [`boberopia-uplink`](docs/cards/boberopia-uplink.md)                 | #012 Wiffle           | Routes between two nodes on a wire that breaks when a link drops              |
 | [`boberopia-wg-peers`](docs/cards/boberopia-wg-peers.md)             | #012 Wiffle heads     | WireGuard peers in rows: link, endpoint, handshake and traffic                |
 | [`boberopia-docker-table`](docs/cards/boberopia-docker-table.md)     | #011 Rackoon          | Containers in rows with a head each, faults first, then by CPU                |
+| [`boberopia-gallery`](docs/cards/boberopia-gallery.md)               | #005 Hootle           | Snapshot images in brick frames with their age; a tap opens one               |
+| [`boberopia-event-log`](docs/cards/boberopia-event-log.md)           | #015 Quillow          | State changes in rows with a status bullet and day labels                     |
 
 ### `boberopia-covers`
 
@@ -165,6 +167,17 @@ Options: `entity`, `title` and an optional `creature` override for the row heads
 
 Options: `title`, `containers_entity`, `stats_entity` and an optional `creature` override. See
 [the card doc](docs/cards/boberopia-docker-table.md) for the details and an example.
+
+### `boberopia-gallery`
+
+Options: `title`, `images` (each with `entity` and an optional `label`), `min` and an optional
+`creature` override. See [the card doc](docs/cards/boberopia-gallery.md) for the details and an
+example.
+
+### `boberopia-event-log`
+
+Options: `entity`, `title`, `rows`, `quiet` and an optional `creature` override. See
+[the card doc](docs/cards/boberopia-event-log.md) for the details and an example.
 
 ## Font
 

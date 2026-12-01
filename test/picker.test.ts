@@ -50,9 +50,19 @@ const EXPECTED: readonly (readonly [string, string, string])[] = [
     'Containers in rows with a Rackoon head each, faults first, then by CPU',
   ],
   [
+    'boberopia-event-log',
+    'Boberopia Event Log',
+    'A log of state changes with day labels and a status bullet per row, with Quillow',
+  ],
+  [
     'boberopia-fan',
     'Boberopia Fan',
     'A fan or air purifier with a turning pinwheel, speed bricks and presets, with Breezle',
+  ],
+  [
+    'boberopia-gallery',
+    'Boberopia Gallery',
+    'Snapshot images in brick frames with their age, with Hootle; tap to open',
   ],
   [
     'boberopia-gauges',
