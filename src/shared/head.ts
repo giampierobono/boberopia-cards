@@ -27,6 +27,11 @@ export interface EntityHeadOptions {
   creature?: string;
   /** The square size in px (28 by default). */
   size?: number;
+  /**
+   * The mood, when the card knows it better than the entity state does (a tile's level,
+   * a container's status); otherwise the entity's state sets it.
+   */
+  mood?: Mood;
 }
 
 /**
@@ -92,7 +97,7 @@ export function createEntityHead(
     const size = o.size !== undefined && o.size > 0 && Number.isFinite(o.size) ? o.size : HEAD_SIZE;
     const stateObj = o.entity ? hass?.states[o.entity] : undefined;
     // A head with no entity to watch has nothing to be offline about.
-    const mood = o.entity ? moodForState(stateObj?.state) : 'happy';
+    const mood = o.mood ?? (o.entity ? moodForState(stateObj?.state) : 'happy');
     const creature = pick(reg, o, stateObj?.attributes);
     const box = styleMap({ '--boberopia-head-size': `${size}px` });
     const inner = creature
@@ -140,7 +145,8 @@ export const headStyles = css`
     height: 100%;
     border-radius: 50%;
     background: ${unsafeCSS(v('cream'))};
-    border: 2px solid ${unsafeCSS(v('outline'))};
+    /* A card may tint the ring (a terminal icon_color); the creature art is never tinted. */
+    border: 2px solid var(--boberopia-head-ring, ${unsafeCSS(v('outline'))});
     box-shadow: inset 0 -3px 0 rgba(90, 70, 54, 0.16);
     color: ${unsafeCSS(v('ink'))};
   }

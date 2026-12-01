@@ -96,6 +96,14 @@ describe('renderEntityHead', () => {
     expect(head.querySelector('.head-badge.mood-offline')).not.toBeNull();
   });
 
+  it('takes an explicit mood over the entity state', () => {
+    const h = hass({ 'fan.x': ent('on', {}, 'fan.x') });
+    const head = mount(testHead()(h, { entity: 'fan.x', cardType, mood: 'worried' }));
+    expect(head.querySelector('svg')!.getAttribute('class')).toContain('mood-worried');
+    const badge = mount(renderEntityHead(h, { icon: 'mdi:rocket', cardType, mood: 'offline' }));
+    expect(badge.querySelector('.head-badge.mood-offline')).not.toBeNull();
+  });
+
   it('lets an explicit creature id win over the icon and the entity', () => {
     const h = hass({ 'fan.example': ent('on', {}, 'fan.example') });
     const head = mount(
@@ -168,7 +176,9 @@ describe('headStyles', () => {
     const badge = /\.head-badge \{([^}]*)\}/.exec(text)![1];
     expect(badge).toContain('border-radius: 50%');
     expect(badge).toContain('background: var(--boberopia-cream, #FFF8EC)');
-    expect(badge).toContain('border: 2px solid var(--boberopia-outline, #5A4636)');
+    expect(badge).toContain(
+      'border: 2px solid var(--boberopia-head-ring, var(--boberopia-outline, #5A4636))',
+    );
     expect(badge).toMatch(/box-shadow: inset /);
     expect(text).toContain('width: var(--boberopia-head-size, 28px)');
   });
