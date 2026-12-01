@@ -24,7 +24,7 @@ import { renderResident, residentStyles } from '../shared/resident';
 import { creatureOption } from '../shared/small';
 import { boberopiaStyles, bubbleStyles, creatureStyles } from '../shared/styles';
 import { titleStyles } from '../shared/title';
-import { sentence } from '../shared/words';
+import { plural, sentence } from '../shared/words';
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
@@ -73,8 +73,6 @@ export function rowKeys<T extends { name: string }>(rows: readonly T[]): { key: 
     return { key: n ? `${row.name}#${n}` : row.name, row };
   });
 }
-
-const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /** How the table's resident looks. */
 export interface DockerLook {

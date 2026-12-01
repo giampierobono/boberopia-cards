@@ -6,3 +6,6 @@ export const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.s
  * first letter (`not_home` is `Not home`).
  */
 export const sentence = (s: string): string => capitalize(s.replace(/_/g, ' ').trim());
+
+/** A count and its noun, with an `s` unless the count is 1: `1 event`, `3 events`. */
+export const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
