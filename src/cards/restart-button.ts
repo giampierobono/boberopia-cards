@@ -116,7 +116,8 @@ export class BoberopiaRestartButtonCard extends RestartButtonCardLogic {
   protected override cardClass(): string {
     const m = this.model();
     const dead = restartMood(m, this.stateObj(this.config.containers_entity)?.state) === 'offline';
-    return `brick-btn ${m.status === 'alarm' ? 'alarm' : ''} ${dead ? 'dead' : ''}`;
+    // A dead card is only dead: a stale alarm from a sensor that cannot be read is not news.
+    return `brick-btn ${dead ? 'dead' : m.status === 'alarm' ? 'alarm' : ''}`;
   }
 
   protected override cardStyle(): Readonly<Record<string, string>> {
@@ -138,8 +139,8 @@ export class BoberopiaRestartButtonCard extends RestartButtonCardLogic {
         creature: creatureOption(cfg),
         mood: restartMood(m, this.stateObj(cfg.containers_entity)?.state),
       })}
-      <span class="name small-name">${cfg.name ?? ''}</span>
-      <span class="details"
+      <span class="name small-name" title=${cfg.name ?? ''}>${cfg.name ?? ''}</span>
+      <span class="details" title=${`${d.text}${d.sub}`}
         ><span class="st-${d.cls}">${d.text}</span><span class="sub">${d.sub}</span></span
       >`;
   }

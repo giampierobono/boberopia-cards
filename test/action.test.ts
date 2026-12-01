@@ -47,6 +47,20 @@ describe('boberopia-action', () => {
     expect(icon.icon).toBe('mdi:rocket-launch');
   });
 
+  it('takes the icon creature on an action (no card-type creature), else a badge', async () => {
+    // Wiffle lists the vpn icon; no creature lives on the action card type itself.
+    expect(head(await mount({ icon: 'mdi:vpn' })).dataset.creature).toBe('wiffle');
+    const plain = await mount({ icon: 'mdi:shield-key' });
+    expect(plain.shadowRoot!.querySelector('.head-badge')).not.toBeNull();
+  });
+
+  it('gives the truncated name its full text as a title', async () => {
+    const card = await mount({ name: 'Reload every automation now' });
+    expect(root(card).querySelector<HTMLElement>('.name')!.title).toBe(
+      'Reload every automation now',
+    );
+  });
+
   it('lets the creature option win', async () => {
     const card = await mount({ icon: 'mdi:reload', creature: 'quillow' });
     expect(head(card).dataset.creature).toBe('quillow');

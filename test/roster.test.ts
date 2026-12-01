@@ -164,6 +164,11 @@ describe('batch B roster', () => {
     expect(creatureFor({ icon: 'mdi:light-switch' }).id).toBe('plugsy');
     expect(creatureFor({ icon: 'mdi:script-text-play' }).id).toBe('rebootle');
     expect(creatureFor({ icon: 'mdi:clock-alert' }).id).toBe('tockle');
+    // Only the clock alarms are Tockle's; an alarm light, panel or bell is not a clock.
+    expect(creatureFor({ icon: 'mdi:alarm-snooze' }).id).toBe('tockle');
+    for (const icon of ['mdi:alarm-light', 'mdi:alarm-panel', 'mdi:alarm-bell']) {
+      expect(creatureFor({ icon }).id, icon).not.toBe('tockle');
+    }
     // A domain beats any icon.
     expect(creatureFor({ domain: 'light', icon: 'mdi:power' }).id).toBe('glowmoth');
     expect(creatureFor({ domain: 'switch', icon: 'mdi:lightbulb' }).id).toBe('plugsy');

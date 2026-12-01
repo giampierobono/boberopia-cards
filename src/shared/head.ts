@@ -60,8 +60,8 @@ type HeadRegistry = Pick<CreatureRegistry, 'creatureFor' | 'all'>;
  * Picks what a head draws: a creature, or `undefined` for the icon badge.
  *
  * 1. an explicit `creature` id that is registered;
- * 2. with an explicit `icon`, the creature that matches that icon (score at least 1),
- *    else the badge;
+ * 2. with an explicit `icon`, the creature that matches the card type or that icon
+ *    (score at least 1), else the badge;
  * 3. otherwise the best creature for the card type, the entity's domain, device class
  *    and icon (Blockle when nothing fits).
  */
@@ -75,7 +75,7 @@ function pick(
     if (chosen) return chosen;
   }
   if (o.icon) {
-    const m = { icon: o.icon };
+    const m = { cardType: o.cardType, icon: o.icon };
     const best = reg.creatureFor(m);
     return best.matches(m) >= 1 ? best : undefined;
   }

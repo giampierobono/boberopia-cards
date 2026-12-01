@@ -127,6 +127,16 @@ describe('boberopia-tile', () => {
     expect(haCard(plain).hasAttribute('style')).toBe(false);
   });
 
+  it('gives the truncated label, value and sub their full text as a title', async () => {
+    const card = await mount(
+      { entity: S, label: 'Memory pressure', sub: 'last five minutes' },
+      hass({ [S]: ent('93', { unit_of_measurement: '%' }, S) }),
+    );
+    expect(q(card, '.label')!.title).toBe('Memory pressure');
+    expect(q(card, '.value')!.title).toBe('93%');
+    expect(q(card, '.sub')!.title).toBe('last five minutes');
+  });
+
   it('keeps the head element when only the value changes', async () => {
     const card = await mount({ entity: S }, hass({ [S]: ent('1', {}, S) }));
     const before = head(card);

@@ -87,6 +87,11 @@ describe('boberopia-button', () => {
     expect(names).toContain('icon_color');
   });
 
+  it('gives the truncated name its full text as a title', async () => {
+    const card = await mount({ name: 'Doorbell chime' });
+    expect(root(card).querySelector<HTMLElement>('.name')!.title).toBe('Doorbell chime');
+  });
+
   it('takes the creature option', async () => {
     const card = await mount({ entity: L, creature: 'plugsy' }, light('on'));
     expect(head(card).dataset.creature).toBe('plugsy');

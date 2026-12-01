@@ -3,7 +3,7 @@ import '../creatures/index';
 import { TileCardLogic } from 'bober-core/cards/tile';
 import { registerCard } from 'bober-core/register';
 import type { Level } from 'bober-core/types';
-import { css, type CSSResult, html, type TemplateResult, unsafeCSS } from 'lit';
+import { css, type CSSResult, html, nothing, type TemplateResult, unsafeCSS } from 'lit';
 
 import { moodForState } from '../creatures/mood';
 import type { Mood } from '../creatures/types';
@@ -151,10 +151,12 @@ export class BoberopiaTileCard extends TileCardLogic {
     return html`<span class="bar"></span>
       <div class="top">
         ${head}
-        <span class="label small-name">${m.label}</span>
+        <span class="label small-name" title=${m.label}>${m.label}</span>
       </div>
-      <div class="value ${m.value === null ? 'missing' : ''}">${m.value ?? '--'}</div>
-      <div class="sub">${m.sub}</div>
+      <div class="value ${m.value === null ? 'missing' : ''}" title=${m.value ?? '--'}>
+        ${m.value ?? '--'}
+      </div>
+      <div class="sub" title=${m.sub || nothing}>${m.sub}</div>
       <span class="sr">${LEVEL_TEXT[m.level]}</span>`;
   }
 }

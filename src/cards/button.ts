@@ -94,7 +94,7 @@ export class BoberopiaButtonCard extends ButtonCardLogic {
         creature: creatureOption(cfg),
         mood: commandMood(cfg.entity, this.stateObj()?.state),
         size: this.small ? SMALL_HEAD : undefined,
-      })} <span class="name small-name">${cfg.name}</span>`;
+      })} <span class="name small-name" title=${cfg.name}>${cfg.name}</span>`;
   }
 }
 

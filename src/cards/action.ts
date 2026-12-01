@@ -61,7 +61,7 @@ export class BoberopiaActionCard extends ActionCardLogic {
         cardType: BoberopiaActionCard.cardType,
         creature: creatureOption(cfg),
         mood: commandMood(cfg.entity, this.stateObj()?.state),
-      })} <span class="name small-name">${cfg.name}</span>`;
+      })} <span class="name small-name" title=${cfg.name}>${cfg.name}</span>`;
   }
 }
 

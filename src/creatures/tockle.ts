@@ -101,7 +101,10 @@ const RULES: MatchRules = {
   domains: ['timer'],
   icons: [
     'clock',
-    'alarm',
+    'alarm-check',
+    'alarm-snooze',
+    'alarm-multiple',
+    'alarm-plus',
     'timer',
     'timer-sand',
     'av-timer',

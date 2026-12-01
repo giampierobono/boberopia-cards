@@ -117,12 +117,30 @@ describe('render', () => {
     expect(q(card, '.st-running')).not.toBeNull();
   });
 
-  it('draws a creature for its icon, a badge when none fits, or the creature option', async () => {
-    expect(head(await mount({ icon: 'mdi:restart' })).dataset.creature).toBe('rebootle');
-    expect(head(await mount({ icon: 'mdi:rocket-launch' })).querySelector('.head-badge')).not.toBe(
-      null,
-    );
+  it('keeps Rebootle whatever the icon, unless the creature option says otherwise', async () => {
+    for (const icon of ['mdi:restart', 'mdi:docker', 'mdi:vpn', 'mdi:rocket-launch']) {
+      const h = head(await mount({ icon }));
+      expect(h.dataset.creature, icon).toBe('rebootle');
+      expect(h.querySelector('.head-badge'), icon).toBeNull();
+    }
     expect(head(await mount({ creature: 'rackoon' })).dataset.creature).toBe('rackoon');
+  });
+
+  it('is only dead, not alarm, when the containers sensor is unavailable', async () => {
+    const h = hass({
+      [C]: ent('unavailable', { containers: [{ name: 'web', state: 'restarting' }] }, C),
+      [S]: ent('ok', { containers: stats }, S),
+    });
+    const card = await mount({}, h);
+    expect(haCard(card).classList).toContain('dead');
+    expect(haCard(card).classList).not.toContain('alarm');
+    expect(mood(card)).toBe('offline');
+  });
+
+  it('gives the truncated name and details line their full text as a title', async () => {
+    const card = await mount({ name: 'A very long container name' });
+    expect(q(card, '.name')!.title).toBe('A very long container name');
+    expect(q(card, '.details')!.title).toBe('Running / healthy · cpu 1.2% · 42M · 3 days');
   });
 
   it('maps icon_color and border_color through styleMap', async () => {
