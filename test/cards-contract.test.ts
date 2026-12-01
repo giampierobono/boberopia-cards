@@ -5,7 +5,8 @@
  * its touch targets at least 40px tall. Importing the bundle entry registers the font once.
  */
 import { readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { createRequire } from 'node:module';
+import { dirname } from 'node:path';
 
 import type { CSSResult } from 'lit';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -15,6 +16,16 @@ import { ent, hass, mountCard } from './helpers';
 
 const INTERACTIVE =
   'button, a[href], input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])';
+
+/** The words a card shows for a missing entity, when it draws no creature or head. */
+const OFFLINE_TEXT = /\b(Offline|Unavailable|No entity)\b/;
+
+/**
+ * The offline mark of a card that draws no creature, head or offline word by design: the
+ * header (no creature lives there, like its twin) shows its bad verdict when the health
+ * entity is missing.
+ */
+const OFFLINE_MARK: Record<string, string> = { 'boberopia-header': '.pill.bad' };
 
 const NO_PREFERENCE = '@media (prefers-reduced-motion: no-preference)';
 
@@ -148,12 +159,106 @@ const px = (body: string, prop: string): number | undefined => {
   return m ? Number(m[1]) : undefined;
 };
 
+/**
+ * Whether an interactive element (not a brick button) has a 40px target on its own exact
+ * base rule (`.cls`, for one of its classes): a `min-height` of at least 40px, or a hit
+ * band, an absolute `.cls::after` at least 40px tall over a `position: relative` base.
+ */
+function hasOwnTarget(el: Element, rules: { selector: string; body: string }[]): boolean {
+  return [...el.classList].some((cls) => {
+    const base = rules.filter((r) => r.selector === `.${cls}`);
+    if (base.some((r) => (px(r.body, 'min-height') ?? 0) >= 40)) return true;
+    const band = rules.filter((r) => r.selector === `.${cls}::after`);
+    return (
+      base.some((r) => /(?<![\w-])position:\s*relative/.test(r.body)) &&
+      band.some(
+        (r) =>
+          /position:\s*absolute/.test(r.body) &&
+          Math.max(px(r.body, 'height') ?? 0, px(r.body, 'min-height') ?? 0) >= 40,
+      )
+    );
+  });
+}
+
+/**
+ * Whether an interactive element has a 40px target. A brick button takes the brick rules:
+ * the card's base `.brick-btn` rule sets a 40px floor (a smaller variant's band is checked
+ * separately). Every other element needs its own target (`hasOwnTarget`).
+ */
+function hasTarget(el: Element, rules: { selector: string; body: string }[]): boolean {
+  if (el.classList.contains('brick-btn')) {
+    return rules.some((r) => r.selector === '.brick-btn' && (px(r.body, 'min-height') ?? 0) >= 40);
+  }
+  return hasOwnTarget(el, rules);
+}
+
+/** `tag.class.class` for a failure message. */
+const describeEl = (el: Element): string => [el.localName, ...el.classList].join('.');
+
 /** Core card modules: every `.ts` file in the core's cards folder is one card type. */
 const coreCardTypes = (): string[] =>
-  readdirSync(join(process.cwd(), 'node_modules/bober-core/src/cards'))
+  readdirSync(dirname(createRequire(import.meta.url).resolve('bober-core/cards/covers')))
     .filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts') && !f.endsWith('.test.ts'))
     .map((f) => f.slice(0, -3))
     .sort();
+
+/**
+ * One example entity per domain the core's stubs look for, each in a shape its card reads,
+ * so every stub names an entity and the cards render their live controls.
+ */
+const SEEDED = hass({
+  'sensor.example': ent('42', { unit_of_measurement: '%' }, 'sensor.example'),
+  'sensor.example_containers': ent(
+    'ok',
+    { containers: [{ name: 'my-container', state: 'running', health: 'healthy' }] },
+    'sensor.example_containers',
+  ),
+  'sensor.example_log': ent(
+    'ok',
+    { events: [{ entity: 'light.example', from: 'off', to: 'on', at: new Date().toISOString() }] },
+    'sensor.example_log',
+  ),
+  'sensor.example_peers': ent(
+    'ok',
+    { interfaces: [{ name: 'wg0', peers: [{ name: 'peer_example', connected: true }] }] },
+    'sensor.example_peers',
+  ),
+  'binary_sensor.example': ent('on', {}, 'binary_sensor.example'),
+  'light.example': ent('on', {}, 'light.example'),
+  'switch.example': ent('off', {}, 'switch.example'),
+  'input_boolean.example': ent('on', {}, 'input_boolean.example'),
+  'fan.example': ent(
+    'on',
+    { percentage: 50, percentage_step: 25, preset_modes: ['auto', 'sleep'] },
+    'fan.example',
+  ),
+  'cover.example': ent('open', { current_position: 50, supported_features: 15 }, 'cover.example'),
+  'camera.example': ent(
+    'idle',
+    { entity_picture: '/api/camera_proxy/camera.example' },
+    'camera.example',
+  ),
+  'image.example': ent(
+    '2026-12-01T10:00:00',
+    { entity_picture: '/api/image/example' },
+    'image.example',
+  ),
+  'number.example': ent('5', { min: 0, max: 10, step: 1 }, 'number.example'),
+  'select.example': ent('auto', { options: ['auto', 'low', 'high'] }, 'select.example'),
+  'vacuum.example': ent('docked', { battery_level: 80 }, 'vacuum.example'),
+});
+
+/** A card's stub config, built from the seeded hass. */
+function stubOf(type: string): Record<string, unknown> {
+  const ctor = customElements.get(type) as unknown as CardClass;
+  return ctor.getStubConfig?.(SEEDED) ?? {};
+}
+
+/** Whether a config names an entity of the seeded hass anywhere. */
+const namesEntity = (config: unknown): boolean =>
+  JSON.stringify(config)
+    .match(/"[a-z_]+\.[a-z0-9_]+"/g)
+    ?.some((q) => JSON.parse(q) in SEEDED.states) ?? false;
 
 describe('cards contract', () => {
   it('has a boberopia twin for every core card type', () => {
@@ -250,42 +355,34 @@ describe('cards contract', () => {
     }
   });
 
-  it('keeps brick buttons at least 40px tall', () => {
+  it('keeps the base brick button at least 40px tall in every card that has one', () => {
     for (const type of cardTypes()) {
       const base = rulesOf(cssOf(type)).filter((r) => r.selector === '.brick-btn');
-      const heights = base.map((r) => px(r.body, 'min-height')).filter((h) => h !== undefined);
-      // A card without the button sheet renders no buttons (checked below).
       if (base.length === 0) continue;
+      const heights = base.map((r) => px(r.body, 'min-height')).filter((h) => h !== undefined);
       expect(heights.length, type).toBeGreaterThan(0);
       for (const h of heights) expect(h, type).toBeGreaterThanOrEqual(40);
     }
   });
 
-  it('renders nothing interactive in a card without the button sheet, bar a 40px press tile', async () => {
-    const h = hass({});
+  it('gives every interactive element a 40px target, live and offline', async () => {
+    const empty = hass({});
+    const small: string[] = [];
     for (const type of cardTypes()) {
       const rules = rulesOf(cssOf(type));
-      if (rules.some((r) => r.selector === '.brick-btn')) continue;
-      const ctor = customElements.get(type) as unknown as CardClass;
-      const card = await mountCard(type, ctor.getStubConfig?.(h) ?? {}, h);
-      const found = [...card.shadowRoot!.querySelectorAll(INTERACTIVE)].filter(
-        (el) => el.localName !== 'ha-card',
-      );
-      // A pressable tile (core `press`) is fine only when its own class sets a 40px floor.
-      const small = found.filter(
-        (el) =>
-          !rules.some(
-            (r) =>
-              [...el.classList].some((cls) => r.selector.endsWith(`.${cls}`)) &&
-              (px(r.body, 'min-height') ?? 0) >= 40,
-          ),
-      );
-      expect(
-        small.map((el) => `${el.localName}.${el.className}`),
-        type,
-      ).toEqual([]);
-      card.remove();
+      const stub = stubOf(type);
+      for (const h of [SEEDED, empty]) {
+        const card = await mountCard(type, stub, h);
+        const found = [...card.shadowRoot!.querySelectorAll(INTERACTIVE)].filter(
+          (el) => el.localName !== 'ha-card',
+        );
+        const where = `${type} ${h === SEEDED ? 'live' : 'offline'}`;
+        for (const el of found)
+          if (!hasTarget(el, rules)) small.push(`${where}: ${describeEl(el)}`);
+        card.remove();
+      }
     }
+    expect(small).toEqual([]);
   });
 
   it('gives a smaller brick button a hit area of at least 40px', () => {
@@ -313,14 +410,15 @@ describe('cards contract', () => {
 });
 
 describe('missing entities', () => {
-  it('mounts every card against a hass with no states without throwing or logging errors', async () => {
+  it('mounts every stub on a hass without its entities: offline, no throw, no errors', async () => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const warns = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const h = hass({});
+    const notOffline: string[] = [];
     try {
       for (const type of cardTypes()) {
-        const ctor = customElements.get(type) as unknown as CardClass;
-        const card = await mountCard(type, ctor.getStubConfig?.(h) ?? {}, h);
+        const stub = stubOf(type);
+        const card = await mountCard(type, stub, h);
         const root = card.shadowRoot!;
         const body = root.querySelector('ha-card');
         expect(body, `${type} renders ha-card`).not.toBeNull();
@@ -328,8 +426,15 @@ describe('missing entities', () => {
           body!.textContent.trim() !== '' ||
           body!.querySelector('svg, ha-icon, ha-state-icon, img') !== null;
         expect(shown, `${type} shows an offline or quiet state, not blank`).toBe(true);
+        if (namesEntity(stub)) {
+          const offline =
+            root.querySelector(['.mood-offline', OFFLINE_MARK[type]].filter(Boolean).join(', ')) !==
+              null || OFFLINE_TEXT.test(body!.textContent);
+          if (!offline) notOffline.push(type);
+        }
         card.remove();
       }
+      expect(notOffline, 'cards that do not show their entity offline').toEqual([]);
       expect(errors).not.toHaveBeenCalled();
       expect(warns).not.toHaveBeenCalled();
     } finally {
