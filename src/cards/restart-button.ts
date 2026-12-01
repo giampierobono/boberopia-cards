@@ -13,6 +13,7 @@ import { type PaletteToken, v } from '../shared/palette';
 import { accentStyle, brickCardStyles, creatureOption, smallCardStyles } from '../shared/small';
 import { boberopiaStyles, buttonStyles } from '../shared/styles';
 import { mapTerminalColor } from '../shared/terminal-map';
+import { capitalize } from '../shared/words';
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
@@ -23,8 +24,6 @@ export interface ContainerDetails {
   text: string;
   sub: string;
 }
-
-const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
  * `Running / healthy · cpu X% · NM · uptime`: the state is coral on alarm (restarting or

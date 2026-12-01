@@ -17,6 +17,7 @@ import { type PaletteToken, v } from '../shared/palette';
 import { renderResident, residentStyles } from '../shared/resident';
 import { boberopiaStyles, bubbleStyles, buttonStyles, creatureStyles } from '../shared/styles';
 import { titleStyles } from '../shared/title';
+import { capitalize } from '../shared/words';
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
@@ -32,8 +33,6 @@ export const STATUS_TEXT: Readonly<Record<FanModel['status'], string>> = Object.
 
 /** A preset as shown: underscores as spaces. */
 export const presetLabel = (p: string): string => p.replace(/_/g, ' ');
-
-const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The mode line: `--` when off, the preset, `Manual N%`, or `On`. */
 export function modeText(m: FanModel): string {

@@ -12,6 +12,7 @@ import { headStyles, renderEntityHead } from '../shared/head';
 import { type PaletteToken, v } from '../shared/palette';
 import { brickCardStyles, creatureOption, smallCardStyles } from '../shared/small';
 import { boberopiaStyles, buttonStyles } from '../shared/styles';
+import { capitalize } from '../shared/words';
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
@@ -36,8 +37,7 @@ export function controlPill(state: string): 'lit' | 'off' | 'dead' | 'value' {
  */
 export function controlText(m: ControlModel): string {
   const word = m.valueText === m.state;
-  const text = word ? m.valueText.replace(/_/g, ' ') : m.valueText;
-  const shown = word ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+  const shown = word ? capitalize(m.valueText.replace(/_/g, ' ')) : m.valueText;
   return m.unit ? `${shown} ${m.unit}` : shown;
 }
 

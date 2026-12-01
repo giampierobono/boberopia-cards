@@ -29,13 +29,12 @@ import {
 } from '../shared/styles';
 import { titleStyles } from '../shared/title';
 import { renderEnergyBar } from '../shared/ui';
+import { capitalize } from '../shared/words';
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
 
 const OFFLINE_BUBBLE = "I can't reach this device";
-
-const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** A raw state as words: underscores as spaces, the first letter capitalized. */
 export const stateWords = (s: string): string => capitalize(s.replace(/_/g, ' '));

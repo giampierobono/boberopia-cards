@@ -22,6 +22,7 @@ import { type PaletteToken, v } from '../shared/palette';
 import { renderResident, residentStyles } from '../shared/resident';
 import { boberopiaStyles, bubbleStyles, buttonStyles, creatureStyles } from '../shared/styles';
 import { renderTitleRow, titleStyles } from '../shared/title';
+import { capitalize } from '../shared/words';
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
@@ -43,7 +44,7 @@ export function lightLook(b: LightExtra): { brightness: string; rgb: string } {
 export function tagLook(tag: { offline: boolean; state: string }): { cls: string; text: string } {
   return tag.offline
     ? { cls: 'offline', text: 'Offline' }
-    : { cls: 'online', text: tag.state.charAt(0).toUpperCase() + tag.state.slice(1) };
+    : { cls: 'online', text: capitalize(tag.state) };
 }
 
 /** How the switchboard's resident looks. */

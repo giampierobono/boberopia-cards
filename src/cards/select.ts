@@ -14,6 +14,7 @@ import { headStyles, renderEntityHead } from '../shared/head';
 import { type PaletteToken, v } from '../shared/palette';
 import { creatureOption, smallCardStyles } from '../shared/small';
 import { boberopiaStyles, buttonStyles } from '../shared/styles';
+import { capitalize } from '../shared/words';
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
@@ -23,9 +24,6 @@ const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
  * is wider than the twin's 52px, so a word like `Dehydrate` fits without breaking.
  */
 export const SEG_MIN = '88px';
-
-/** Text with a capital first letter (`High speed`). */
-export const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The head's mood: offline without an entity or when unavailable or unknown, else happy. */
 export function selectMood(m: SelectModel | null): Mood {

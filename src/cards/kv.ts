@@ -13,12 +13,10 @@ import { type PaletteToken, v } from '../shared/palette';
 import { creatureOption, smallCardStyles } from '../shared/small';
 import { boberopiaStyles } from '../shared/styles';
 import { renderTitleRow, titleStyles } from '../shared/title';
+import { capitalize } from '../shared/words';
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
-
-/** Text with a capital first letter. */
-const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The shown text of a present value, by its kind. */
 function kvText(m: KvRowModel, text: string): string {

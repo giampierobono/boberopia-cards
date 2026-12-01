@@ -13,6 +13,7 @@ import { ensureFont } from '../shared/font';
 import { type PaletteToken, v } from '../shared/palette';
 import { renderResident, residentStyles } from '../shared/resident';
 import { boberopiaStyles, bubbleStyles, buttonStyles, creatureStyles } from '../shared/styles';
+import { capitalize } from '../shared/words';
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
@@ -49,8 +50,6 @@ export interface CameraLook {
   /** What Hootle says, or `null`: only an unavailable camera gets a bubble. */
   bubble: string | null;
 }
-
-const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The Boberopia look of a camera model. */
 export function cameraLook(m: CameraModel): CameraLook {

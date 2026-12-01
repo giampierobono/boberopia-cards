@@ -15,15 +15,10 @@ import { DOCS_URL } from '../shared/docs';
 import { ensureFont } from '../shared/font';
 import { type PaletteToken, v } from '../shared/palette';
 import { boberopiaStyles } from '../shared/styles';
+import { sentence } from '../shared/words';
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
-
-/** A Home Assistant value in sentence case: underscores as spaces, a capital first letter. */
-const sentence = (s: string): string => {
-  const t = s.replace(/_/g, ' ').trim();
-  return t.charAt(0).toUpperCase() + t.slice(1);
-};
 
 /** The default tagline, prompt and command when the config leaves them unset. */
 export const HEADER_DEFAULTS = Object.freeze({

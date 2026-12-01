@@ -19,15 +19,10 @@ import { creatureOption } from '../shared/small';
 import { barStyles, boberopiaStyles } from '../shared/styles';
 import { renderTitleRow, titleStyles } from '../shared/title';
 import { renderEnergyBar } from '../shared/ui';
+import { sentence } from '../shared/words';
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
-
-/** A Home Assistant value in sentence case: underscores as spaces, a capital first letter. */
-const sentence = (s: string): string => {
-  const t = s.replace(/_/g, ' ').trim();
-  return t.charAt(0).toUpperCase() + t.slice(1);
-};
 
 /** The share of the total left at which Tockle starts to fret and the bar turns coral. */
 export const LOW_SHARE = 0.1;
