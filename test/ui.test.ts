@@ -74,5 +74,18 @@ describe('renderBubble', () => {
     expect(bubble.getAttribute('role')).toBe('status');
     expect(bubble.textContent).toBe('<b>hi</b>');
     expect(bubble.querySelector('b')).toBeNull();
+    expect(bubble.hasAttribute('hidden')).toBe(false);
+  });
+
+  it('with nothing to say stays mounted, empty and hidden', () => {
+    const el = document.createElement('div');
+    render(renderBubble(null), el);
+    const region = el.querySelector<HTMLElement>('[role="status"]')!;
+    expect(region.hidden).toBe(true);
+    expect(region.textContent).toBe('');
+    render(renderBubble('hello'), el);
+    expect(el.querySelector('[role="status"]')).toBe(region);
+    expect(region.hidden).toBe(false);
+    expect(region.textContent).toBe('hello');
   });
 });

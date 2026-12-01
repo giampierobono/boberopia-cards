@@ -52,7 +52,12 @@ export function renderEnergyBar(o: {
   </div>`;
 }
 
-/** A creature's speech bubble, announced politely to screen readers. */
-export function renderBubble(text: string): TemplateResult {
-  return html`<div class="bubble" role="status">${text}</div>`;
+/**
+ * A creature's speech bubble, announced politely to screen readers. Render it on every
+ * update, with `null` when there is nothing to say: the status region then stays mounted,
+ * empty and hidden, so a later message is announced (a live region inserted together with
+ * its text often is not).
+ */
+export function renderBubble(text: string | null): TemplateResult {
+  return html`<div class="bubble" role="status" ?hidden=${!text}>${text ?? ''}</div>`;
 }

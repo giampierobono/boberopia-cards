@@ -200,6 +200,9 @@ export const bubbleStyles = css`
     transform-origin: left center;
     animation: boberopia-pop 180ms ease-out both;
   }
+  .bubble[hidden] {
+    display: none;
+  }
   .bubble::before {
     content: '';
     position: absolute;
