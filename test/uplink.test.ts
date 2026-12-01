@@ -38,7 +38,7 @@ const IP = 'sensor.example_ip';
 const ST = 'sensor.example_status';
 
 const h = hass({
-  [IP]: ent('1.2.3.4', { org: 'Acme', city: 'Rome', zero: 0, flag: false }, IP),
+  [IP]: ent('203.0.113.4', { org: 'Acme', city: 'Rome', zero: 0, flag: false }, IP),
   [ST]: ent('connected', {}, ST),
   [UP]: ent('on', { friendly_name: 'Example internet' }, UP),
   [DOWN]: ent('off', { friendly_name: 'Example backup line' }, DOWN),
@@ -54,7 +54,7 @@ describe('nodeText / nodeSub', () => {
   it('text wins over attribute, then the state, then --', () => {
     expect(nodeText(h, { text: 'T', entity: IP, attribute: 'org' })).toBe('T');
     expect(nodeText(h, { entity: IP, attribute: 'org' })).toBe('Acme');
-    expect(nodeText(h, { entity: IP })).toBe('1.2.3.4');
+    expect(nodeText(h, { entity: IP })).toBe('203.0.113.4');
     expect(nodeText(h, { entity: IP, attribute: 'missing' })).toBe('--');
     expect(nodeText(h, { entity: 'sensor.none' })).toBe('--');
     expect(nodeText(h, null)).toBe('--');
@@ -164,9 +164,9 @@ describe(TAG, () => {
     expect(q(c, '.title-text')!.textContent).toBe('Uplink');
     expect(q(c, '.verdict .g')!.textContent).toBe('All links up');
     const values = qa(c, '.nx');
-    expect(values.map((n) => n.textContent)).toEqual(['me', '1.2.3.4']);
+    expect(values.map((n) => n.textContent)).toEqual(['me', '203.0.113.4']);
     expect(values.every((n) => n.classList.contains('c'))).toBe(true);
-    expect(values[1].title).toBe('1.2.3.4');
+    expect(values[1].title).toBe('203.0.113.4');
     expect(qa(c, '.nt').map((n) => n.textContent)).toEqual(['NODE', 'WAN']);
     expect(qa(c, '.ns').map((n) => n.textContent)).toEqual(['lan', 'Acme · Rome']);
     const wire = q(c, '.wire')!;
