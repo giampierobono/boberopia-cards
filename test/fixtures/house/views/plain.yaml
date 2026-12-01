@@ -1,0 +1,17 @@
+title: Plain
+path: plain
+panel: true
+cards:
+  - type: custom:layout-card
+    layout_type: custom:grid-layout
+    layout:
+      grid-template-columns: 1fr 1fr
+  - type: custom:bober-terminal-tile
+    entity: sensor.example_temperature
+    color: '#00ff9c'
+    tap_action:
+      action: navigate
+      navigation_path: /house-dashboard/plain
+  - type: custom:mushroom-entity-card
+    entity: light.example
+    note: custom:bober-terminal-text stays here only as a mention

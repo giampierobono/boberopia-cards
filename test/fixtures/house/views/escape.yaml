@@ -1,0 +1,4 @@
+title: Escape
+path: escape
+cards:
+  - !include ../../outside.yaml

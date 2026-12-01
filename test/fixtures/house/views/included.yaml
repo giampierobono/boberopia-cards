@@ -1,0 +1,4 @@
+title: Included
+path: included
+cards:
+  - !include ../components/block.yaml
