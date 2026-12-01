@@ -1,0 +1,12 @@
+# Copy to preview.local.yaml (git-ignored) and put your real entities there,
+# then run `npm run preview`. It is saved as-is to the admin-only
+# "Boberopia" dashboard at /boberopia-preview. Only custom:boberopia-* and
+# core Home Assistant cards are accepted.
+views:
+  - title: Boberopia
+    path: home
+    cards:
+      - type: custom:boberopia-covers
+        rows:
+          - entity: cover.example_living_room
+          - entity: cover.example_bedroom
