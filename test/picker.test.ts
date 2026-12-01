@@ -10,6 +10,11 @@ import { DOCS_URL } from '../src/shared/docs';
 /** The picker entries: [type, name, description]. */
 const EXPECTED: readonly (readonly [string, string, string])[] = [
   [
+    'boberopia-camera',
+    'Boberopia Camera',
+    'A live camera in a brick frame, with Hootle perched on top keeping watch',
+  ],
+  [
     'boberopia-covers',
     'Boberopia Covers',
     'Shutters with a window that shows their real position, and Rollipede rolling along',

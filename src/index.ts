@@ -1,5 +1,6 @@
 // The creatures first, then the card modules; each card registers itself via registerCard.
 import './creatures/index';
+import './cards/camera';
 import './cards/covers';
 
 import { ensureFont } from './shared/font';
