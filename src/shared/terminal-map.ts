@@ -1,4 +1,4 @@
-import { TYPE_TAGS, v } from './palette';
+import { v } from './palette';
 
 /*
  * The terminal card set's neon colours, read again in the Boberopia palette. A House
@@ -20,9 +20,9 @@ const TERMINAL: Readonly<Record<string, string>> = {
 
 /** Each terminal colour name as a Boberopia colour (a Map, so `constructor` is unknown). */
 const BOBEROPIA = new Map<string, string>([
-  ['green', v('leafDark')],
+  ['green', v('leafInk')],
   ['cyan', v('skyDark')],
-  ['amber', TYPE_TAGS.HEAT.bg],
+  ['amber', v('heatInk')],
   ['red', v('alert')],
   ['dim', v('muted')],
   ['bright', v('ink')],

@@ -30,6 +30,9 @@ const HEX = {
   wood: '#C8956A',
   leaf: '#C8E6A0',
   leafDark: '#B5DC8A',
+  // Readable inks on cream (at least 3:1): the terminal's green and amber text and icons.
+  leafInk: '#3F8A3D',
+  heatInk: '#C25E22',
   cheek: '#FF9FA8',
   petal: '#FFB7C5',
 } as const;

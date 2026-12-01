@@ -38,6 +38,8 @@ describe('palette', () => {
         'wood',
         'leaf',
         'leafDark',
+        'leafInk',
+        'heatInk',
         'cheek',
         'petal',
       ].sort(),
