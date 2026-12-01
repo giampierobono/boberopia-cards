@@ -17,8 +17,11 @@ npm run check   # lint, typecheck, tests, build
 Copy `.env.example` to `.env`, fill it in and export it (`set -a; . ./.env; set +a`).
 
 - `npm run deploy:dev` builds, copies the bundle to `BOBEROPIA_DEV_TARGET` (an absolute folder
-  named `boberopia`, never inside a `bober-terminal` folder) and registers the
+  named `boberopia`, never inside a `bober-terminal` folder; only that folder is created, so
+  its parent must already exist) and registers the
   `/local/boberopia/` Lovelace resource. No other resource is touched.
 - `npm run preview` saves `preview.local.yaml` to the admin-only "Boberopia" dashboard at
   `/boberopia-preview`, creating it if missing. Start from `preview.example.yaml`; the local
-  file is git-ignored, so real entity ids never enter the repo. No other dashboard is touched.
+  file is git-ignored, so real entity ids never enter the repo. Views may use `cards` or
+  `sections`; any card type is accepted except a leftover `custom:bober-terminal-*`. No other
+  dashboard is touched.
