@@ -4,11 +4,17 @@
  * `prefers-reduced-motion: no-preference`, animate only transform and opacity, and keep
  * its touch targets at least 40px tall. Importing the bundle entry registers the font once.
  */
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
 import type { CSSResult } from 'lit';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { boberopiaStyles } from '../src/shared/styles';
 import { ent, hass, mountCard } from './helpers';
+
+const INTERACTIVE =
+  'button, a[href], input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])';
 
 const NO_PREFERENCE = '@media (prefers-reduced-motion: no-preference)';
 
@@ -142,7 +148,27 @@ const px = (body: string, prop: string): number | undefined => {
   return m ? Number(m[1]) : undefined;
 };
 
+/** Core card modules: every `.ts` file in the core's cards folder is one card type. */
+const coreCardTypes = (): string[] =>
+  readdirSync(join(process.cwd(), 'node_modules/bober-core/src/cards'))
+    .filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts') && !f.endsWith('.test.ts'))
+    .map((f) => f.slice(0, -3))
+    .sort();
+
 describe('cards contract', () => {
+  it('has a boberopia twin for every core card type', () => {
+    const core = coreCardTypes();
+    expect(core.length).toBeGreaterThan(0);
+    const picker = new Set(cardTypes());
+    for (const name of core) {
+      const type = `boberopia-${name}`;
+      expect(customElements.get(type), type).toBeDefined();
+      expect(picker.has(type), `${type} in window.customCards`).toBe(true);
+    }
+    // And nothing registered without a core twin.
+    expect(cardTypes().sort()).toEqual(core.map((n) => `boberopia-${n}`));
+  });
+
   it('registers at least one card', () => {
     expect(cardTypes().length).toBeGreaterThan(0);
   });
@@ -235,13 +261,29 @@ describe('cards contract', () => {
     }
   });
 
-  it('renders no button in a card that leaves out the button sheet', async () => {
+  it('renders nothing interactive in a card without the button sheet, bar a 40px press tile', async () => {
     const h = hass({});
     for (const type of cardTypes()) {
-      if (rulesOf(cssOf(type)).some((r) => r.selector === '.brick-btn')) continue;
+      const rules = rulesOf(cssOf(type));
+      if (rules.some((r) => r.selector === '.brick-btn')) continue;
       const ctor = customElements.get(type) as unknown as CardClass;
       const card = await mountCard(type, ctor.getStubConfig?.(h) ?? {}, h);
-      expect(card.shadowRoot!.querySelectorAll('.brick-btn, button'), type).toHaveLength(0);
+      const found = [...card.shadowRoot!.querySelectorAll(INTERACTIVE)].filter(
+        (el) => el.localName !== 'ha-card',
+      );
+      // A pressable tile (core `press`) is fine only when its own class sets a 40px floor.
+      const small = found.filter(
+        (el) =>
+          !rules.some(
+            (r) =>
+              [...el.classList].some((cls) => r.selector.endsWith(`.${cls}`)) &&
+              (px(r.body, 'min-height') ?? 0) >= 40,
+          ),
+      );
+      expect(
+        small.map((el) => `${el.localName}.${el.className}`),
+        type,
+      ).toEqual([]);
       card.remove();
     }
   });
@@ -266,6 +308,33 @@ describe('cards contract', () => {
         const hit = h - 2 * border - 2 * Number(inset![1]);
         expect(hit, where).toBeGreaterThanOrEqual(40);
       }
+    }
+  });
+});
+
+describe('missing entities', () => {
+  it('mounts every card against a hass with no states without throwing or logging errors', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const warns = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const h = hass({});
+    try {
+      for (const type of cardTypes()) {
+        const ctor = customElements.get(type) as unknown as CardClass;
+        const card = await mountCard(type, ctor.getStubConfig?.(h) ?? {}, h);
+        const root = card.shadowRoot!;
+        const body = root.querySelector('ha-card');
+        expect(body, `${type} renders ha-card`).not.toBeNull();
+        const shown =
+          body!.textContent.trim() !== '' ||
+          body!.querySelector('svg, ha-icon, ha-state-icon, img') !== null;
+        expect(shown, `${type} shows an offline or quiet state, not blank`).toBe(true);
+        card.remove();
+      }
+      expect(errors).not.toHaveBeenCalled();
+      expect(warns).not.toHaveBeenCalled();
+    } finally {
+      errors.mockRestore();
+      warns.mockRestore();
     }
   });
 });
