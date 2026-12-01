@@ -25,9 +25,19 @@ const EXPECTED: readonly (readonly [string, string, string])[] = [
     'A live camera in a brick frame, with Hootle perched on top keeping watch',
   ],
   [
+    'boberopia-clock',
+    'Boberopia Clock',
+    'A wall clock with Tockle, the date, a templated body and a night screen',
+  ],
+  [
     'boberopia-control',
     'Boberopia Control',
     'A compact control brick with a creature head, the name and its state',
+  ],
+  [
+    'boberopia-countdown',
+    'Boberopia Countdown',
+    'A timer whose energy bar drains, with Tockle fretting near the end',
   ],
   [
     'boberopia-covers',
@@ -45,9 +55,19 @@ const EXPECTED: readonly (readonly [string, string, string])[] = [
     'Gauges as energy bars with warn and bad thresholds, and Peeplet keeping watch',
   ],
   [
+    'boberopia-header',
+    'Boberopia Header',
+    'A section title on a brick ledge with a leaf, the verdict and the time',
+  ],
+  [
     'boberopia-kv',
     'Boberopia Key/Value',
     'Labels and values in rows with a creature head; tap a row to open its entity',
+  ],
+  [
+    'boberopia-matrix',
+    'Boberopia Matrix',
+    'A table of numbers as small bricks, one row per metric with a creature head',
   ],
   [
     'boberopia-number',

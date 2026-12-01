@@ -23,6 +23,10 @@ pastel bricks on top of the public `bober-core` library. This project is a work 
 | [`boberopia-number`](docs/cards/boberopia-number.md)                 | the device's head     | A stepper: − and + bricks around the value                                    |
 | [`boberopia-select`](docs/cards/boberopia-select.md)                 | the device's head     | A wrapping row of option bricks, the current one butter                       |
 | [`boberopia-kv`](docs/cards/boberopia-kv.md)                         | the first row's head  | Labels and values in rows; a tap opens a row's entity                         |
+| [`boberopia-header`](docs/cards/boberopia-header.md)                 | none, a leaf          | A section title on a brick ledge with the verdict and the time                |
+| [`boberopia-clock`](docs/cards/boberopia-clock.md)                   | #013 Tockle           | A wall clock with the date, a templated body and a night screen               |
+| [`boberopia-countdown`](docs/cards/boberopia-countdown.md)           | #013 Tockle           | A timer whose energy bar drains, with the status and detail rows              |
+| [`boberopia-matrix`](docs/cards/boberopia-matrix.md)                 | each row's head       | A table of numbers as small bricks, one row per metric                        |
 
 ### `boberopia-covers`
 
@@ -120,6 +124,29 @@ Options: `entity`, `name`, `options`, `min` and an optional `creature` override.
 
 Options: `title`, `source`, `rows` and an optional `creature` override for the first row's head.
 See [the card doc](docs/cards/boberopia-kv.md) for the details and an example.
+
+### `boberopia-header`
+
+Options: `prompt`, `command`, `tagline`, `meta`, `health_entity`, `checks`, `limits`,
+`problems_entity`, `uptime_entity`, `entity` and `sweep`. No creature: one static leaf. See
+[the card doc](docs/cards/boberopia-header.md) for the details and an example.
+
+### `boberopia-clock`
+
+Options: `entity`, `body`, `night_entity`, `time_format`, `date_format`, `tap_action`,
+`hold_action` and an optional `creature` override. See
+[the card doc](docs/cards/boberopia-clock.md) for the details and an example.
+
+### `boberopia-countdown`
+
+Options: `title`, `source`, `remaining_entity`, `total_entity`, `status_entity`, `idle`, `rows`
+and an optional `creature` override. See [the card doc](docs/cards/boberopia-countdown.md) for
+the details and an example.
+
+### `boberopia-matrix`
+
+Options: `title`, `source`, `columns`, `rows` and an optional `creature` override for the row
+heads. See [the card doc](docs/cards/boberopia-matrix.md) for the details and an example.
 
 ## Font
 
