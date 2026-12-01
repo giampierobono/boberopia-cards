@@ -98,6 +98,9 @@ function head(mood: Mood): SVGTemplateResult {
   `;
 }
 
+/** States of a link (a connectivity sensor) that has lost its connection. */
+export const LOST_STATES: ReadonlySet<string> = new Set(['off', 'disconnected', 'down']);
+
 const RULES: MatchRules = {
   idWords: [
     'wifi',
@@ -146,6 +149,10 @@ export const wiffle: Creature = {
   body,
   head,
   matches: (m) => matchScore(m, RULES),
+  say: ({ state, name }) =>
+    state !== undefined && LOST_STATES.has(state.toLowerCase())
+      ? `${name}: I lost the connection`
+      : null,
 };
 
 registerCreature(wiffle);

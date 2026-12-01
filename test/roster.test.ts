@@ -227,6 +227,18 @@ describe('say', () => {
     expect(s.say!({ name })).toBeNull();
   });
 
+  it('Wiffle says it lost the connection', () => {
+    const w = byId('wiffle');
+    const text = 'Kitchen helper: I lost the connection';
+    for (const state of ['off', 'disconnected', 'down', 'Off']) {
+      expect(w.say!({ state, name }), state).toBe(text);
+    }
+    for (const state of ['on', 'connected', 'unavailable', 'unknown']) {
+      expect(w.say!({ state, name }), state).toBeNull();
+    }
+    expect(w.say!({ name })).toBeNull();
+  });
+
   it('Hootle has nothing of its own to say', () => {
     expect('say' in byId('hootle')).toBe(false);
   });
