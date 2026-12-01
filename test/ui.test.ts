@@ -1,0 +1,78 @@
+import { render, type TemplateResult } from 'lit';
+import { describe, expect, it } from 'vitest';
+
+import { TYPE_TAGS } from '../src/shared/palette';
+import { renderBubble, renderEnergyBar, renderIdentity } from '../src/shared/ui';
+
+function mount(t: TemplateResult): HTMLElement {
+  const el = document.createElement('div');
+  render(t, el);
+  return el;
+}
+
+describe('renderIdentity', () => {
+  it.each([
+    [4, '#004'],
+    [0, '#000'],
+    [123, '#123'],
+  ])('shows dex number %i as %s', (dexNo, text) => {
+    const el = mount(renderIdentity({ dexNo, name: 'Rollipede', tag: 'STONE' }));
+    expect(el.querySelector('.dex')!.textContent).toBe(text);
+  });
+
+  it('shows the name and the coloured tag pill', () => {
+    const el = mount(renderIdentity({ dexNo: 4, name: 'Rollipede', tag: 'SPARK' }));
+    expect(el.querySelector('.name')!.textContent).toBe('Rollipede');
+    const tag = el.querySelector<HTMLElement>('.tag')!;
+    expect(tag.textContent).toBe('SPARK');
+    expect(tag.getAttribute('style')).toContain(TYPE_TAGS.SPARK.bg);
+    expect(tag.getAttribute('style')).toContain(TYPE_TAGS.SPARK.text);
+  });
+
+  it('adds the muted subtitle line only when given', () => {
+    const plain = mount(renderIdentity({ dexNo: 4, name: 'R', tag: 'STONE' }));
+    expect(plain.querySelector('.subtitle')).toBeNull();
+    const sub = mount(renderIdentity({ dexNo: 4, name: 'R', tag: 'STONE', subtitle: 'Shutters' }));
+    expect(sub.querySelector('.subtitle')!.textContent).toBe('Shutters');
+  });
+});
+
+describe('renderEnergyBar', () => {
+  const width = (pct: number | null): string =>
+    mount(renderEnergyBar({ pct, level: 'fine' })).querySelector<HTMLElement>('.fill')!.style.width;
+
+  it.each([
+    [60, '60%'],
+    [null, '0%'],
+    [140, '100%'],
+    [-5, '0%'],
+  ])('fills %s as %s', (pct, w) => {
+    expect(width(pct)).toBe(w);
+  });
+
+  it('shows the optional label and value text', () => {
+    const el = mount(renderEnergyBar({ pct: 60, level: 'watch', label: 'DONE', valueText: '60%' }));
+    expect(el.querySelector('.energy-label')!.textContent).toBe('DONE');
+    expect(el.querySelector('.energy-value')!.textContent).toBe('60%');
+    const bar = el.querySelector('.energy')!;
+    expect(bar.getAttribute('role')).toBe('progressbar');
+    expect(bar.getAttribute('aria-valuenow')).toBe('60');
+  });
+
+  it('leaves out the label, value and current value when absent', () => {
+    const el = mount(renderEnergyBar({ pct: null, level: 'off' }));
+    expect(el.querySelector('.energy-label')).toBeNull();
+    expect(el.querySelector('.energy-value')).toBeNull();
+    expect(el.querySelector('.energy')!.hasAttribute('aria-valuenow')).toBe(false);
+  });
+});
+
+describe('renderBubble', () => {
+  it('is a status region and escapes its text', () => {
+    const el = mount(renderBubble('<b>hi</b>'));
+    const bubble = el.querySelector('.bubble')!;
+    expect(bubble.getAttribute('role')).toBe('status');
+    expect(bubble.textContent).toBe('<b>hi</b>');
+    expect(bubble.querySelector('b')).toBeNull();
+  });
+});
