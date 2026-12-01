@@ -99,12 +99,12 @@ describe('Rollipede', () => {
 });
 
 describe('Rollipede walk hooks', () => {
-  it('names its feet and eyes so a card can step and blink them', () => {
+  it('names its feet and eyes with the generic hooks so a resident can step and blink them', () => {
     const svg = draw(rollipede.body('happy', { unroll: 1 }));
-    expect(svg.querySelectorAll('.rollipede-foot')).toHaveLength(3);
-    expect(svg.querySelectorAll('.rollipede-foot-a')).toHaveLength(2);
-    expect(svg.querySelectorAll('.rollipede-foot-b')).toHaveLength(1);
-    expect(svg.querySelectorAll('.rollipede-eyes')).toHaveLength(1);
-    expect(draw(rollipede.body('busy')).querySelectorAll('.rollipede-eyes')).toHaveLength(1);
+    expect(svg.querySelectorAll('.creature-foot-a')).toHaveLength(2);
+    expect(svg.querySelectorAll('.creature-foot-b')).toHaveLength(1);
+    expect(svg.querySelectorAll('.creature-eyes')).toHaveLength(1);
+    expect(draw(rollipede.body('busy')).querySelectorAll('.creature-eyes')).toHaveLength(1);
+    expect(svg.querySelector('[class^="rollipede-foot"], .rollipede-eyes')).toBeNull();
   });
 });

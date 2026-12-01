@@ -4,6 +4,7 @@ import { coverModel, type CoverRowModel } from 'bober-core/cards/covers';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BoberopiaCoversCard, coverLook, coversLayout } from '../src/cards/covers';
+import { residentStyles } from '../src/shared/resident';
 import { collectActions, ent, hass, mountCard, root, tap } from './helpers';
 
 const X = 'cover.x';
@@ -562,6 +563,14 @@ describe('covers styles', () => {
     expect(css).toMatch(
       /@media \(prefers-reduced-motion: no-preference\)\s*\{[^@]*\.rider[^}]*transition: transform 600ms/,
     );
+  });
+
+  it('takes its peek, walk and bubble from the shared resident', () => {
+    const sheets = [BoberopiaCoversCard.styles].flat(Infinity as 1);
+    expect(sheets).toContain(residentStyles);
+    // The card's own sheet adds nothing to the resident.
+    const own = sheets[sheets.length - 1] as { cssText: string };
+    expect(own.cssText).not.toMatch(/\.peek|@keyframes/);
   });
 
   it('carries the walk, blink and breathe keyframes', () => {

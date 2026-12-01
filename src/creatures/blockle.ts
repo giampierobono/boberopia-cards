@@ -25,14 +25,14 @@ interface FaceBox {
   readonly lw: number;
 }
 
-/** Two dot eyes, each with a white glint. */
+/** Two dot eyes, each with a white glint, grouped as `creature-eyes` so a resident can blink them. */
 function dotEyes(f: FaceBox, dx: number): SVGTemplateResult {
   const r = 3.5 * f.k;
-  return svg`${[-dx, dx].map(
+  return svg`<g class="creature-eyes">${[-dx, dx].map(
     (s) => svg`<circle cx=${n(f.x + s)} cy=${n(f.y)} r=${n(r)} fill=${INK}></circle>
       <circle cx=${n(f.x + s + r * 0.35)} cy=${n(f.y - r * 0.35)} r=${n(r * 0.36)}
         fill="#FFFFFF"></circle>`,
-  )}`;
+  )}</g>`;
 }
 
 /** A stroked, unfilled line in the face colour. */
@@ -70,7 +70,7 @@ function face(mood: Mood, f: FaceBox): SVGTemplateResult {
       // Closed eyes as downward arcs, a small round mouth.
       const arc = (cx: number): string =>
         `M${n(cx - 4 * k)} ${n(y)} Q${n(cx)} ${n(y + 4 * k)} ${n(cx + 4 * k)} ${n(y)}`;
-      return svg`${cheeks}${line(arc(x - dx), f)}${line(arc(x + dx), f)}
+      return svg`${cheeks}<g class="creature-eyes">${line(arc(x - dx), f)}${line(arc(x + dx), f)}</g>
         <circle cx=${n(x)} cy=${n(my + 0.5 * k)} r=${n(1.8 * k)} fill=${INK}></circle>`;
     }
     case 'worried': {
@@ -90,7 +90,7 @@ function face(mood: Mood, f: FaceBox): SVGTemplateResult {
       const s = 3.2 * k;
       const cross = (cx: number): string =>
         `M${n(cx - s)} ${n(y - s)} L${n(cx + s)} ${n(y + s)} M${n(cx + s)} ${n(y - s)} L${n(cx - s)} ${n(y + s)}`;
-      return svg`${line(cross(x - dx), f)}${line(cross(x + dx), f)}
+      return svg`<g class="creature-eyes">${line(cross(x - dx), f)}${line(cross(x + dx), f)}</g>
         ${line(`M${n(x - 4 * k)} ${n(my)} L${n(x + 4 * k)} ${n(my)}`, f)}`;
     }
   }
@@ -121,8 +121,8 @@ function body(mood: Mood): SVGTemplateResult {
       stroke-width="3"></rect>
     <rect x="54" y="17" width="13" height="10" rx="3" style="fill: ${c.brick}" stroke=${OUTLINE}
       stroke-width="3"></rect>
-    <rect x="33" y="58" width="10" height="9" rx="3" fill=${OUTLINE}></rect>
-    <rect x="53" y="58" width="10" height="9" rx="3" fill=${OUTLINE}></rect>
+    <rect class="creature-foot-a" x="33" y="58" width="10" height="9" rx="3" fill=${OUTLINE}></rect>
+    <rect class="creature-foot-b" x="53" y="58" width="10" height="9" rx="3" fill=${OUTLINE}></rect>
     <rect x="20" y="24" width="56" height="38" rx="10" style="fill: ${c.brick}" stroke=${OUTLINE}
       stroke-width="3"></rect>
     ${mood === 'offline' ? nothing : svg`<rect x="26" y="29" width="10" height="3" rx="1.5" fill="#FFFFFF" opacity="0.7"></rect>`}

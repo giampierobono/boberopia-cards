@@ -26,7 +26,11 @@ export interface CreatureMatch {
  * - fills come from PALETTE via v(), or are literal sketch hexes;
  * - the outline is `#5A4636`, stroke width 3 on the body and 2 on the head;
  * - the offline art is grey (`#D9D2C8`);
- * - no `<image>`, no `href`, no external URL and no text elements.
+ * - no `<image>`, no `href`, no external URL and no text elements;
+ * - the body carries the walk hooks a resident animates (src/shared/resident.ts): one
+ *   `creature-eyes` group (blinks) and at least one `creature-foot-a` and one
+ *   `creature-foot-b` shape (step in turn), in every mood. They move by transform only,
+ *   so the drawing at rest is unchanged.
  */
 export interface Creature {
   /** A stable, unique, lowercase id, e.g. `blockle`. */

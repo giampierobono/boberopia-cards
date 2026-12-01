@@ -59,6 +59,13 @@ describe('creatures', () => {
       }
     });
 
+    it.each(MOODS)('carries the generic walk hooks in its body when %s', (mood) => {
+      const el = mount(renderCreature(c, mood));
+      expect(el.querySelectorAll('.creature-eyes')).toHaveLength(1);
+      expect(el.querySelectorAll('.creature-foot-a').length).toBeGreaterThan(0);
+      expect(el.querySelectorAll('.creature-foot-b').length).toBeGreaterThan(0);
+    });
+
     it('turns grey when offline', () => {
       expect(mount(renderCreature(c, 'offline')).outerHTML).toContain('#D9D2C8');
       expect(mount(renderHead(c, 'offline')).outerHTML).toContain('#D9D2C8');

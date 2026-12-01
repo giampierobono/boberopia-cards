@@ -57,7 +57,7 @@ export function renderEnergyBar(o: {
  * with `null` when there is nothing to say. The region itself is always displayed (a
  * live region that is `display: none`, or inserted together with its text, often goes
  * unannounced); only the `.bubble` inside it hides, and the region is then empty. The
- * region is `display: contents`, so the bubble lays out exactly as if it stood alone.
+ * region is a real flex box (bubbleStyles): the bubble row, with the bubble at its end.
  */
 export function renderBubble(text: string | null): TemplateResult {
   const bubble = html`<div class="bubble" ?hidden=${!text}>${text ?? ''}</div>`;

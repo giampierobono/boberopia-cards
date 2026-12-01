@@ -51,16 +51,16 @@ const line = (d: string, w: number, color = INK): SVGTemplateResult =>
   svg`<path d=${d} fill="none" stroke=${color} stroke-width=${w} stroke-linecap="round"
     stroke-linejoin="round"></path>`;
 
-/** Two dot eyes at (±6, -2) with a glint, grouped as `rollipede-eyes` so a card can blink them. */
+/** Two dot eyes at (±6, -2) with a glint, grouped as `creature-eyes` so a resident can blink them. */
 const eyes = (): SVGTemplateResult =>
-  svg`<g class="rollipede-eyes">${[-6, 6].map(
+  svg`<g class="creature-eyes">${[-6, 6].map(
     (x) => svg`<circle cx=${x} cy="-2" r="3.2" fill=${INK}></circle>
       <circle cx=${x + 1.1} cy="-3.1" r="1.1" fill="#FFFFFF"></circle>`,
   )}</g>`;
 
 /** Two round eye whites with the pupils pressed to one side: a glance back along the body. */
 const sideEyes = (w: number): SVGTemplateResult =>
-  svg`<g class="rollipede-eyes">${[-6, 6].map(
+  svg`<g class="creature-eyes">${[-6, 6].map(
     (x) => svg`<circle cx=${x} cy="-2" r="4" fill="#FFFFFF" stroke=${INK}
         stroke-width=${n(w * 0.5)}></circle>
       <circle cx=${x + 1.6} cy="-1.6" r="2.3" fill=${INK}></circle>`,
@@ -82,7 +82,7 @@ function face(mood: Mood, w: number): SVGTemplateResult {
         <ellipse cx="0.5" cy="7" rx="1.8" ry="2" fill=${INK}></ellipse>`;
     case 'asleep':
       // Closed, contented arcs and a small round mouth.
-      return svg`${cheeks}${line('M-9.5 -2 Q-6 1.5 -2.5 -2', w)}${line('M2.5 -2 Q6 1.5 9.5 -2', w)}
+      return svg`${cheeks}<g class="creature-eyes">${line('M-9.5 -2 Q-6 1.5 -2.5 -2', w)}${line('M2.5 -2 Q6 1.5 9.5 -2', w)}</g>
         <circle cx="0" cy="6.5" r="1.6" fill=${INK}></circle>`;
     case 'worried':
       // Brows raised in the middle, a flat mouth.
@@ -92,7 +92,7 @@ function face(mood: Mood, w: number): SVGTemplateResult {
     case 'offline': {
       const x = (cx: number): string =>
         `M${cx - 2.8} -4.8 L${cx + 2.8} 0.8 M${cx + 2.8} -4.8 L${cx - 2.8} 0.8`;
-      return svg`${line(x(-6), w)}${line(x(6), w)}${line('M-3.5 6.5 L3.5 6.5', w)}`;
+      return svg`<g class="creature-eyes">${line(x(-6), w)}${line(x(6), w)}</g>${line('M-3.5 6.5 L3.5 6.5', w)}`;
     }
   }
 }
@@ -146,9 +146,10 @@ function body(mood: Mood, pose?: Record<string, number>): SVGTemplateResult {
   const c = colours(mood);
   // Asleep, it stays curled up whatever the cover is doing.
   const dx = slide(mood === 'asleep' ? 0 : pose?.unroll);
-  // The feet carry classes (front and back pair "a", middle "b") so a card can step them.
+  // The feet carry the hook classes (front and back pair "a", middle "b") so a resident
+  // can step them.
   const foot = (x: number, pair: 'a' | 'b'): SVGTemplateResult =>
-    svg`<rect class="rollipede-foot rollipede-foot-${pair}" x=${x} y="51" width="7" height="8"
+    svg`<rect class="creature-foot-${pair}" x=${x} y="51" width="7" height="8"
       rx="2.5" style=${fill(c.segment)} stroke=${OUTLINE} stroke-width="2"></rect>`;
   return svg`${SLIDE_STYLE}
     <g class="rollipede-segments" style=${`transform: translateX(${dx}px)`}>

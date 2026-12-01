@@ -107,10 +107,12 @@ describe('renderBubble', () => {
     expect(bubble.hidden).toBe(true);
   });
 
-  it('styles the region as display: contents, never display: none', () => {
+  it('styles the region as a real flex box holding the bubble row, never contents or none', () => {
     const css = bubbleStyles.cssText;
-    expect(css).toMatch(/\.bubble-status\s*\{\s*display: contents;\s*\}/);
-    expect(css).not.toMatch(/\.bubble-status[^{]*\{[^}]*display: none/);
+    expect(css).toMatch(
+      /\.bubble-status\s*\{\s*display: flex;\s*justify-content: flex-end;\s*width: 100%;\s*\}/,
+    );
+    expect(css).not.toMatch(/\.bubble-status[^{]*\{[^}]*display: (contents|none)/);
     expect(css).toMatch(/\.bubble\[hidden\]\s*\{\s*display: none;/);
   });
 });

@@ -1,14 +1,15 @@
 /*
  * A creature walking back and forth along a card's top edge, as CSS keyframes.
  *
- * The card puts the creature in a track across its top, inside a box as wide as the
- * track minus the creature. The box moves with `translateX(0…100%)`: its own-width
+ * The resident (src/shared/resident.ts) puts the creature in a track across the card's
+ * top, inside a box as wide as the track minus the creature. The box moves with `translateX(0…100%)`: its own-width
  * percentage is exactly the travel, so 0% is the left end and 100% the right end (the
  * parked spot). The creature faces left (its head is on the left) and flips with
- * `scaleX(-1)` to walk right. Its feet step only while it moves.
+ * `scaleX(-1)` to walk right. Its feet (the `creature-foot-a` and `creature-foot-b`
+ * hooks of the art contract) step only while it moves.
  *
- * Every keyframe here animates transform only. The card must put the rules that use
- * them inside `@media (prefers-reduced-motion: no-preference)`.
+ * Every keyframe here animates transform only. The rules that use them must sit inside
+ * `@media (prefers-reduced-motion: no-preference)`, as residentStyles does.
  */
 
 /** One way of walking. */

@@ -13,12 +13,12 @@ import { css, type CSSResult, html, nothing, type TemplateResult, unsafeCSS } fr
 import { styleMap } from 'lit/directives/style-map.js';
 
 import { creatureFor } from '../creatures/registry';
-import { renderCreature, renderHead } from '../creatures/render';
+import { renderHead } from '../creatures/render';
 import type { Mood } from '../creatures/types';
-import { BUSY_WALK, HAPPY_WALK, type Walk, walkKeyframes } from '../creatures/walk';
 import { DOCS_URL } from '../shared/docs';
 import { ensureFont } from '../shared/font';
 import { type EnergyLevel, type PaletteToken, v } from '../shared/palette';
+import { renderResident, residentStyles } from '../shared/resident';
 import {
   barStyles,
   boberopiaStyles,
@@ -27,7 +27,7 @@ import {
   creatureStyles,
   tagStyles,
 } from '../shared/styles';
-import { renderBubble, renderEnergyBar, renderIdentity } from '../shared/ui';
+import { renderEnergyBar, renderIdentity } from '../shared/ui';
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
@@ -125,33 +125,6 @@ function cardMood(models: readonly CoverRowModel[]): Mood {
   return 'asleep';
 }
 
-/** The card creature's drawing size. */
-const CREATURE_W = 96;
-const CREATURE_H = (CREATURE_W * 3) / 4;
-
-/** The moods in which the card creature walks, and how. */
-const WALKS: Partial<Record<Mood, Walk>> = { happy: HAPPY_WALK, busy: BUSY_WALK };
-
-/** The animation rules of one walk (to sit inside a no-preference block). */
-function walkRules(w: Walk): CSSResult {
-  const run = (kind: string): CSSResult =>
-    unsafeCSS(`boberopia-${kind}-${w.name} ${w.seconds}s ease-in-out infinite`);
-  return css`
-    .peek.walk-${unsafeCSS(w.name)} .peek-walker {
-      animation: ${run('walk')};
-    }
-    .peek.walk-${unsafeCSS(w.name)} .peek-facing {
-      animation: ${run('face')};
-    }
-    .peek.walk-${unsafeCSS(w.name)} .rollipede-foot-a {
-      animation: ${run('feet-a')};
-    }
-    .peek.walk-${unsafeCSS(w.name)} .rollipede-foot-b {
-      animation: ${run('feet-b')};
-    }
-  `;
-}
-
 /** The medium row's height without wrapped chips: name, bar and buttons. */
 const MEDIUM_ROW = 90;
 
@@ -173,74 +146,8 @@ export class BoberopiaCoversCard extends CoversCardLogic {
     tagStyles,
     bubbleStyles,
     creatureStyles,
+    residentStyles,
     css`
-      /* Rollipede peeks 54px over the card's top edge; its highest point (the sleepy
-         "z") stays inside the host box, even with the 2px idle bob. */
-      :host {
-        padding-top: 54px;
-      }
-      /*
-       * The peek is a track across the card's top. The walker box is the track minus the
-       * creature, so translateX(100%) of its own width is the whole travel: 100% parks
-       * Rollipede at the right end (where it rests when it does not walk, and under
-       * reduced motion), 0% is the left end.
-       */
-      .peek {
-        position: absolute;
-        top: -54px;
-        left: 16px;
-        right: 16px;
-        height: ${CREATURE_H}px;
-        z-index: 2;
-        pointer-events: none;
-      }
-      .peek-walker {
-        width: calc(100% - ${CREATURE_W}px);
-        height: 100%;
-        transform: translateX(100%);
-      }
-      .peek-facing {
-        width: ${CREATURE_W}px;
-      }
-      .peek .creature {
-        display: block;
-        pointer-events: none;
-      }
-      .peek .rollipede-foot,
-      .peek .rollipede-eyes {
-        transform-box: fill-box;
-        transform-origin: center;
-      }
-      .peek .creature.mood-asleep {
-        transform-origin: 50% 82%;
-      }
-      /* The one speech bubble sits on the card's top edge, left of Rollipede's face. */
-      .peek-bubble {
-        position: absolute;
-        right: ${CREATURE_W + 16 + 2}px;
-        bottom: calc(100% - 14px);
-        left: 8px;
-        display: flex;
-        justify-content: flex-end;
-        z-index: 2;
-        pointer-events: none;
-      }
-      .peek-bubble .bubble {
-        max-width: 100%;
-        padding: 6px 10px;
-        font-size: 13px;
-        line-height: 1.3;
-        transform-origin: right bottom;
-        box-shadow: 0 3px 0 ${c('outline')};
-      }
-      .peek-bubble .bubble::before {
-        left: auto;
-        right: -11px;
-        top: auto;
-        bottom: 9px;
-        transform: rotate(-135deg);
-      }
-
       .rows {
         display: flex;
         flex-direction: column;
@@ -579,45 +486,6 @@ export class BoberopiaCoversCard extends CoversCardLogic {
           transition: transform 600ms ease-in-out;
         }
       }
-
-      /*
-       * Rollipede walks only when motion is welcome: slowly when happy, briskly when busy,
-       * stepping its feet and blinking now and then. Asleep it breathes where it is parked.
-       */
-      @media (prefers-reduced-motion: no-preference) {
-        ${walkRules(HAPPY_WALK)}
-        ${walkRules(BUSY_WALK)}
-        .peek.walking .rollipede-eyes {
-          animation: boberopia-blink 4.6s ease-in-out infinite;
-        }
-        .peek .creature.mood-asleep {
-          animation: boberopia-breathe 4s ease-in-out infinite;
-        }
-        ${unsafeCSS(walkKeyframes(HAPPY_WALK))}
-        ${unsafeCSS(walkKeyframes(BUSY_WALK))}
-        @keyframes boberopia-blink {
-          0%,
-          94% {
-            transform: scaleY(1);
-          }
-          95.3% {
-            transform: scaleY(0.1);
-          }
-          96.6%,
-          100% {
-            transform: scaleY(1);
-          }
-        }
-        @keyframes boberopia-breathe {
-          0%,
-          100% {
-            transform: scale(1);
-          }
-          50% {
-            transform: scale(1.03);
-          }
-        }
-      }
     `,
   ];
 
@@ -742,20 +610,7 @@ export class BoberopiaCoversCard extends CoversCardLogic {
     const says = said === null ? null : `${this.rowName(rows[i].r)}: ${said}`;
     const source = this.source.value.trim();
     const mood = cardMood(models);
-    const walk = WALKS[mood];
-    return html`<div class="peek${walk ? ` walking walk-${walk.name}` : ''}">
-        <div class="peek-walker">
-          <div class="peek-facing">
-            ${renderCreature(creature, mood, {
-              size: CREATURE_W,
-              pose: { unroll },
-              idle: true,
-              label: creature.name,
-            })}
-          </div>
-        </div>
-      </div>
-      <div class="peek-bubble">${renderBubble(says)}</div>
+    return html`${renderResident(creature, mood, { pose: { unroll }, walk: true, bubble: says })}
       ${renderIdentity({
         dexNo: creature.dexNo,
         name: creature.name,

@@ -70,3 +70,17 @@ describe('walk speeds', () => {
     expect(midHold(BUSY_WALK)).toBe(false);
   });
 });
+
+describe('walk keyframes names', () => {
+  it('names the path, the facing and the two generic foot pairs of each walk', () => {
+    for (const w of [HAPPY_WALK, BUSY_WALK]) {
+      const names = [...walkKeyframes(w).matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]);
+      expect(names).toEqual([
+        `boberopia-walk-${w.name}`,
+        `boberopia-face-${w.name}`,
+        `boberopia-feet-a-${w.name}`,
+        `boberopia-feet-b-${w.name}`,
+      ]);
+    }
+  });
+});

@@ -194,9 +194,12 @@ export const tagStyles = css`
 
 /** A creature's speech bubble: cream, outlined, a tail on the left; it pops in when motion is welcome. */
 export const bubbleStyles = css`
-  /* The status region around the bubble: always displayed, never a box of its own. */
+  /* The status region is the bubble row: a real box, always displayed (never
+     display: none), that puts the bubble at its end. */
   .bubble-status {
-    display: contents;
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
   }
   .bubble {
     position: relative;
