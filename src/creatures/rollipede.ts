@@ -51,20 +51,20 @@ const line = (d: string, w: number, color = INK): SVGTemplateResult =>
   svg`<path d=${d} fill="none" stroke=${color} stroke-width=${w} stroke-linecap="round"
     stroke-linejoin="round"></path>`;
 
-/** Two dot eyes at (±6, -2) with a glint. */
+/** Two dot eyes at (±6, -2) with a glint, grouped as `rollipede-eyes` so a card can blink them. */
 const eyes = (): SVGTemplateResult =>
-  svg`${[-6, 6].map(
+  svg`<g class="rollipede-eyes">${[-6, 6].map(
     (x) => svg`<circle cx=${x} cy="-2" r="3.2" fill=${INK}></circle>
       <circle cx=${x + 1.1} cy="-3.1" r="1.1" fill="#FFFFFF"></circle>`,
-  )}`;
+  )}</g>`;
 
 /** Two round eye whites with the pupils pressed to one side: a glance back along the body. */
 const sideEyes = (w: number): SVGTemplateResult =>
-  svg`${[-6, 6].map(
+  svg`<g class="rollipede-eyes">${[-6, 6].map(
     (x) => svg`<circle cx=${x} cy="-2" r="4" fill="#FFFFFF" stroke=${INK}
         stroke-width=${n(w * 0.5)}></circle>
       <circle cx=${x + 1.6} cy="-1.6" r="2.3" fill=${INK}></circle>`,
-  )}`;
+  )}</g>`;
 
 /** The face for a mood, centred on the head's origin; `w` is the line width. */
 function face(mood: Mood, w: number): SVGTemplateResult {
@@ -146,13 +146,14 @@ function body(mood: Mood, pose?: Record<string, number>): SVGTemplateResult {
   const c = colours(mood);
   // Asleep, it stays curled up whatever the cover is doing.
   const dx = slide(mood === 'asleep' ? 0 : pose?.unroll);
-  const foot = (x: number): SVGTemplateResult =>
-    svg`<rect x=${x} y="51" width="7" height="8" rx="2.5" style=${fill(c.segment)}
-      stroke=${OUTLINE} stroke-width="2"></rect>`;
+  // The feet carry classes (front and back pair "a", middle "b") so a card can step them.
+  const foot = (x: number, pair: 'a' | 'b'): SVGTemplateResult =>
+    svg`<rect class="rollipede-foot rollipede-foot-${pair}" x=${x} y="51" width="7" height="8"
+      rx="2.5" style=${fill(c.segment)} stroke=${OUTLINE} stroke-width="2"></rect>`;
   return svg`${SLIDE_STYLE}
     <g class="rollipede-segments" style=${`transform: translateX(${dx}px)`}>
       ${mood === 'busy' ? line('M92.5 33 L95 33 M91.5 40 L95 40 M92.5 47 L95 47', 2, OUTLINE) : nothing}
-      ${foot(41)}${foot(53)}${foot(71)}
+      ${foot(41, 'a')}${foot(53, 'b')}${foot(71, 'a')}
       <rect x="34" y="26" width="41" height="26" rx="13" style=${fill(c.body)} stroke=${OUTLINE}
         stroke-width="3"></rect>
       <path d="M47.5 27.5 L47.5 50.5 M55.5 27.5 L55.5 50.5" stroke=${c.segment} stroke-width="2.5"

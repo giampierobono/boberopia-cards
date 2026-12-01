@@ -449,6 +449,59 @@ describe('covers layouts', () => {
   });
 });
 
+describe('Rollipede walks along the card', () => {
+  const peek = (c: HTMLElement) => root(c).querySelector<HTMLElement>('.peek')!;
+  const moodStates = {
+    happy: states({ [X]: ent('open', { current_position: 60 }, X), [Y]: ent('closed', {}, Y) }),
+    busy: states({ [X]: ent('opening', { current_position: 30 }, X) }),
+    asleep: states({ [X]: ent('closed', {}, X), [Y]: ent('closed', {}, Y) }),
+    worried: states({ [Y]: ent('unavailable', {}, Y) }),
+    offline: states({ [X]: ent('unavailable', {}, X), [Y]: ent('unavailable', {}, Y) }),
+  };
+
+  for (const layout of ['medium', 'big']) {
+    it(`walks only when happy or busy (${layout})`, async () => {
+      for (const [mood, h] of Object.entries(moodStates)) {
+        const c = await mountIn(layout)({}, h);
+        expect(cardCreature(c).classList.contains(`mood-${mood}`), mood).toBe(true);
+        const walks = mood === 'happy' || mood === 'busy';
+        expect(peek(c).classList.contains('walking'), mood).toBe(walks);
+        expect(peek(c).classList.contains(`walk-${mood}`), mood).toBe(walks);
+        const other = mood === 'happy' ? 'walk-busy' : 'walk-happy';
+        expect(peek(c).classList.contains(other), mood).toBe(false);
+      }
+    });
+  }
+
+  it('switches the walk with the mood, on the same track', async () => {
+    const c = await mountIn(undefined)({}, moodStates.happy);
+    const track = peek(c);
+    c.hass = moodStates.busy;
+    await c.updateComplete;
+    expect(peek(c)).toBe(track);
+    expect([...track.classList].sort()).toEqual(['peek', 'walk-busy', 'walking']);
+    c.hass = moodStates.worried;
+    await c.updateComplete;
+    expect([...track.classList]).toEqual(['peek']);
+  });
+
+  it('a track across the top, a walker box and the creature in it', async () => {
+    const c = await mountIn(undefined)();
+    const walker = peek(c).querySelector(':scope > .peek-walker')!;
+    const facing = walker.querySelector(':scope > .peek-facing')!;
+    expect(facing.querySelector(':scope > svg.creature')).toBe(cardCreature(c));
+    const css = sheet();
+    expect(css).toMatch(/\.peek\s*\{[^}]*position: absolute;[^}]*left: 16px;[^}]*right: 16px;/);
+    expect(css).toMatch(/\.peek\s*\{[^}]*pointer-events: none/);
+    // The walker is the track minus the creature; 100% of its own width is the travel,
+    // and it rests at the right end.
+    expect(css).toMatch(
+      /\.peek-walker\s*\{[^}]*width: calc\(100% - 96px\);[^}]*transform: translateX\(100%\)/,
+    );
+    expect(css).toMatch(/\.peek \.creature\s*\{[^}]*pointer-events: none/);
+  });
+});
+
 describe('covers styles', () => {
   const css = sheet();
 
@@ -509,6 +562,29 @@ describe('covers styles', () => {
     expect(left.filter((t) => !t.includes('none !important'))).toEqual([
       'transition: transform 80ms ease-out',
     ]);
+  });
+
+  it('every animation and keyframe sits inside a no-preference block', () => {
+    expect(css).toMatch(/@keyframes boberopia-walk-happy/);
+    expect(css).toMatch(/@keyframes boberopia-walk-busy/);
+    expect(css).toMatch(/@keyframes boberopia-blink/);
+    expect(css).toMatch(/@keyframes boberopia-breathe/);
+    const outside = withoutMotionBlocks(css);
+    expect(outside).not.toContain('@keyframes');
+    const left = (outside.match(/animation[\w-]*:[^;]*/g) ?? []).filter(
+      (a) => a !== 'animation: none !important',
+    );
+    expect(left).toEqual([]);
+  });
+
+  it('keyframes move transform only', () => {
+    for (const body of css.match(/@keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*[^}]*\}/g) ?? []) {
+      const props = [...body.matchAll(/([\w-]+):/g)].map((m) => m[1]);
+      expect(
+        props.every((p) => p === 'transform' || p === 'opacity'),
+        body,
+      ).toBe(true);
+    }
   });
 
   it('animates only transform and opacity', () => {

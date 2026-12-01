@@ -187,7 +187,7 @@ export const tagStyles = css`
   }
 `;
 
-/** A creature's speech bubble: cream, outlined, a tail on the left; it pops in. */
+/** A creature's speech bubble: cream, outlined, a tail on the left; it pops in when motion is welcome. */
 export const bubbleStyles = css`
   .bubble {
     position: relative;
@@ -198,7 +198,6 @@ export const bubbleStyles = css`
     border: 3px solid ${c('outline')};
     border-radius: 12px;
     transform-origin: left center;
-    animation: boberopia-pop 180ms ease-out both;
   }
   .bubble[hidden] {
     display: none;
@@ -215,14 +214,20 @@ export const bubbleStyles = css`
     border-bottom: 3px solid ${c('outline')};
     transform: rotate(45deg);
   }
-  @keyframes boberopia-pop {
-    from {
-      opacity: 0;
-      transform: scale(0.85);
+  /* It pops in only when motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .bubble {
+      animation: boberopia-pop 180ms ease-out both;
     }
-    to {
-      opacity: 1;
-      transform: scale(1);
+    @keyframes boberopia-pop {
+      from {
+        opacity: 0;
+        transform: scale(0.85);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
     }
   }
 `;
@@ -232,16 +237,19 @@ export const creatureStyles = css`
   .creature {
     display: block;
   }
-  .creature.idle {
-    animation: boberopia-bob 3s ease-in-out infinite;
-  }
-  @keyframes boberopia-bob {
-    0%,
-    100% {
-      transform: translateY(0);
+  /* It bobs only when motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .creature.idle {
+      animation: boberopia-bob 3s ease-in-out infinite;
     }
-    50% {
-      transform: translateY(-2px);
+    @keyframes boberopia-bob {
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-2px);
+      }
     }
   }
 `;

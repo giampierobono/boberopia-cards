@@ -57,9 +57,14 @@ rows:
 
 ## What Rollipede does
 
-- **Peeks over the card.** Rollipede sits on the top-right edge of the card and stretches out
-  as the shutters close: its body follows the average position of every row, curling up into a
+- **Peeks over the card.** Rollipede lives on the top edge of the card and stretches out as
+  the shutters close: its body follows the average position of every row, curling up into a
   ball when they are all open.
+- **Walks along the card.** When it is happy it strolls slowly from one end of the top edge to
+  the other and back, stopping halfway to look around and blinking now and then. While a
+  shutter moves it hurries back and forth. Asleep, worried or offline, it stays at its spot on
+  the right: asleep it breathes softly, and worried it stays put so its speech bubble does not
+  have to follow it.
 - **Shows how the shutters are doing.** It is busy while any shutter moves, happy when one is
   open, asleep when all are closed, worried when a shutter is offline and grey when none
   answers.
@@ -69,4 +74,4 @@ rows:
   dozes while the shutter is closed.
 
 With reduced motion turned on in the system, the shutters and Rollipede jump to their new
-position instead of gliding.
+position instead of gliding, and Rollipede stays at its spot on the right without walking.
