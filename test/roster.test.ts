@@ -1,0 +1,107 @@
+import '../src/creatures/index';
+
+import { describe, expect, it } from 'vitest';
+
+import { allCreatures, creatureFor } from '../src/creatures/registry';
+import type { Creature, CreatureMatch } from '../src/creatures/types';
+
+const byId = (id: string): Creature => {
+  const c = allCreatures().find((x) => x.id === id);
+  if (!c) throw new Error(`missing creature ${id}`);
+  return c;
+};
+
+describe('batch A roster', () => {
+  it.each([
+    ['fryble', 1, 'Fryble', 'HEAT'],
+    ['dampling', 2, 'Dampling', 'WATER'],
+    ['breezle', 3, 'Breezle', 'LEAF'],
+    ['hootle', 5, 'Hootle', 'SPARK'],
+    ['scuttlebot', 6, 'Scuttlebot', 'STONE'],
+    ['thermole', 7, 'Thermole', 'HEAT'],
+    ['plugsy', 8, 'Plugsy', 'SPARK'],
+    ['peeplet', 9, 'Peeplet', 'LEAF'],
+  ] as const)('registers %s as #%i %s (%s)', (id, dexNo, name, tag) => {
+    const c = byId(id);
+    expect(c.dexNo).toBe(dexNo);
+    expect(c.name).toBe(name);
+    expect(c.tag).toBe(tag);
+    expect(c.blurb.length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    [{ domain: 'camera' }, 'hootle'],
+    [{ domain: 'vacuum' }, 'scuttlebot'],
+    [{ domain: 'climate' }, 'thermole'],
+    [{ domain: 'fan' }, 'breezle'],
+    [{ domain: 'humidifier' }, 'dampling'],
+    [{ domain: 'switch' }, 'plugsy'],
+    [{ domain: 'sensor' }, 'peeplet'],
+    [{ icon: 'mdi:pot-steam' }, 'fryble'],
+    [{ icon: 'mdi:air-purifier' }, 'breezle'],
+    [{ deviceClass: 'temperature' }, 'thermole'],
+    [{ domain: 'cover' }, 'rollipede'],
+    [{ domain: 'light' }, 'blockle'],
+  ] as [CreatureMatch, string][])('resolves %o to %s', (m, id) => {
+    expect(creatureFor(m).id).toBe(id);
+  });
+
+  it('scores a card type 3, a domain or device class 2 and an icon keyword 1', () => {
+    const t = byId('thermole');
+    expect(t.matches({ cardType: 'boberopia-setpoint' })).toBe(3);
+    expect(t.matches({ domain: 'climate' })).toBe(2);
+    expect(t.matches({ deviceClass: 'temperature' })).toBe(2);
+    expect(t.matches({ icon: 'mdi:thermometer' })).toBe(1);
+    expect(t.matches({ domain: 'light' })).toBe(0);
+  });
+
+  it('lets a device class win over the plain sensor domain', () => {
+    expect(creatureFor({ domain: 'sensor', deviceClass: 'temperature' }).id).toBe('thermole');
+    expect(creatureFor({ domain: 'sensor', deviceClass: 'humidity' }).id).toBe('dampling');
+  });
+
+  it('matches icon keywords as whole parts of the icon name', () => {
+    expect(byId('breezle').matches({ icon: 'mdi:ceiling-fan' })).toBe(1);
+    expect(byId('breezle').matches({ icon: 'mdi:fan-off' })).toBe(1);
+    expect(byId('breezle').matches({ icon: 'mdi:fanfare' })).toBe(0);
+    expect(byId('fryble').matches({ icon: 'mdi:toaster-oven' })).toBe(1);
+    expect(creatureFor({ icon: 'mdi:rocket' }).id).toBe('blockle');
+  });
+});
+
+describe('say', () => {
+  const name = 'Kitchen helper';
+
+  it.each(['finished', 'done', 'complete', 'Finished'])('Fryble is done on %s', (state) => {
+    expect(byId('fryble').say!({ state, name })).toBe('Kitchen helper: all done, come and get it');
+  });
+
+  it('Fryble is quiet otherwise', () => {
+    expect(byId('fryble').say!({ state: 'cooking', name })).toBeNull();
+    expect(byId('fryble').say!({ name })).toBeNull();
+  });
+
+  it('Dampling says its tank is full', () => {
+    const d = byId('dampling');
+    expect(d.say!({ state: 'on', attrs: { tank_full: true }, name })).toBe(
+      'Kitchen helper: my tank is full',
+    );
+    expect(d.say!({ state: 'full', name })).toBe('Kitchen helper: my tank is full');
+    expect(d.say!({ state: 'on', attrs: { tank_full: false }, name })).toBeNull();
+  });
+
+  it('Breezle asks for a new filter', () => {
+    const b = byId('breezle');
+    const text = 'Kitchen helper: time for a new filter';
+    expect(b.say!({ state: 'on', attrs: { filter_life: 9 }, name })).toBe(text);
+    expect(b.say!({ state: 'on', attrs: { filter_life: '5' }, name })).toBe(text);
+    expect(b.say!({ state: 'replace_filter', name })).toBe(text);
+    expect(b.say!({ state: 'on', attrs: { filter_life: 10 }, name })).toBeNull();
+    expect(b.say!({ state: 'on', attrs: { filter_life: 80 }, name })).toBeNull();
+    expect(b.say!({ state: 'on', name })).toBeNull();
+  });
+
+  it('Hootle has nothing of its own to say', () => {
+    expect('say' in byId('hootle')).toBe(false);
+  });
+});
