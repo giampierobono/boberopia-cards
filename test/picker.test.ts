@@ -45,6 +45,11 @@ const EXPECTED: readonly (readonly [string, string, string])[] = [
     'Shutters with a window that shows their real position, and Rollipede rolling along',
   ],
   [
+    'boberopia-docker-table',
+    'Boberopia Docker Table',
+    'Containers in rows with a Rackoon head each, faults first, then by CPU',
+  ],
+  [
     'boberopia-fan',
     'Boberopia Fan',
     'A fan or air purifier with a turning pinwheel, speed bricks and presets, with Breezle',
@@ -105,9 +110,19 @@ const EXPECTED: readonly (readonly [string, string, string])[] = [
     'A status tile with a creature head, its value and a level bar on the edge',
   ],
   [
+    'boberopia-uplink',
+    'Boberopia Uplink',
+    'Routes between two nodes on a wire that breaks when the link drops, with Wiffle',
+  ],
+  [
     'boberopia-vacuum',
     'Boberopia Vacuum',
     'A robot vacuum lapping its floor tile, a battery bar and command bricks, with Scuttlebot',
+  ],
+  [
+    'boberopia-wg-peers',
+    'Boberopia WireGuard Peers',
+    'WireGuard peers in rows with a Wiffle head each: link, endpoint, handshake, traffic',
   ],
 ];
 

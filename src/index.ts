@@ -7,6 +7,7 @@ import './cards/clock';
 import './cards/control';
 import './cards/countdown';
 import './cards/covers';
+import './cards/docker-table';
 import './cards/fan';
 import './cards/gauges';
 import './cards/header';
@@ -19,7 +20,9 @@ import './cards/select';
 import './cards/setpoint';
 import './cards/switchboard';
 import './cards/tile';
+import './cards/uplink';
 import './cards/vacuum';
+import './cards/wg-peers';
 
 import { ensureFont } from './shared/font';
 

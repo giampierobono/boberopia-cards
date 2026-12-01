@@ -27,6 +27,9 @@ pastel bricks on top of the public `bober-core` library. This project is a work 
 | [`boberopia-clock`](docs/cards/boberopia-clock.md)                   | #013 Tockle           | A wall clock with the date, a templated body and a night screen               |
 | [`boberopia-countdown`](docs/cards/boberopia-countdown.md)           | #013 Tockle           | A timer whose energy bar drains, with the status and detail rows              |
 | [`boberopia-matrix`](docs/cards/boberopia-matrix.md)                 | each row's head       | A table of numbers as small bricks, one row per metric                        |
+| [`boberopia-uplink`](docs/cards/boberopia-uplink.md)                 | #012 Wiffle           | Routes between two nodes on a wire that breaks when a link drops              |
+| [`boberopia-wg-peers`](docs/cards/boberopia-wg-peers.md)             | #012 Wiffle heads     | WireGuard peers in rows: link, endpoint, handshake and traffic                |
+| [`boberopia-docker-table`](docs/cards/boberopia-docker-table.md)     | #011 Rackoon          | Containers in rows with a head each, faults first, then by CPU                |
 
 ### `boberopia-covers`
 
@@ -147,6 +150,21 @@ the details and an example.
 
 Options: `title`, `source`, `columns`, `rows` and an optional `creature` override for the row
 heads. See [the card doc](docs/cards/boberopia-matrix.md) for the details and an example.
+
+### `boberopia-uplink`
+
+Options: `title`, `note`, `routes` and an optional `creature` override. See
+[the card doc](docs/cards/boberopia-uplink.md) for the details and an example.
+
+### `boberopia-wg-peers`
+
+Options: `entity`, `title` and an optional `creature` override for the row heads. See
+[the card doc](docs/cards/boberopia-wg-peers.md) for the details and an example.
+
+### `boberopia-docker-table`
+
+Options: `title`, `containers_entity`, `stats_entity` and an optional `creature` override. See
+[the card doc](docs/cards/boberopia-docker-table.md) for the details and an example.
 
 ## Font
 
