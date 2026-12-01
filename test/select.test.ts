@@ -55,7 +55,7 @@ describe('boberopia-select', () => {
 
   it('follows attributes.options and lights the current one butter', async () => {
     const c = await mount();
-    expect(btns(c).map((b) => b.textContent.trim())).toEqual(['Low', 'High speed', 'Off']);
+    expect(btns(c).map((b) => b.textContent.trim())).toEqual(['low', 'high speed', 'off']);
     expect(btns(c).map((b) => b.classList.contains('lit'))).toEqual([false, true, false]);
     expect(btns(c).map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
     expect(btns(c).every((b) => b.hasAttribute('data-bober-own-action'))).toBe(true);
@@ -65,14 +65,37 @@ describe('boberopia-select', () => {
 
   it('options config sets subset and order', async () => {
     const c = await mount({ options: ['off', 'low'] });
-    expect(btns(c).map((b) => b.textContent.trim())).toEqual(['Off', 'Low']);
+    expect(btns(c).map((b) => b.textContent.trim())).toEqual(['off', 'low']);
+  });
+
+  it("shows typed options as written and a select entity's machine options in sentence case", async () => {
+    const typed = await mount({}, hass(st('iPhone', { options: ['iPhone', 'iPad'] })));
+    expect(btns(typed).map((b) => b.textContent.trim())).toEqual(['iPhone', 'iPad']);
+    expect(root(typed).querySelector('.current')!.textContent).toBe('iPhone');
+    const S = 'select.example_mode';
+    const machine = hass({ [S]: ent('high_speed', { options: OPTS }, S) });
+    const sel = await mountCard<BoberopiaSelectCard>(TAG, { entity: S }, machine);
+    expect(btns(sel).map((b) => b.textContent.trim())).toEqual(['Low', 'High speed', 'Off']);
+    expect(root(sel).querySelector('.current')!.textContent).toBe('High speed');
+    const cfg = await mountCard<BoberopiaSelectCard>(
+      TAG,
+      { entity: S, options: ['iPhone', 'high_speed'] },
+      hass({ [S]: ent('iPhone', { options: OPTS }, S) }),
+    );
+    expect(btns(cfg).map((b) => b.textContent.trim())).toEqual(['iPhone', 'high speed']);
+    expect(root(cfg).querySelector('.current')!.textContent).toBe('iPhone');
+  });
+
+  it('sentence-cases only a machine state that is no option', async () => {
+    const c = await mount({}, hass(st('not_listed')));
+    expect(root(c).querySelector('.current')!.textContent).toBe('Not listed');
   });
 
   it('shows the current option and the name, each with a title', async () => {
     const c = await mount();
     const cur = root(c).querySelector<HTMLElement>('.current')!;
-    expect(cur.textContent).toBe('High speed');
-    expect(cur.title).toBe('High speed');
+    expect(cur.textContent).toBe('high speed');
+    expect(cur.title).toBe('high speed');
     const name = root(c).querySelector<HTMLElement>('.name')!;
     expect(name.textContent).toBe('Fan mode');
     expect(name.title).toBe('Fan mode');

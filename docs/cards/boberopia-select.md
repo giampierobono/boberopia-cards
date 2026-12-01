@@ -18,8 +18,10 @@ disabled, and the current option shows in coral.
 | `min`      | string          | `88px`         | The minimum width of an option brick, any CSS length. Bricks wrap when they do not fit. |
 | `creature` | string          |                | Optional. A creature id whose head the card shows.                                      |
 
-Underscores in options show as spaces, with a capital first letter (`High speed`). The bricks
-are real buttons: Tab moves between them and Enter or Space selects.
+Underscores in options show as spaces. Options you typed, in `options` or on an `input_select`,
+otherwise show as written (`iPhone` stays `iPhone`). A `select` entity's own options are machine
+values and show with a capital first letter (`High speed`), as does a state that is no option
+(`Unavailable`). The bricks are real buttons: Tab moves between them and Enter or Space selects.
 
 ## Example
 

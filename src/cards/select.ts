@@ -25,6 +25,16 @@ const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
  */
 export const SEG_MIN = '88px';
 
+/**
+ * How an option reads. Options a person typed (the card's `options`, or an `input_select`'s)
+ * show as written, so `iPhone` stays `iPhone`; a `select` entity's own options are machine
+ * values and show in sentence case (`high_speed` is `High speed`). Underscores are spaces
+ * either way (the core's option text).
+ */
+export function optionLabel(fromConfig: boolean, entityId: string): (text: string) => string {
+  return fromConfig || entityId.startsWith('input_select.') ? (t) => t : capitalize;
+}
+
 /** The head's mood: offline without an entity or when unavailable or unknown, else happy. */
 export function selectMood(m: SelectModel | null): Mood {
   return !m || m.dead ? 'offline' : 'happy';
@@ -134,7 +144,9 @@ export class BoberopiaSelectCard extends SelectCardLogic {
       return html`<div class="head-row">${this.head(m)}<span class="none">No entity</span></div>`;
     }
     const id = m.entityId;
-    const current = capitalize(m.stateText);
+    const label = optionLabel(this.config.options != null, id);
+    const chosen = m.options.find((o) => o.current);
+    const current = chosen ? label(chosen.text) : capitalize(m.stateText);
     return html`<div class="head-row">
         ${this.head(m)}
         <span class="name" title=${m.name} ${press({ tap: () => fireMoreInfo(this, id) })}
@@ -156,7 +168,7 @@ export class BoberopiaSelectCard extends SelectCardLogic {
               ?disabled=${m.dead}
               ${press({ tap: () => this.choose(id, o.value) })}
             >
-              ${capitalize(o.text)}
+              ${label(o.text)}
             </button>`,
         )}
       </div>`;
