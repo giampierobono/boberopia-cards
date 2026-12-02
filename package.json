@@ -13,6 +13,8 @@
     "typecheck": "tsc --noEmit",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "deploy:dev": "npm run build && node tools/deploy-dev.mjs && node tools/register-resource.mjs",
+    "demo:up": "npm run build && node tools/demo.mjs up",
+    "demo:down": "node tools/demo.mjs down",
     "preview": "node tools/preview.mjs",
     "preview:from": "node tools/preview-from-house.mjs",
     "prepare": "simple-git-hooks"

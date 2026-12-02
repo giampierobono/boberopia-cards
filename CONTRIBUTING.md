@@ -33,3 +33,12 @@ Copy `.env.example` to `.env`, fill it in and export it (`set -a; . ./.env; set 
   so navigation stays inside the preview. There is no default path. It changes nothing else.
   Any other custom YAML tag fails with an error. It overwrites `preview.local.yaml`; `--keep-first` keeps the existing file's first view
   in front of the generated ones.
+
+## Throwaway demo
+
+`npm run demo:up` starts only `boberopia-demo` on `127.0.0.1:8125`. It creates a
+temporary Home Assistant config in the system temp directory, gives its demo user
+the Boberopia theme and exposes a `custom:boberopia` dashboard. It refuses a taken
+port and never changes another container. `DEMO_EMPTY=1 npm run demo:up` starts an
+empty instance. Run `npm run demo:down` to remove only the demo container and its
+temporary files.
