@@ -38,6 +38,8 @@ export interface FaceOptions {
   readonly my?: number;
   /** How far out the cheeks sit, before scaling (16 by default). */
   readonly cheekDx?: number;
+  /** Override the palette colour for the cheeks. */
+  readonly cheekColor?: string;
   /** The busy expression ('focus' by default). */
   readonly busy?: BusyLook;
   /** The happy mouth: an open smile (default) or a thin smile line. */
@@ -88,11 +90,11 @@ export const brows = (f: FaceBox, dx: number, worried: boolean): SVGTemplateResu
 };
 
 /** Blush cheeks at x ± cx, a little below the eye line. */
-export const cheeks = (f: FaceBox, cx: number): SVGTemplateResult =>
+export const cheeks = (f: FaceBox, cx: number, color = CHEEK): SVGTemplateResult =>
   svg`${[-cx, cx].map(
     (s) =>
       svg`<circle cx=${n(f.x + s)} cy=${n(f.y + 5.5 * f.k)} r=${n(3.3 * f.k)}
-        style="fill: ${CHEEK}"></circle>`,
+        style="fill: ${color}"></circle>`,
   )}`;
 
 /** The mouth for a mood at the mouth line `my`. */
@@ -129,7 +131,7 @@ function mouth(mood: Mood, f: FaceBox, my: number, o: FaceOptions): SVGTemplateR
 export function face(mood: Mood, f: FaceBox, o: FaceOptions = {}): SVGTemplateResult {
   const dx = (o.dx ?? 9) * f.k;
   const my = f.y + (o.my ?? 8) * f.k;
-  const blush = mood === 'offline' ? nothing : cheeks(f, (o.cheekDx ?? 16) * f.k);
+  const blush = mood === 'offline' ? nothing : cheeks(f, (o.cheekDx ?? 16) * f.k, o.cheekColor);
   const m = o.noMouth ? nothing : mouth(mood, f, my, o);
   let eyes: SVGTemplateResult;
   let extra: SVGTemplateResult | typeof nothing = nothing;

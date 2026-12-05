@@ -15,3 +15,4 @@ import './wiffle';
 import './tockle';
 import './rebootle';
 import './quillow';
+import './treekachu';

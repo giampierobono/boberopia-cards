@@ -106,8 +106,8 @@ describe('batch B roster', () => {
     expect(c.blurb.length).toBeGreaterThan(0);
   });
 
-  it('has all 16 creatures with dex numbers 0 to 15', () => {
-    expect(allCreatures().map((c) => c.dexNo)).toEqual([...Array(16).keys()]);
+  it('has all 17 creatures with dex numbers 0 to 16', () => {
+    expect(allCreatures().map((c) => c.dexNo)).toEqual([...Array(17).keys()]);
   });
 
   it.each([
