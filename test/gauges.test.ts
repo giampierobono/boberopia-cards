@@ -248,6 +248,7 @@ describe('boberopia-gauges', () => {
       const t = { warn: 70, bad: 90 };
       const c = await mount({ items: [item(t), item({ entity: B, ...t })] }, h);
       expect(q(c, '.peek .creature')!.getAttribute('aria-label')).toBe('Peeplet');
+      expect(q(c, '.identity .name')?.textContent).toBe('Peeplet');
       expect(creatureOf(c)!.classList.contains('mood-happy')).toBe(true);
       expect(q(c, '.peek')!.classList.contains('walking')).toBe(false);
       expect(bubble(c).hidden).toBe(true);
@@ -273,6 +274,7 @@ describe('boberopia-gauges', () => {
     it('has no resident and no headroom without items', async () => {
       const c = await mount({ items: [] });
       expect(q(c, '.peek')).toBeNull();
+      expect(q(c, '.identity')).toBeNull();
       expect(c.hasAttribute('data-quiet')).toBe(true);
       expect(qa(c, '.energy')).toHaveLength(0);
     });

@@ -4,7 +4,7 @@ import { renderCreature } from '../creatures/render';
 import type { Creature, Mood } from '../creatures/types';
 import { BUSY_WALK, HAPPY_WALK, type Walk, walkKeyframes } from '../creatures/walk';
 import { type PaletteToken, v } from './palette';
-import { renderBubble } from './ui';
+import { renderBubble, renderIdentity } from './ui';
 
 /*
  * A device card's resident: the creature that peeks over the card's top edge, walks
@@ -179,7 +179,13 @@ export const residentStyles = css`
 export function renderResident(
   c: Creature,
   mood: Mood,
-  opts: { pose?: Record<string, number>; walk?: boolean; bubble: string | null; label?: string },
+  opts: {
+    pose?: Record<string, number>;
+    walk?: boolean;
+    bubble: string | null;
+    label?: string;
+    subtitle?: string;
+  },
 ): TemplateResult {
   const walk = opts.walk ? WALKS[mood] : undefined;
   return html`<div class="peek${walk ? ` walking walk-${walk.name}` : ''}">
@@ -194,5 +200,6 @@ export function renderResident(
         </div>
       </div>
     </div>
-    <div class="peek-bubble">${renderBubble(opts.bubble)}</div>`;
+    <div class="peek-bubble">${renderBubble(opts.bubble)}</div>
+    ${renderIdentity({ ...c, subtitle: opts.subtitle })}`;
 }

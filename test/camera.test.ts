@@ -190,6 +190,9 @@ describe('boberopia-camera', () => {
   it('lets Hootle live on the card: happy while streaming', async () => {
     const c = await mount();
     expect(resident(c).getAttribute('aria-label')).toBe('Hootle');
+    expect(text(c, '.identity .name')).toBe('Hootle');
+    expect(text(c, '.identity .type-chip')).toBe('SPARK');
+    expect(getComputedStyle(q(c, '.identity')!).marginBlockEnd).toBe('16px');
     expect(resident(c).classList.contains('mood-happy')).toBe(true);
     expect(bubble(c).hidden).toBe(true);
   });

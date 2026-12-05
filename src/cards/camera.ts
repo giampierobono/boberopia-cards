@@ -82,6 +82,9 @@ export class BoberopiaCameraCard extends CameraCardLogic {
       ha-card.camera {
         padding: ${CARD_PAD}px;
       }
+      .camera .identity {
+        margin-block-end: 16px;
+      }
       /* Hootle stays parked on the right, feet on the frame's top edge. */
       .camera .peek {
         top: -${PERCH_TOP}px;

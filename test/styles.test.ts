@@ -6,7 +6,6 @@ import {
   bubbleStyles,
   buttonStyles,
   creatureStyles,
-  tagStyles,
 } from '../src/shared/styles';
 
 /** The text of one rule block: from the selector to its closing brace. */
@@ -66,7 +65,9 @@ describe('component styles', () => {
   it('draws energy bars, tags, bubbles and creatures', () => {
     expect(barStyles.cssText).toContain('.energy .fill');
     expect(block(barStyles.cssText, '.energy {')).toContain('border-radius: 999px');
-    expect(block(tagStyles.cssText, '.tag {')).toContain('border-radius: 999px');
+    expect(block(boberopiaStyles.cssText, '.identity .type-chip {')).toContain(
+      'border-radius: 999px',
+    );
     expect(bubbleStyles.cssText).toContain('.bubble');
     expect(bubbleStyles.cssText).toContain('180ms');
     expect(creatureStyles.cssText).toContain('.creature.idle');

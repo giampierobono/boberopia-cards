@@ -94,6 +94,9 @@ export class BoberopiaGalleryCard extends GalleryCardLogic {
       ha-card {
         padding: 22px 14px 14px;
       }
+      .identity {
+        margin-block-end: 16px;
+      }
       .gallery {
         display: grid;
         grid-template-columns: repeat(

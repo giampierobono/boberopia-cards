@@ -55,6 +55,7 @@ describe('renderResident', () => {
     expect(svg.classList.contains('mood-happy')).toBe(true);
     expect(svg.getAttribute('role')).toBe('img');
     expect(svg.getAttribute('aria-label')).toBe('Rollipede');
+    expect(el.querySelector('.identity .creature-blurb')?.textContent).toBe(rollipede.blurb);
     expect(svg.getAttribute('width')).toBe('96');
   });
 

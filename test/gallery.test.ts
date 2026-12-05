@@ -210,6 +210,8 @@ describe('resident', () => {
   it('Hootle lives on the card, parked and quiet while pictures show', async () => {
     const c = await mount();
     expect(resident(c).getAttribute('aria-label')).toBe('Hootle');
+    const identity = c.shadowRoot!.querySelector('.identity')!;
+    expect(getComputedStyle(identity).marginBlockEnd).toBe('16px');
     expect(residentMood(c)).toBe('mood-happy');
     expect(c.shadowRoot!.querySelector('.peek')!.classList.contains('walking')).toBe(false);
     expect(bubble(c).hidden).toBe(true);

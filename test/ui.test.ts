@@ -24,7 +24,7 @@ describe('renderIdentity', () => {
   it('shows the name and the coloured tag pill', () => {
     const el = mount(renderIdentity({ dexNo: 4, name: 'Rollipede', tag: 'SPARK' }));
     expect(el.querySelector('.name')!.textContent).toBe('Rollipede');
-    const tag = el.querySelector<HTMLElement>('.tag')!;
+    const tag = el.querySelector<HTMLElement>('.type-chip')!;
     expect(tag.textContent).toBe('SPARK');
     expect(tag.getAttribute('style')).toContain(TYPE_TAGS.SPARK.bg);
     expect(tag.getAttribute('style')).toContain(TYPE_TAGS.SPARK.text);

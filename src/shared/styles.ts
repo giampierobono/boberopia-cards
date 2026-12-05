@@ -56,8 +56,9 @@ export const boberopiaStyles = css`
   .identity {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 4px 8px;
     flex-wrap: wrap;
+    margin-block-end: 8px;
   }
   .identity .dex {
     font-size: 13px;
@@ -68,6 +69,25 @@ export const boberopiaStyles = css`
     font-size: 18px;
     font-weight: 700;
     min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  /* The type supplies its own colours. */
+  .identity .type-chip {
+    display: inline-block;
+    padding: 1px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+    border: 2px solid ${c('outline')};
+    border-radius: 999px;
+  }
+  .creature-blurb {
+    flex-basis: 100%;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.35;
+    color: ${c('muted')};
     overflow-wrap: anywhere;
   }
   .subtitle {
@@ -174,20 +194,6 @@ export const barStyles = css`
   }
   .energy .fill {
     height: 100%;
-    border-radius: 999px;
-  }
-`;
-
-/** Type tag pill; its colours come inline from TYPE_TAGS. */
-export const tagStyles = css`
-  .tag {
-    display: inline-block;
-    padding: 1px 10px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    line-height: 1.4;
-    border: 2px solid ${c('outline')};
     border-radius: 999px;
   }
 `;

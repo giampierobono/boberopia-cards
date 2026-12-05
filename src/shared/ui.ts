@@ -3,20 +3,22 @@ import { styleMap } from 'lit/directives/style-map.js';
 
 import { type EnergyLevel, LEVEL_FILL, TYPE_TAGS, type TypeTag } from './palette';
 
-/** The identity line: `#004`, the name and the type tag, plus an optional muted subtitle. */
+/** The identity line: `#004`, the name and the type tag, with an optional creature story and card subtitle. */
 export function renderIdentity(o: {
   dexNo: number;
   name: string;
   tag: TypeTag;
+  blurb?: string;
   subtitle?: string;
 }): TemplateResult {
   const colours = TYPE_TAGS[o.tag];
   return html`<div class="identity">
       <span class="dex">#${String(o.dexNo).padStart(3, '0')}</span>
       <span class="name">${o.name}</span>
-      <span class="tag" style=${styleMap({ background: colours.bg, color: colours.text })}
+      <span class="type-chip" style=${styleMap({ background: colours.bg, color: colours.text })}
         >${o.tag}</span
       >
+      ${o.blurb ? html`<span class="creature-blurb">${o.blurb}</span>` : nothing}
     </div>
     ${o.subtitle ? html`<div class="subtitle">${o.subtitle}</div>` : nothing}`;
 }

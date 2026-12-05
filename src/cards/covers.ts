@@ -25,9 +25,8 @@ import {
   bubbleStyles,
   buttonStyles,
   creatureStyles,
-  tagStyles,
 } from '../shared/styles';
-import { renderEnergyBar, renderIdentity } from '../shared/ui';
+import { renderEnergyBar } from '../shared/ui';
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
@@ -144,7 +143,6 @@ export class BoberopiaCoversCard extends CoversCardLogic {
     boberopiaStyles,
     buttonStyles,
     barStyles,
-    tagStyles,
     bubbleStyles,
     creatureStyles,
     residentStyles,
@@ -631,11 +629,10 @@ export class BoberopiaCoversCard extends CoversCardLogic {
     const says = said === null ? null : `${this.rowName(rows[i].r)}: ${said}`;
     const source = this.source.value.trim();
     const mood = cardMood(models);
-    return html`${renderResident(creature, mood, { pose: { unroll }, walk: true, bubble: says })}
-      ${renderIdentity({
-        dexNo: creature.dexNo,
-        name: creature.name,
-        tag: creature.tag,
+    return html`${renderResident(creature, mood, {
+        pose: { unroll },
+        walk: true,
+        bubble: says,
         subtitle: `${cfg.title ?? 'Shutters'}${source ? ` · ${source}` : ''}`,
       })}
       <div class="rows ${layout}">
