@@ -1,6 +1,7 @@
 import '../creatures/index';
 
-import { PanelCardLogic } from 'bober-core/cards/panel';
+import type { InnerCard } from 'bober-core/cards/camera';
+import { type BoberPanelConfig, PanelCardLogic } from 'bober-core/cards/panel';
 import { renderMarkup } from 'bober-core/markup';
 import { registerCard } from 'bober-core/register';
 import type { HassEntity } from 'bober-core/types';
@@ -82,6 +83,9 @@ export function panelLook(
       walk: false,
     };
   }
+  if (creature.id === 'tockle' && Number.isFinite(Number(state)) && Number(state) > 0) {
+    return { mood: 'busy', bubble: null, walk: false };
+  }
   const lower = state.toLowerCase();
   const bubble = creature.say?.({ state, attrs: stateObj?.attributes, name }) ?? null;
   const mood: Mood =
@@ -89,6 +93,10 @@ export function panelLook(
       ? 'happy'
       : moodForState(state, { attention: bubble !== null, active: ACTIVE_STATES.has(lower) });
   return { mood, bubble, walk: mood === 'busy' };
+}
+
+interface PanelWithCardsConfig extends BoberPanelConfig {
+  cards?: readonly Record<string, unknown>[];
 }
 
 /**
@@ -99,6 +107,10 @@ export function panelLook(
  */
 export class BoberopiaPanelCard extends PanelCardLogic {
   static override cardType = 'boberopia-panel';
+
+  private nestedCards: InnerCard[] = [];
+  private loadingFailed = false;
+  private configVersion = 0;
 
   /**
    * Base font size of each `size` on `ha-card`: `s` 12px, `m` 14px (every Boberopia
@@ -172,6 +184,15 @@ export class BoberopiaPanelCard extends PanelCardLogic {
         line-height: 1.4;
         overflow-wrap: anywhere;
       }
+      .panel-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+        gap: 10px;
+        margin-block-start: 12px;
+      }
+      .panel-cards > * {
+        min-width: 0;
+      }
       .title + .body {
         margin-top: 10px;
         padding-top: 10px;
@@ -179,6 +200,55 @@ export class BoberopiaPanelCard extends PanelCardLogic {
       }
     `,
   ];
+
+  override setConfig(config: PanelWithCardsConfig): void {
+    super.setConfig(config);
+    this.nestedCards = [];
+    this.loadingFailed = false;
+    const version = ++this.configVersion;
+    if (config.cards?.length) void this.loadNestedCards(config.cards, version);
+  }
+
+  protected override validateConfig(config: Partial<PanelWithCardsConfig>): void {
+    super.validateConfig(config);
+    if (config.cards === undefined) return;
+    if (
+      !Array.isArray(config.cards) ||
+      config.cards.some(
+        (card: Record<string, unknown> | null) =>
+          !card || typeof card.type !== 'string' || !card.type.trim(),
+      )
+    ) {
+      throw new Error('boberopia-panel: cards must be a list of Lovelace card configs');
+    }
+  }
+
+  private async loadNestedCards(
+    configs: readonly Record<string, unknown>[],
+    version: number,
+  ): Promise<void> {
+    try {
+      const helpers = await window.loadCardHelpers?.();
+      if (version !== this.configVersion) return;
+      if (!helpers) throw new Error('Lovelace card helpers unavailable');
+      this.nestedCards = configs.map((config) => {
+        const card = helpers.createCardElement(config);
+        card.hass = this.hass;
+        return card;
+      });
+    } catch {
+      if (version !== this.configVersion) return;
+      this.loadingFailed = true;
+    }
+    this.requestUpdate();
+  }
+
+  protected override shouldUpdate(changed: PropertyValues<this>): boolean {
+    if (changed.has('hass')) {
+      for (const card of this.nestedCards) card.hass = this.hass;
+    }
+    return super.shouldUpdate(changed);
+  }
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -236,6 +306,16 @@ export class BoberopiaPanelCard extends PanelCardLogic {
         ${
           this.hasBody()
             ? html`<div class="body">${renderMarkup(this.fieldText('body'))}</div>`
+            : nothing
+        }
+        ${
+          this.nestedCards.length
+            ? html`<div class="panel-cards" data-bober-own-action>${this.nestedCards}</div>`
+            : nothing
+        }
+        ${
+          this.loadingFailed
+            ? html`<div class="body" role="status">Couldn't load the cards in this panel.</div>`
             : nothing
         }
       </div>`;

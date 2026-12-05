@@ -10,7 +10,10 @@ import { markupStyles } from '../src/shared/markup-styles';
 import { terminalHue } from '../src/shared/terminal-map';
 import { collectActions, ent, flush, haCard, hass, mountCard, root, tap } from './helpers';
 
-type PanelConfig = Partial<BoberPanelConfig> & { creature?: string };
+type PanelConfig = Partial<BoberPanelConfig> & {
+  creature?: string;
+  cards?: Record<string, unknown>[];
+};
 
 const mount = (config: PanelConfig, h: HomeAssistant = hass({})) =>
   mountCard<BoberopiaPanelCard>('boberopia-panel', config, h);
@@ -210,6 +213,19 @@ describe('boberopia-panel resident', () => {
     expect(q(card, '.peek')!.classList).not.toContain('walking');
   });
 
+  it('makes Tockle active only while the dock countdown is positive', async () => {
+    const id = 'sensor.dock_dry_left_time';
+    const dock = await mount(
+      { title: 'DOCK.STATION', entity: id, creature: 'tockle' },
+      hass({ [id]: ent('12', {}, id) }),
+    );
+    expect(creatureOf(dock)?.classList.contains('mood-busy')).toBe(true);
+    expect(q(dock, '.peek')?.classList.contains('walking')).toBe(false);
+    dock.hass = hass({ [id]: ent('0', {}, id) });
+    await dock.updateComplete;
+    expect(creatureOf(dock)?.classList.contains('mood-asleep')).toBe(true);
+  });
+
   it('lets a cooking appliance walk, busy', async () => {
     const card = await mount({ title: 'Fryer', entity: FRYER }, fryer('cooking'));
     expect(creatureOf(card)!.classList).toContain('mood-busy');
@@ -346,5 +362,36 @@ describe('boberopia-panel creature from the entity id', () => {
     const id = 'sensor.example_dehumidifier_left_time';
     const card = await mount({ title: 'Dry', entity: id }, hass({ [id]: ent('12', {}, id) }));
     expect(creatureOf(card)!.getAttribute('aria-label')).toBe('Dampling');
+  });
+});
+
+describe('nested status cards', () => {
+  afterEach(() => {
+    delete window.loadCardHelpers;
+  });
+
+  it('mounts the configured cards below the resident and forwards child-only updates', async () => {
+    const child = Object.assign(document.createElement('div'), {
+      hass: undefined as HomeAssistant | undefined,
+    });
+    const createCardElement = vi.fn(() => child);
+    window.loadCardHelpers = () => Promise.resolve({ createCardElement });
+    const tile = { type: 'custom:boberopia-tile', entity: 'sensor.humidity', label: 'HUMIDITY' };
+    const initial = hass({ [DRYER]: ent('on', {}, DRYER) });
+    const panel = await mount(
+      { title: 'DEHUMIDIFIER', entity: DRYER, creature: 'dampling', cards: [tile] },
+      initial,
+    );
+    await flush();
+    await panel.updateComplete;
+    expect(createCardElement).toHaveBeenCalledExactlyOnceWith(tile);
+    expect(q(panel, '.identity .name')?.textContent).toBe('Dampling');
+    expect(q(panel, '.panel-cards')?.firstElementChild).toBe(child);
+    expect(child.hass).toBe(initial);
+    const updated = hass({ ...initial.states, 'sensor.humidity': ent('61') });
+    panel.hass = updated;
+    await panel.updateComplete;
+    expect(child.hass).toBe(updated);
+    expect(q(panel, '.panel-cards')?.firstElementChild).toBe(child);
   });
 });
