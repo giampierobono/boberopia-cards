@@ -61,9 +61,9 @@ describe.each([HAPPY_WALK, BUSY_WALK])('the $name walk', (w: Walk) => {
 });
 
 describe('walk speeds', () => {
-  it('happy is a slow 20s round trip with a stop in the middle; busy a quick 6s one', () => {
-    expect(HAPPY_WALK.seconds).toBe(20);
-    expect(BUSY_WALK.seconds).toBe(6);
+  it('happy is a relaxed 13s round trip with a stop in the middle; busy a quick 5s one', () => {
+    expect(HAPPY_WALK.seconds).toBe(13);
+    expect(BUSY_WALK.seconds).toBe(5);
     const midHold = (w: Walk) =>
       w.stops.some(([, x], i) => i > 0 && x === 50 && w.stops[i - 1][1] === 50);
     expect(midHold(HAPPY_WALK)).toBe(true);

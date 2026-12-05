@@ -136,6 +136,7 @@ export class BoberopiaRestartButtonCard extends RestartButtonCardLogic {
         icon: cfg.icon || undefined,
         cardType: BoberopiaRestartButtonCard.cardType,
         creature: creatureOption(cfg),
+        reaction: m.state,
         mood: restartMood(m, this.stateObj(cfg.containers_entity)?.state),
       })}
       <span class="name small-name" title=${cfg.name ?? ''}>${cfg.name ?? ''}</span>

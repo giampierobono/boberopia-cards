@@ -75,16 +75,18 @@ function body(mood: Mood): SVGTemplateResult {
   const led = ledColour(mood);
   const bays = [41, 48, 55].map(
     (y, i) =>
-      svg`<rect x="38" y=${y} width="20" height="5" rx="1.5" fill=${c.bay}></rect>
-      <circle cx="54.5" cy=${y + 2.5} r="1.5"
-        fill=${led && !(mood === 'busy' && i === 1) ? led : c.rack}></circle>`,
+      svg`<g class="rackoon-bay"><rect x="38" y=${y} width="20" height="5" rx="1.5" fill=${c.bay}></rect>
+      <circle class="rackoon-led" cx="54.5" cy=${y + 2.5} r="1.5"
+        fill=${led && !(mood === 'busy' && i === 1) ? led : c.rack}></circle></g>`,
   );
   return svg`
+    <g class="rackoon-tail">
     <path d="M64 56 C78 58 86 48 82 36" fill="none" stroke=${OUTLINE} stroke-width="11"
       stroke-linecap="round"></path>
     <path d="M64 56 C78 58 86 48 82 36" fill="none" stroke=${c.fur} stroke-width="6"
       stroke-linecap="round"></path>
     ${stroke('M71 52.5 L73 59 M78 49 L83 53 M80 41 L86 41', 3, c.ring)}
+    </g>
     <rect class="creature-foot-a" x="33" y="59" width="11" height="8" rx="4" fill=${c.mask}
       stroke=${OUTLINE} stroke-width="2"></rect>
     <rect class="creature-foot-b" x="52" y="59" width="11" height="8" rx="4" fill=${c.mask}
@@ -93,7 +95,7 @@ function body(mood: Mood): SVGTemplateResult {
       stroke-width="3"></rect>
     <rect x="35" y="38" width="26" height="22" rx="4" fill=${c.rack} stroke=${OUTLINE}
       stroke-width="2.5"></rect>
-    ${bays}
+    <g class="rackoon-trays">${bays}</g>
     <circle cx="31" cy="11" r="7" fill=${c.fur} stroke=${OUTLINE} stroke-width="3"></circle>
     <circle cx="65" cy="11" r="7" fill=${c.fur} stroke=${OUTLINE} stroke-width="3"></circle>
     <circle cx="31" cy="11" r="3.5" fill=${c.earIn}></circle>

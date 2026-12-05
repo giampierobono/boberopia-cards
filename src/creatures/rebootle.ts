@@ -65,11 +65,13 @@ function body(mood: Mood): SVGTemplateResult {
       stroke=${OUTLINE} stroke-width="2"></rect>
     <ellipse cx="48" cy="45" rx="23" ry="18" fill=${c.shell} stroke=${OUTLINE} stroke-width="3"></ellipse>
     ${stroke('M48 30 L48 62', 2.5, OUTLINE)}
-    ${again(48, 49, 7.5, 3, c.arrow)}
+    <g class="rebootle-shell-arrow">${again(48, 49, 7.5, 3, c.arrow)}</g>
     ${mood === 'offline' ? nothing : svg`<ellipse cx="33" cy="40" rx="3" ry="5" fill="#FFFFFF" opacity="0.6"></ellipse>`}
+    <g class="rebootle-tuck">
     ${feeler(42, 14, -1, 1, 2.5)}${feeler(54, 14, 1, 1, 2.5)}
     <circle cx="48" cy="26" r="14" fill=${c.face} stroke=${OUTLINE} stroke-width="3"></circle>
     ${face(mood, { x: 48, y: 25, k: 0.75, lw: 2.3 }, { dx: 8, my: 6.5, cheekDx: 12.5, busy: 'focus' })}
+    </g>
     ${busy ? stroke('M16 34 Q12 44 16 54 M80 34 Q84 44 80 54 M10 38 Q7 44 10 50 M86 38 Q89 44 86 50', 2.2, c.dark) : nothing}
     ${mood === 'asleep' ? svg`${zee(70, 8, 7, 2.5)}${zee(80, 1, 5, 2)}` : nothing}
     ${mood === 'worried' ? sweat(68, 12, 12, 2) : nothing}
@@ -84,7 +86,7 @@ function head(mood: Mood): SVGTemplateResult {
     ${feeler(12.5, 8, -1, 0.6, 1.5)}${feeler(19.5, 8, 1, 0.6, 1.5)}
     <circle cx="16" cy="17" r="11" fill=${c.face} stroke=${OUTLINE} stroke-width="2"></circle>
     ${face(mood, { x: 16, y: 16.5, k: 0.55, lw: 1.6 }, { dx: 8, my: 6.5, cheekDx: 12.5, busy: 'focus' })}
-    ${again(26.5, 26.5, 2.6, 1.4, mood === 'offline' ? GREY_DARK : SHELL_DARK)}
+    <g class="rebootle-arrow">${again(26.5, 26.5, 2.6, 1.4, mood === 'offline' ? GREY_DARK : SHELL_DARK)}</g>
     ${mood === 'asleep' ? zee(26, 0.5, 4, 1.5) : nothing}
     ${mood === 'worried' ? sweat(29, 7, 6.5, 1.2) : nothing}
   `;

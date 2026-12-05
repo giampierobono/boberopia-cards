@@ -63,8 +63,8 @@ function body(mood: Mood): SVGTemplateResult {
       stroke=${OUTLINE} stroke-width="2"></rect>
     <rect class="creature-foot-b" x="51" y="58" width="11" height="8" rx="4" fill=${c.dark}
       stroke=${OUTLINE} stroke-width="2"></rect>
-    ${dish(c, -1, 36, 28, 24, 13, 8, 2.5)}
-    ${dish(c, 1, 60, 28, 72, 13, 8, 2.5)}
+    <g class="wiffle-dish-left">${dish(c, -1, 36, 28, 24, 13, 8, 2.5)}</g>
+    <g class="wiffle-dish-right">${dish(c, 1, 60, 28, 72, 13, 8, 2.5)}</g>
     <path d="M23 47 Q12 49 13 57 Q20 57 25 53 Z" fill=${c.dark} stroke=${OUTLINE} stroke-width="2.5"
       stroke-linejoin="round"></path>
     <path d="M73 47 Q84 49 83 57 Q76 57 71 53 Z" fill=${c.dark} stroke=${OUTLINE} stroke-width="2.5"
@@ -74,7 +74,14 @@ function body(mood: Mood): SVGTemplateResult {
     <path d="M26 53 q5.5 -4 11 0 t11 0 t11 0 t11 0 Q68 60 48 60.5 Q28 60 26 53 Z" fill=${c.belly}></path>
     ${mood === 'offline' ? nothing : svg`<ellipse cx="31" cy="34" rx="3" ry="5" fill="#FFFFFF" opacity="0.7"></ellipse>`}
     ${face(mood, { x: 48, y: 39, k: 0.85, lw: 2.5 }, { dx: 10, my: 7, cheekDx: 17, busy: 'joy' })}
-    ${online ? stroke('M42 17 Q48 12 54 17 M37 12 Q48 3 59 12', 2.8, c.dark) : nothing}
+    ${
+      online
+        ? svg`<g class="wiffle-signal">
+          ${stroke('M42 17 Q48 12 54 17', 2.8, c.dark)}
+          ${stroke('M37 12 Q48 3 59 12', 2.8, c.dark)}
+        </g>`
+        : nothing
+    }
     ${weak ? stroke('M42 17 Q48 12 54 17', 2.8, c.dark) : nothing}
     ${mood === 'busy' ? stroke('M11 4 Q7 12 11 20 M85 4 Q89 12 85 20', 2.4, c.dark) : nothing}
     ${mood === 'asleep' ? svg`${zee(80, 36, 7, 2.5)}${zee(88, 29, 5, 2)}` : nothing}

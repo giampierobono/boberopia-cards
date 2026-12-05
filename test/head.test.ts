@@ -127,6 +127,32 @@ describe('renderEntityHead', () => {
     expect(icon.style.getPropertyValue('--bober-icon-size')).toBe('16px');
   });
 
+  it.each([
+    ['blockle', 'weather.home', 'sunny', 'cloudy', 'blockle-sprout'],
+    ['rebootle', 'button.reload', '2026-12-05T10:00:00Z', '2026-12-05T10:01:00Z', 'rebootle-arrow'],
+  ])(
+    'reacts when %s gets a new device event in the same mood',
+    (creature, entity, before, after, part) => {
+      const box = document.createElement('div');
+      const draw = (state: string) =>
+        mount(
+          renderEntityHead(hass({ [entity]: ent(state, {}, entity) }), {
+            cardType,
+            creature,
+            entity,
+            mood: 'happy',
+          }),
+          box,
+        );
+      expect(draw(before).dataset.pop).toBeUndefined();
+      const head = draw(after);
+      expect(head.dataset.pop).toBe('a');
+      expect(head.querySelector(`.${part}`)).not.toBeNull();
+      expect(draw(after).dataset.pop).toBe('a');
+      expect(draw(before).dataset.pop).toBe('b');
+    },
+  );
+
   it('pops only when the mood changes', () => {
     const head = testHead();
     const box = document.createElement('div');

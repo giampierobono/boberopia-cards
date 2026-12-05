@@ -192,6 +192,23 @@ describe('eventLogLook', () => {
   });
 });
 
+it('writes once for each new event, even when Quillow stays happy', async () => {
+  const first = { t: at(2026, 11, 5, 9), id: 'a.b', to: 'on' };
+  const second = { t: at(2026, 11, 5, 10), id: 'a.c', to: 'on' };
+  const third = { t: at(2026, 11, 5, 11), id: 'a.d', to: 'on' };
+  const card = await mount({}, states([first]));
+  expect(q(card, '.peek')[0].dataset.reaction).toBeUndefined();
+  card.hass = states([second, first]);
+  await card.updateComplete;
+  expect(q(card, '.peek')[0].dataset.reaction).toBe('a');
+  card.hass = states([second, first]);
+  await card.updateComplete;
+  expect(q(card, '.peek')[0].dataset.reaction).toBe('a');
+  card.hass = states([third, second, first]);
+  await card.updateComplete;
+  expect(q(card, '.peek')[0].dataset.reaction).toBe('b');
+});
+
 describe('time column', () => {
   const logStyle = async (events: unknown, locale: Record<string, unknown>) => {
     const h = hass({ [E]: ent('ok', { events }, E) }, { locale: { language: 'en', ...locale } });

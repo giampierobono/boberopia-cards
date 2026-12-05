@@ -26,7 +26,7 @@ export const n = (x: number): number => Math.round(x * 100) / 100;
 
 /** The "z" of a sleeping creature, drawn with paths, at (x, y) with height h. */
 export const zee = (x: number, y: number, h: number, w: number): SVGTemplateResult =>
-  svg`<path d="M${n(x)} ${n(y)} L${n(x + h)} ${n(y)} L${n(x)} ${n(y + h)} L${n(x + h)} ${n(y + h)}"
+  svg`<path class="creature-zee" d="M${n(x)} ${n(y)} L${n(x + h)} ${n(y)} L${n(x)} ${n(y + h)} L${n(x + h)} ${n(y + h)}"
     fill="none" style="stroke: ${v('muted')}" stroke-width=${w} stroke-linecap="round"
     stroke-linejoin="round"></path>`;
 

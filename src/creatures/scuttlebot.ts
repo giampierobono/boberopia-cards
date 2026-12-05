@@ -50,12 +50,27 @@ function body(mood: Mood): SVGTemplateResult {
   const c = colours(mood);
   return svg`
     ${mood === 'asleep' ? svg`<rect x="8" y="63" width="80" height="7" rx="3.5" fill=${DOCK} stroke=${OUTLINE} stroke-width="2.5"></rect>` : nothing}
-    ${mood === 'busy' ? svg`<circle cx="4" cy="50" r="2.5" fill=${DUST}></circle><circle cx="9" cy="45" r="3.2" fill=${DUST}></circle><circle cx="4" cy="40" r="2" fill=${DUST}></circle>` : nothing}
+    ${
+      mood === 'busy'
+        ? svg`<g class="scuttlebot-dust" fill=${DUST}>
+        <circle cx="4" cy="50" r="2.5"></circle>
+        <circle cx="9" cy="45" r="3.2"></circle>
+        <circle cx="4" cy="40" r="2"></circle>
+      </g>`
+        : nothing
+    }
+    ${
+      mood === 'happy'
+        ? svg`<g class="scuttlebot-crumb" opacity="0" fill="#C99456" stroke=${OUTLINE} stroke-width="1.7">
+      <path d="M2 62 l4 -5 5 3 -2 5 Z"></path><circle cx="3" cy="68" r="1.8"></circle></g>`
+        : nothing
+    }
     <rect class="creature-foot-a" x="28" y="56" width="10" height="9" rx="4.5" fill=${OUTLINE}></rect>
     <rect class="creature-foot-b" x="58" y="56" width="10" height="9" rx="4.5" fill=${OUTLINE}></rect>
     <ellipse cx="48" cy="50" rx="37" ry="11.5" fill=${c.base} stroke=${OUTLINE} stroke-width="3"></ellipse>
     ${stroke('M15 53 Q48 66 81 53', 2.5, c.bumper)}
-    ${brush(c, 19, 60, 7.5, 2.2)}${brush(c, 77, 60, 7.5, 2.2)}
+    <g class="scuttlebot-brush">${brush(c, 19, 60, 7.5, 2.2)}</g>
+    <g class="scuttlebot-brush">${brush(c, 77, 60, 7.5, 2.2)}</g>
     <rect x="40" y="27" width="16" height="9" rx="3" fill=${c.puck} stroke=${OUTLINE}
       stroke-width="2.5"></rect>
     <rect x="43" y="30.2" width="10" height="2.4" rx="1.2" fill=${c.slit}></rect>

@@ -85,7 +85,7 @@ const fan = (c: Colours, x: number, y: number, k: number, w: number): SVGTemplat
 function body(mood: Mood): SVGTemplateResult {
   const c = colours(mood);
   return svg`
-    ${fan(c, 48, 40, 1, 2.5)}
+    <g class="quillow-fan">${fan(c, 48, 40, 1, 2.5)}</g>
     <rect class="creature-foot-a" x="35" y="59" width="10" height="8" rx="4" fill=${c.featherDark}
       stroke=${OUTLINE} stroke-width="2"></rect>
     <rect class="creature-foot-b" x="51" y="59" width="10" height="8" rx="4" fill=${c.featherDark}
@@ -97,11 +97,25 @@ function body(mood: Mood): SVGTemplateResult {
     <rect x="35" y="47" width="26" height="13" rx="2" fill=${c.scroll} stroke=${OUTLINE} stroke-width="2.2"></rect>
     <rect x="33" y="45" width="4" height="17" rx="2" fill=${c.featherDark} stroke=${OUTLINE} stroke-width="2"></rect>
     <rect x="59" y="45" width="4" height="17" rx="2" fill=${c.featherDark} stroke=${OUTLINE} stroke-width="2"></rect>
-    ${stroke(mood === 'busy' ? 'M40 51 L56 51 M40 55 L48 55' : 'M40 51 L56 51 M40 55 L53 55', 1.6, c.featherDark)}
+    ${
+      mood === 'happy'
+        ? svg`<g class="quillow-autograph" opacity="0">
+      <path class="quillow-ink" d="M40 56 l3 -4 2 4 3 -3 2 2 5 -1" fill="none" stroke=${c.tip} stroke-width="2" stroke-linecap="round"></path>
+      <g class="quillow-pen">${feather(c, 40, 56, 0.72, 18, 3.9, 1.7)}</g></g>`
+        : nothing
+    }
+    ${stroke(mood === 'happy' ? 'M40 50 L56 50' : mood === 'busy' ? 'M40 51 L56 51 M40 55 L48 55' : 'M40 51 L56 51 M40 55 L53 55', 1.6, c.featherDark)}
     ${
       mood === 'busy'
         ? svg`${stroke('M50 55 q1.5 -2 3 0 t3 0', 1.6, c.tip)}
       <circle cx="74" cy="58" r="2" fill=${c.tip}></circle>`
+        : nothing
+    }
+    ${
+      mood === 'happy'
+        ? svg`<g class="react-part quillow-quill" opacity="0">
+          ${feather(c, 56, 55, 0.62, 18, 3.9, 1.7)}
+        </g>`
         : nothing
     }
     ${mood === 'asleep' ? svg`${zee(76, 34, 7, 2.5)}${zee(86, 27, 5, 2)}` : nothing}

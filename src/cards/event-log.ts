@@ -290,15 +290,16 @@ export class BoberopiaEventLogCard extends EventLogCardLogic {
     const cfg = this.config;
     const log = this.logModel(Date.now());
     const lines = log.lines.map((m) => eventLook(m, this.hass));
+    const keyedLines = lineKeys(lines, log.lines);
     const stateObj = this.stateObj(cfg.entity);
     const look = eventLogLook(stateObj, cfg.entity, lines.length);
     // One time column for the whole card, so the rows line up.
     const timeWidth = Math.max(8, ...lines.map((l) => l.time.length));
     const box = styleMap({ '--boberopia-time-w': `${timeWidth}ch` });
-    // A log is not a device on the move: its resident stays parked.
-    return html`${renderResident(this.resident(cfg.entity, stateObj), look.mood, {
-        walk: false,
+    const creature = this.resident(cfg.entity, stateObj);
+    return html`${renderResident(creature, look.mood, {
         bubble: look.bubble,
+        cue: creature.id === 'quillow' ? keyedLines[0]?.key : undefined,
       })}
       <div class="titled">
         <div class="title">
@@ -311,7 +312,7 @@ export class BoberopiaEventLogCard extends EventLogCardLogic {
           ${
             lines.length
               ? repeat(
-                  lineKeys(lines, log.lines),
+                  keyedLines,
                   (x) => x.key,
                   (x) => this.renderLine(x.line),
                 )

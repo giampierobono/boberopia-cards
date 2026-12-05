@@ -50,9 +50,12 @@ function body(mood: Mood, pose?: Record<string, number>): SVGTemplateResult {
       stroke=${OUTLINE} stroke-width="2"></rect>
     <rect class="creature-foot-b" x="51" y="59" width="10" height="8" rx="4" fill=${c.foot}
       stroke=${OUTLINE} stroke-width="2"></rect>
+    ${mood === 'happy' ? svg`<g class="dampling-sip" opacity="0">${drop(16, 40, 10, 2, c.water)}</g>` : nothing}
+    <g class="dampling-cloud">
     <circle cx="37" cy="17" r="8.5" fill=${c.cloud} stroke=${OUTLINE} stroke-width="3"></circle>
     <circle cx="49" cy="12" r="10.5" fill=${c.cloud} stroke=${OUTLINE} stroke-width="3"></circle>
     <circle cx="61" cy="18" r="7.5" fill=${c.cloud} stroke=${OUTLINE} stroke-width="3"></circle>
+    </g>
     <rect x="29" y="18" width="38" height="45" rx="15" fill=${c.body} stroke=${OUTLINE}
       stroke-width="3"></rect>
     ${mood === 'offline' ? nothing : svg`<rect x="34" y="23" width="3" height="9" rx="1.5" fill="#FFFFFF" opacity="0.8"></rect>`}
@@ -60,7 +63,15 @@ function body(mood: Mood, pose?: Record<string, number>): SVGTemplateResult {
       stroke-width="2.5"></rect>
     ${h > 0 ? svg`<rect x="39.5" y=${n(57 - h)} width="17" height=${h} rx="2.5" fill=${c.water}></rect>` : nothing}
     ${face(mood, { x: 48, y: 30, k: 0.8, lw: 2.5 }, { dx: 9, my: 7.5, cheekDx: 14.5, busy: 'oh' })}
-    ${mood === 'busy' ? svg`${drop(17, 34, 7, 1.5, c.water)}${drop(77, 40, 6, 1.5, c.water)}${drop(21, 48, 5, 1.5, c.water)}` : nothing}
+    ${
+      mood === 'busy'
+        ? svg`<g class="dampling-drops">
+        <g>${drop(17, 34, 7, 1.5, c.water)}</g>
+        <g>${drop(77, 40, 6, 1.5, c.water)}</g>
+        <g>${drop(21, 48, 5, 1.5, c.water)}</g>
+      </g>`
+        : nothing
+    }
     ${mood === 'asleep' ? svg`${zee(72, 8, 7, 2.5)}${zee(82, 0.5, 5, 2)}` : nothing}
     ${mood === 'worried' ? sweat(75, 20, 13, 2) : nothing}
   `;

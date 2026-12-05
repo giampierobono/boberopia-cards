@@ -58,12 +58,12 @@ function body(mood: Mood): SVGTemplateResult {
     <ellipse class="creature-foot-b" cx="64" cy="66" rx="5" ry="3" fill=${c.dark} stroke=${OUTLINE}
       stroke-width="2"></ellipse>
     <rect x="72" y="35" width="7" height="5" fill=${c.key} stroke=${OUTLINE} stroke-width="2"></rect>
-    <path d="M79 37.5 L84 31 Q89 31 88 37.5 Q89 44 84 44 Z" fill=${c.key} stroke=${OUTLINE}
+    <path class="tockle-key" d="M79 37.5 L84 31 Q89 31 88 37.5 Q89 44 84 44 Z" fill=${c.key} stroke=${OUTLINE}
       stroke-width="2.5" stroke-linejoin="round"></path>
-    ${stroke('M45 15 L48 9 L51 15', 3, OUTLINE)}
-    <circle cx="48" cy="8" r="3" fill=${c.dark} stroke=${OUTLINE} stroke-width="2"></circle>
-    ${bell(c, 31, 16, 10, -1, 3)}
-    ${bell(c, 65, 16, 10, 1, 3)}
+    <g class="tockle-hammer">${stroke('M45 15 L48 9 L51 15', 3, OUTLINE)}
+    <circle cx="48" cy="8" r="3" fill=${c.dark} stroke=${OUTLINE} stroke-width="2"></circle></g>
+    <g class="tockle-bell">${bell(c, 31, 16, 10, -1, 3)}</g>
+    <g class="tockle-bell">${bell(c, 65, 16, 10, 1, 3)}</g>
     <circle cx="48" cy="38" r="25" fill=${c.body} stroke=${OUTLINE} stroke-width="3"></circle>
     <circle cx="48" cy="38" r="19" fill=${c.dial} stroke=${OUTLINE} stroke-width="2.5"></circle>
     ${ticks(48, 38, 17, 1.8, c.dark)}

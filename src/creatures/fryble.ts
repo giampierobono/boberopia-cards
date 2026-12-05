@@ -32,20 +32,30 @@ const colours = (mood: Mood): Colours =>
 function body(mood: Mood): SVGTemplateResult {
   const c = colours(mood);
   return svg`
-    ${mood === 'busy' ? svg`${stroke('M40 18 q-4.5 -4 0 -8 q4.5 -4 0 -8', 2.5, STEAM)}${stroke('M56 18 q4.5 -4 0 -8 q-4.5 -4 0 -8', 2.5, STEAM)}` : nothing}
+    ${mood === 'busy' ? svg`<g class="fryble-steam">${stroke('M40 18 q-4.5 -4 0 -8 q4.5 -4 0 -8', 2.5, STEAM)}${stroke('M56 18 q4.5 -4 0 -8 q-4.5 -4 0 -8', 2.5, STEAM)}</g>` : nothing}
     <rect class="creature-foot-a" x="30" y="58" width="11" height="9" rx="3" fill=${OUTLINE}></rect>
     <rect class="creature-foot-b" x="55" y="58" width="11" height="9" rx="3" fill=${OUTLINE}></rect>
     <rect x="13" y="35" width="10" height="12" rx="4" fill=${c.lid} stroke=${OUTLINE} stroke-width="3"></rect>
     <rect x="73" y="35" width="10" height="12" rx="4" fill=${c.lid} stroke=${OUTLINE} stroke-width="3"></rect>
-    <circle cx="48" cy="15" r="4.5" fill=${c.drawer} stroke=${OUTLINE} stroke-width="2.5"></circle>
+    <g class="fryble-knob">
+    <circle class="fryble-dial" cx="48" cy="15" r="4.5" fill=${c.drawer} stroke=${OUTLINE} stroke-width="2.5"></circle>
+    ${stroke('M48 12 V15', 1.5, OUTLINE)}
+    </g>
     <rect x="19" y="26" width="58" height="37" rx="12" fill=${c.body} stroke=${OUTLINE}
       stroke-width="3"></rect>
     <rect x="25" y="17" width="46" height="12" rx="6" fill=${c.lid} stroke=${OUTLINE}
       stroke-width="3"></rect>
     ${mood === 'offline' ? nothing : svg`<rect x="31" y="20" width="9" height="3" rx="1.5" fill="#FFFFFF" opacity="0.8"></rect>`}
-    <rect x="34" y="50" width="28" height="10" rx="4" fill=${c.drawer} stroke=${OUTLINE}
+    ${
+      mood === 'happy'
+        ? svg`<g class="fryble-fries" opacity="0" fill="#FFD268" stroke=${OUTLINE} stroke-width="1.7" stroke-linejoin="round">
+      <path d="M37 54 l-3 -8 4 -2 4 9 Z"></path><path d="M43 54 l1 -13 4 0 -1 14 Z"></path>
+      <path d="M50 54 l4 -9 4 2 -4 9 Z"></path></g>`
+        : nothing
+    }
+    <g class="fryble-drawer"><rect x="34" y="50" width="28" height="10" rx="4" fill=${c.drawer} stroke=${OUTLINE}
       stroke-width="2.5"></rect>
-    ${stroke('M43 55 L53 55', 2.5, OUTLINE)}
+    ${stroke('M43 55 L53 55', 2.5, OUTLINE)}</g>
     ${face(mood, { x: 48, y: 37, k: 0.9, lw: 2.5 }, { busy: 'joy', my: 7.5 })}
     ${mood === 'asleep' ? svg`${zee(78, 12, 7, 2.5)}${zee(87, 3, 5, 2)}` : nothing}
     ${mood === 'worried' ? sweat(84, 18, 13, 2) : nothing}
@@ -95,7 +105,7 @@ export const fryble: Creature = {
   dexNo: 1,
   name: 'Fryble',
   tag: 'HEAT',
-  blurb: 'Loves crispy things',
+  blurb: 'Wakes up at the smell of fries',
   body,
   head,
   matches: (m) => matchScore(m, RULES),

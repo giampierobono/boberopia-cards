@@ -299,7 +299,11 @@ export class BoberopiaSetpointCard extends SetpointCardLogic {
         this.stateObj(cfg.target_entity),
         cfg.entity,
       );
-      resident = renderResident(creature, look.mood, { walk: look.walk, bubble: look.bubble });
+      resident = renderResident(creature, look.mood, {
+        walk: look.walk,
+        bubble: look.bubble,
+        cue: creature.id === 'thermole' && m.value !== null ? String(m.value) : undefined,
+      });
     }
     const unit = m.unit ? html`<span class="sp-unit">${m.unit}</span>` : nothing;
     return html`${resident}

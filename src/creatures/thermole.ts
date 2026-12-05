@@ -59,7 +59,7 @@ const colours = (mood: Mood): Colours =>
 function body(mood: Mood): SVGTemplateResult {
   const c = colours(mood);
   return svg`
-    ${mood === 'busy' ? stroke('M12 52 q-3 -4 0 -8 q3 -4 0 -8 q-3 -4 0 -8 M20 48 q-3 -4 0 -8 q3 -4 0 -8', 2.5, WAVE) : nothing}
+    ${mood === 'busy' ? svg`<g class="thermole-heat">${stroke('M12 52 q-3 -4 0 -8 q3 -4 0 -8 q-3 -4 0 -8 M20 48 q-3 -4 0 -8 q3 -4 0 -8', 2.5, WAVE)}</g>` : nothing}
     <rect class="creature-foot-a" x="34" y="58" width="11" height="9" rx="4" fill=${c.paw}
       stroke=${OUTLINE} stroke-width="2"></rect>
     <rect class="creature-foot-b" x="51" y="58" width="11" height="9" rx="4" fill=${c.paw}
@@ -67,11 +67,13 @@ function body(mood: Mood): SVGTemplateResult {
     <ellipse cx="48" cy="44" rx="22" ry="19" fill=${c.fur} stroke=${OUTLINE} stroke-width="3"></ellipse>
     <ellipse cx="48" cy="54" rx="13" ry="7.5" fill=${c.belly}></ellipse>
     <ellipse cx="27" cy="50" rx="5" ry="4" fill=${c.paw} stroke=${OUTLINE} stroke-width="2"></ellipse>
+    <g class="thermole-inspect"><g class="react-part thermole-probe">
     <rect x="71" y="28" width="7" height="22" rx="3.5" fill="#FFFFFF" stroke=${OUTLINE} stroke-width="2"></rect>
     <rect x="73.2" y="36" width="2.6" height="14" rx="1.3" fill=${c.mercury}></rect>
     <circle cx="74.5" cy="52" r="4.5" fill=${c.mercury} stroke=${OUTLINE} stroke-width="2"></circle>
     <ellipse cx="69" cy="48" rx="5" ry="4" fill=${c.paw} stroke=${OUTLINE} stroke-width="2"></ellipse>
-    <circle cx="48" cy="11" r="5.5" fill=${c.pom} stroke=${OUTLINE} stroke-width="2.5"></circle>
+    </g></g>
+    <circle class="thermole-pom" cx="48" cy="11" r="5.5" fill=${c.pom} stroke=${OUTLINE} stroke-width="2.5"></circle>
     <path d="M29 32 C29 12 67 12 67 32 Z" fill=${c.hat} stroke=${OUTLINE} stroke-width="3"
       stroke-linejoin="round"></path>
     ${stroke('M40 17 L40 30 M48 15.5 L48 30 M56 17 L56 30', 2, mood === 'offline' ? GREY : '#D9703A')}

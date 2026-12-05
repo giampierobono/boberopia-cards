@@ -71,11 +71,13 @@ function gauge(
     .join(' ');
   const [z1x, z1y] = at(cx, cy, r * 0.84, 0.75);
   const [z2x, z2y] = at(cx, cy, r * 0.84, 1);
-  const [nx, ny] = at(cx, cy, r * 0.78, t);
+  const tip = n(cx - r * 0.78);
   return svg`${ticks ? stroke(marks, n(w * 0.6), TICK) : nothing}
     <path d="M${z1x} ${z1y} A${n(r * 0.84)} ${n(r * 0.84)} 0 0 1 ${z2x} ${z2y}" fill="none"
       stroke=${c.red} stroke-width=${n(w * 1.1)} stroke-linecap="round"></path>
-    ${stroke(`M${cx} ${cy} L${nx} ${ny}`, w, INK)}
+    <g class="peeplet-needle" style=${`transform-origin: ${cx}px ${cy}px; transform: rotate(${n(t * 180)}deg)`}>
+      ${stroke(`M${cx} ${cy} H${tip}`, w, INK)}
+    </g>
     <circle cx=${cx} cy=${cy} r=${n(w * 0.95)} fill=${INK}></circle>`;
 }
 
@@ -112,8 +114,8 @@ function body(mood: Mood, pose?: Record<string, number>): SVGTemplateResult {
     ${leaf(c.leaf, 38, 64, 13, -12, 2, 'creature-foot-a')}
     ${leaf(c.leaf, 58, 64, 13, 12, 2, 'creature-foot-b')}
     ${leaf(c.leaf, 19.5, 45, 11, -35, 2)}
-    ${leaf(c.leaf, 76.5, 45, 11, 35, 2)}
-    ${frond(c, 47, 21, 1, 3)}
+    ${leaf(c.leaf, 76.5, 45, 11, 35, 2, 'peeplet-count')}
+    <g class="peeplet-frond">${frond(c, 47, 21, 1, 3)}</g>
     <ellipse cx="48" cy="42" rx="27" ry="21.5" fill=${c.bean} stroke=${OUTLINE} stroke-width="3"></ellipse>
     ${mood === 'offline' ? nothing : svg`<path d="M28 31 Q31 25.5 37 23.5" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.75"></path>`}
     <path d="M31 57 L31 50 A17 17 0 0 1 65 50 L65 57 Q65 59 63 59 L33 59 Q31 59 31 57 Z"

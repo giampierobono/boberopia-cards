@@ -248,11 +248,18 @@ export class BoberopiaSwitchboardCard extends SwitchboardCardLogic {
     const rows = this.rowModels();
     const title = cfg.title ?? 'Switchboard';
     const look = switchboardLook(rows, title, this.hass);
-    // Only a busy resident walks, and a switchboard never makes it busy: it stays parked.
-    return html`${renderResident(this.resident(), look.mood, { walk: false, bubble: look.bubble })}
+    const switches = rows.flatMap((row) => row.buttons).filter((button) => !button.readOnly);
+    const active = switches
+      .filter((button) => !button.dead && button.on)
+      .map((button) => button.entity);
+    const unavailable = switches.filter((button) => button.dead).length;
+    const source =
+      (cfg as { show_activity?: boolean }).show_activity === true
+        ? `${active.length} / ${switches.length} on${unavailable ? ` · ${unavailable} unavailable` : ''}`
+        : cfg.source;
+    return html`${renderResident(this.resident(), look.mood, { bubble: look.bubble, active })}
       <div class="titled">
-        ${renderTitleRow(title, cfg.source)}
-        ${rows.map((r) => this.renderRow(r, cfg.min ?? '64px'))}
+        ${renderTitleRow(title, source)} ${rows.map((r) => this.renderRow(r, cfg.min ?? '64px'))}
       </div>`;
   }
 }

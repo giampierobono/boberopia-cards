@@ -340,3 +340,94 @@ describe('boberopia-switchboard', () => {
     );
   });
 });
+
+it('renders Treekachu on both Christmas outlets with independent moods', async () => {
+  const tree = 'switch.demo_xmas_tree_lights';
+  const lilTree = 'switch.demo_small_xmas_tree_lights';
+  const other = 'switch.kitchen_xmas_lights';
+  const outlet = { device_class: 'outlet', icon: 'mdi:power-plug' };
+  const h = states({
+    [tree]: ent('on', outlet, tree),
+    [lilTree]: ent('off', outlet, lilTree),
+    [other]: ent('on', outlet, other),
+  });
+  const board = await mount(
+    {
+      rows: [
+        {
+          label: 'LIVING ROOM',
+          buttons: [tree, lilTree, other].map((entity) => ({ label: entity, entity })),
+        },
+      ],
+    },
+    h,
+  );
+  const buttons = btns(board);
+  expect(buttons.map((b) => headOf(b).dataset.creature)).toEqual([
+    'treekachu',
+    'treekachu',
+    'plugsy',
+  ]);
+  expect(buttons.map(headMood)).toEqual(['happy', 'asleep', 'happy']);
+  expect(buttons[0].querySelectorAll('.treekachu-sparks path')).toHaveLength(2);
+  expect(buttons[1].querySelector('.treekachu-sparks')).toBeNull();
+  expect(headOf(buttons[0]).title).toBe(
+    'Treekachu · SPARK\nCollects stray sparks to light its star',
+  );
+  expect(q(board, '.identity .name')?.textContent).toBe('Plugsy');
+  expect(q(board, '.identity .type-chip')?.textContent.trim()).toBe('SPARK');
+  expect(getComputedStyle(q(board, '.identity .type-chip')!).borderRadius).toBe('999px');
+  expect(headCreatureId(h, `${tree}_overheat_alert`)).toBe('plugsy');
+  board.hass = states({
+    [tree]: ent('off', outlet, tree),
+    [lilTree]: ent('on', outlet, lilTree),
+    [other]: ent('on', outlet, other),
+  });
+  await board.updateComplete;
+  expect(buttons.map(headMood)).toEqual(['asleep', 'happy', 'happy']);
+  expect(headOf(buttons[1]).dataset.pop).toBe('a');
+  expect(buttons[1].querySelectorAll('.treekachu-sparks path')).toHaveLength(2);
+});
+
+it('lets Treekachu show the light count and toggle each outlet from its own board', async () => {
+  const tree = 'switch.demo_xmas_tree_lights';
+  const lilTree = 'switch.demo_small_xmas_tree_lights';
+  const setup = {
+    title: 'XMAS LIGHTS',
+    creature: 'treekachu',
+    show_activity: true,
+    rows: [
+      {
+        label: 'LIGHTS',
+        buttons: [
+          { label: 'XMAS TREE', entity: tree },
+          { label: 'LIL XMAS TREE', entity: lilTree },
+        ],
+      },
+    ],
+  };
+  const lights = (a: string, b: string) =>
+    hass({ [tree]: ent(a, {}, tree), [lilTree]: ent(b, {}, lilTree) });
+  const h = lights('off', 'off');
+  const spy = vi.spyOn(h, 'callService');
+  const board = await mount(setup, h);
+  expect(q(board, '.identity .name')?.textContent).toBe('Treekachu');
+  expect(q(board, '.source')?.textContent).toBe('0 / 2 on');
+  const buttons = btns(board);
+  tap(buttons[0]);
+  tap(buttons[1]);
+  expect(spy).toHaveBeenNthCalledWith(1, 'switch', 'toggle', { entity_id: tree });
+  expect(spy).toHaveBeenNthCalledWith(2, 'switch', 'toggle', { entity_id: lilTree });
+  board.hass = lights('on', 'off');
+  await board.updateComplete;
+  expect(q(board, '.source')?.textContent).toBe('1 / 2 on');
+  expect(q(board, '.peek')?.dataset.reaction).toBe('a');
+  board.hass = lights('on', 'on');
+  await board.updateComplete;
+  expect(q(board, '.source')?.textContent).toBe('2 / 2 on');
+  expect(q(board, '.peek')?.dataset.reaction).toBe('b');
+  board.hass = lights('on', 'unavailable');
+  await board.updateComplete;
+  expect(q(board, '.source')?.textContent).toBe('1 / 2 on · 1 unavailable');
+  expect(buttons[1].disabled).toBe(true);
+});

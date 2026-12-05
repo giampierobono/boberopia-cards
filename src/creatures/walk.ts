@@ -29,13 +29,13 @@ export interface Walk {
 }
 
 /**
- * Happy: a slow 20s round trip. It starts parked at the right end, walks to the middle,
+ * Happy: a relaxed 13s round trip. It starts parked at the right end, walks to the middle,
  * stops to look around (a glance right and back), walks on to the left end, turns, and
  * walks all the way back to rest at the right end before the next round.
  */
 export const HAPPY_WALK: Walk = {
   name: 'happy',
-  seconds: 20,
+  seconds: 13,
   stops: [
     [0, 100],
     [6, 100],
@@ -56,10 +56,10 @@ export const HAPPY_WALK: Walk = {
   step: 0.32,
 };
 
-/** Busy: the same path at a 6s round trip, with no stop in the middle. */
+/** Busy: the same path at a 5s round trip, with no stop in the middle. */
 export const BUSY_WALK: Walk = {
   name: 'busy',
-  seconds: 6,
+  seconds: 5,
   stops: [
     [0, 100],
     [4, 100],

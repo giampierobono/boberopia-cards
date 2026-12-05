@@ -111,13 +111,15 @@ const drop = (x: number, y: number, h: number, w: number): SVGTemplateResult =>
 function body(mood: Mood): SVGTemplateResult {
   const c = colours(mood);
   return svg`
+    <g class="blockle-body-sprout">
     <path d="M48 25 C48 20 47 16 48 12" fill="none" stroke=${OUTLINE} stroke-width="2.5"
       stroke-linecap="round"></path>
     <path d="M48 15 C42 16 37 12 37 7 C43 6 48 10 48 15 Z" style="fill: ${c.leafDark}"
       stroke=${OUTLINE} stroke-width="2" stroke-linejoin="round"></path>
     <path d="M48 13 C51 8 57 6 61 9 C58 14 53 15 48 13 Z" style="fill: ${c.leaf}"
       stroke=${OUTLINE} stroke-width="2" stroke-linejoin="round"></path>
-    <rect x="29" y="17" width="13" height="10" rx="3" style="fill: ${c.brick}" stroke=${OUTLINE}
+    </g>
+    <rect class="blockle-brick" x="29" y="17" width="13" height="10" rx="3" style="fill: ${c.brick}" stroke=${OUTLINE}
       stroke-width="3"></rect>
     <rect x="54" y="17" width="13" height="10" rx="3" style="fill: ${c.brick}" stroke=${OUTLINE}
       stroke-width="3"></rect>
@@ -135,10 +137,12 @@ function body(mood: Mood): SVGTemplateResult {
 function head(mood: Mood): SVGTemplateResult {
   const c = colours(mood);
   return svg`
+    <g class="blockle-sprout">
     <path d="M16 9 C16 6 15.5 4 16 2.5" fill="none" stroke=${OUTLINE} stroke-width="1.6"
       stroke-linecap="round"></path>
     <path d="M16 5 C13 5 11 3 11 1.5 C14 1.5 16 3 16 5 Z" style="fill: ${c.leafDark}" stroke=${OUTLINE}
       stroke-width="1.2" stroke-linejoin="round"></path>
+    </g>
     <rect x="6" y="5.5" width="7" height="6" rx="2" style="fill: ${c.brick}" stroke=${OUTLINE}
       stroke-width="2"></rect>
     <rect x="19" y="5.5" width="7" height="6" rx="2" style="fill: ${c.brick}" stroke=${OUTLINE}

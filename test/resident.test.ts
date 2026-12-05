@@ -146,7 +146,7 @@ describe('residentStyles', () => {
       expect(motion).toContain(`@keyframes boberopia-walk-${w}`);
     }
     expect(motion).toMatch(/\.peek\.walking \.creature-eyes\s*\{\s*animation: boberopia-blink/);
-    expect(css).not.toContain('rollipede');
+    expect(motion).not.toMatch(/\.peek\.walk-[^{]*rollipede/);
   });
 
   it('the status region is a real flex box that holds the bubble row, never contents or none', () => {

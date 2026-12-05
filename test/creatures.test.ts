@@ -77,6 +77,12 @@ describe('creatures', () => {
       }
     });
 
+    it('shows sleep marks only while asleep', () => {
+      expect(mount(renderCreature(c, 'asleep')).querySelector('.creature-zee')).not.toBeNull();
+      expect(mount(renderCreature(c, 'happy')).querySelector('.creature-zee')).toBeNull();
+      expect(mount(renderCreature(c, 'offline')).querySelector('.creature-zee')).toBeNull();
+    });
+
     it('turns grey when offline', () => {
       expect(mount(renderCreature(c, 'offline')).outerHTML).toContain('#D9D2C8');
       expect(mount(renderHead(c, 'offline')).outerHTML).toContain('#D9D2C8');
@@ -100,6 +106,70 @@ describe('creatures', () => {
       expect(hidden.hasAttribute('role')).toBe(false);
       expect(mount(renderHead(c, 'happy')).getAttribute('aria-hidden')).toBe('true');
     });
+  });
+});
+
+describe('state-specific animation artwork', () => {
+  it.each([
+    ['scuttlebot', '.scuttlebot-dust', 'busy'],
+    ['dampling', '.dampling-drops', 'busy'],
+    ['wiffle', '.wiffle-signal', 'happy'],
+  ] as const)('shows %s effects only when active', (id, selector, mood) => {
+    const creature = creatures.find((entry) => entry.id === id)!;
+    expect(mount(renderCreature(creature, mood)).querySelector(selector)).not.toBeNull();
+    expect(mount(renderCreature(creature, 'asleep')).querySelector(selector)).toBeNull();
+    expect(mount(renderCreature(creature, 'offline')).querySelector(selector)).toBeNull();
+  });
+
+  it.each([
+    ['plugsy', '.plugsy-grin', '.plugsy-heart'],
+    ['treekachu', '.treekachu-grin', '.treekachu-halo'],
+  ])('gives %s a distinct expression and effect when lit', (id, grin, effect) => {
+    const creature = creatures.find((entry) => entry.id === id)!;
+    const awake = mount(renderCreature(creature, 'happy'));
+    expect(awake.querySelector(grin)?.getAttribute('opacity')).toBe('0');
+    expect(awake.querySelector(effect)?.getAttribute('opacity')).toBe('0');
+    const asleep = mount(renderCreature(creature, 'asleep'));
+    expect(asleep.querySelector(grin)).toBeNull();
+    expect(asleep.querySelector(effect)).toBeNull();
+  });
+
+  it.each([
+    ['plugsy', '.plugsy-idle-body', '.plugsy-idle-static'],
+    ['treekachu', '.treekachu-idle-trunk', '.treekachu-cheek-spark'],
+  ])('gives %s idle artwork independent of the activation effects', (id, body, effect) => {
+    const creature = creatures.find((entry) => entry.id === id)!;
+    const awake = mount(renderCreature(creature, 'happy'));
+    expect(awake.querySelector(body)).not.toBeNull();
+    expect(awake.querySelector(effect)?.getAttribute('opacity')).toBe('0');
+    expect(mount(renderCreature(creature, 'asleep')).querySelector(effect)).toBeNull();
+  });
+
+  it('strings three Christmas lights up to the star and leaves one nightlight in sleep', () => {
+    const tree = creatures.find((entry) => entry.id === 'treekachu')!;
+    const awake = mount(renderCreature(tree, 'happy'));
+    const lights = [...awake.querySelectorAll('.treekachu-bulb-lit')];
+    expect(lights.map((lamp) => lamp.getAttribute('fill'))).toEqual([
+      '#FF526A',
+      '#FFCE46',
+      '#56F2A5',
+    ]);
+    expect(lights.map((lamp) => Number(lamp.getAttribute('cy')))).toEqual([28, 24, 14]);
+    expect(awake.querySelector('.treekachu-star-lit')).not.toBeNull();
+    const asleep = mount(renderCreature(tree, 'asleep'));
+    expect(asleep.querySelectorAll('.treekachu-nightlight')).toHaveLength(1);
+    expect(asleep.querySelectorAll('.creature-zee')).toHaveLength(2);
+    expect(
+      mount(renderCreature(tree, 'offline')).querySelector('.treekachu-nightlight'),
+    ).toBeNull();
+  });
+
+  it('sets the angle of Peeplet’s needle from the measured value', () => {
+    const peeplet = creatures.find((entry) => entry.id === 'peeplet')!;
+    const element = mount(renderCreature(peeplet, 'happy', { pose: { value: 0.75 } }));
+    const needle = element.querySelector<SVGElement>('.peeplet-needle');
+    expect(needle?.style.transform).toBe('rotate(135deg)');
+    expect(needle?.style.transformOrigin).toBe('48px 55px');
   });
 });
 

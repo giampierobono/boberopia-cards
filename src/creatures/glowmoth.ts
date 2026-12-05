@@ -61,7 +61,7 @@ function body(mood: Mood): SVGTemplateResult {
   const c = colours(mood);
   const lit = mood === 'happy' || mood === 'busy';
   return svg`
-    ${halo(lit)}
+    <g class="glowmoth-body-aura">${halo(lit)}</g>
     ${stroke('M43 18 Q41 11 36 9', 2.5, OUTLINE)}
     ${stroke('M53 18 Q55 11 60 9', 2.5, OUTLINE)}
     <path d="M37 9 Q28 1 22 5 Q28 12 37 9 Z" fill=${c.feeler} stroke=${OUTLINE} stroke-width="2"
@@ -69,6 +69,7 @@ function body(mood: Mood): SVGTemplateResult {
     <path d="M59 9 Q68 1 74 5 Q68 12 59 9 Z" fill=${c.feeler} stroke=${OUTLINE} stroke-width="2"
       stroke-linejoin="round"></path>
     ${stroke('M27 5 L29 9 M31 4 L32 8.5 M69 5 L67 9 M65 4 L64 8.5', 1.4, OUTLINE)}
+    <g class="glowmoth-body-wings">
     <path d="M34 30 C22 14 6 16 8 30 C9 40 20 44 34 40 Z" fill=${c.wing} stroke=${OUTLINE}
       stroke-width="3" stroke-linejoin="round"></path>
     <path d="M62 30 C74 14 90 16 88 30 C87 40 76 44 62 40 Z" fill=${c.wing} stroke=${OUTLINE}
@@ -83,6 +84,7 @@ function body(mood: Mood): SVGTemplateResult {
         : svg`<circle cx="19" cy="28" r="3" fill="#FFFFFF" opacity="0.7"></circle>
       <circle cx="77" cy="28" r="3" fill="#FFFFFF" opacity="0.7"></circle>`
     }
+    </g>
     <ellipse class="creature-foot-a" cx="42" cy="64" rx="4.5" ry="3.5" fill=${c.wingLow}
       stroke=${OUTLINE} stroke-width="2"></ellipse>
     <ellipse class="creature-foot-b" cx="54" cy="64" rx="4.5" ry="3.5" fill=${c.wingLow}
@@ -104,14 +106,16 @@ function head(mood: Mood): SVGTemplateResult {
   const c = colours(mood);
   const lit = mood === 'happy' || mood === 'busy';
   return svg`
-    ${lit ? svg`<circle cx="16" cy="18" r="15.5" fill="#FFF0A8" opacity="0.55"></circle>` : nothing}
+    ${lit ? svg`<circle class="glowmoth-aura" cx="16" cy="18" r="15.5" fill="#FFF0A8" opacity="0.55"></circle>` : nothing}
     ${stroke('M13 8 Q11 4 7 2.5 M19 8 Q21 4 25 2.5', 1.5, OUTLINE)}
     <ellipse cx="6.5" cy="2.8" rx="2.6" ry="1.7" fill=${c.feeler} stroke=${OUTLINE} stroke-width="1.2"></ellipse>
     <ellipse cx="25.5" cy="2.8" rx="2.6" ry="1.7" fill=${c.feeler} stroke=${OUTLINE} stroke-width="1.2"></ellipse>
+    <g class="glowmoth-wings">
     <path d="M9 14 C3 6 -1 12 1 19 C2 24 6 25 9 22 Z" fill=${c.wing} stroke=${OUTLINE}
       stroke-width="1.6" stroke-linejoin="round"></path>
     <path d="M23 14 C29 6 33 12 31 19 C30 24 26 25 23 22 Z" fill=${c.wing} stroke=${OUTLINE}
       stroke-width="1.6" stroke-linejoin="round"></path>
+    </g>
     <ellipse cx="16" cy="18.5" rx="10" ry="12" fill=${c.body} stroke=${OUTLINE} stroke-width="2"></ellipse>
     <path d="M7.5 11.5 q2.1 -2.6 4.2 0 q2.1 -2.6 4.2 0 q2.1 -2.6 4.2 0 q2.1 -2.6 4.2 0 L23 13.5 Q16 10.5 9 13.5 Z"
       fill=${c.collar} stroke=${OUTLINE} stroke-width="1.4" stroke-linejoin="round"></path>

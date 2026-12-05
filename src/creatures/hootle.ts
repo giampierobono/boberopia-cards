@@ -80,7 +80,7 @@ function eyes(mood: Mood, c: Colours, f: OwlBox): SVGTemplateResult {
   switch (mood) {
     case 'happy':
     case 'worried':
-      return svg`<g class="creature-eyes">${white}${pupil(3.6)}${lensOpen}</g>`;
+      return svg`<g class="creature-eyes">${white}<g class="hootle-pupil">${pupil(3.6)}</g>${lensOpen}</g>`;
     case 'busy':
       return svg`<g class="creature-eyes">${white}${pupil(2.6)}${lensOpen}</g>`;
     case 'asleep':
@@ -113,10 +113,18 @@ function body(mood: Mood): SVGTemplateResult {
   const c = colours(mood);
   const live = mood === 'happy' || mood === 'busy';
   return svg`
+    ${
+      mood === 'happy'
+        ? svg`<g class="hootle-firefly" opacity="0">
+      <circle r="4.3" fill="#FFE189" stroke=${OUTLINE} stroke-width="1.6"></circle>
+      <path d="M-1 -3 q-5 -6 -6 -2 q1 3 6 3 M1 -3 q2 -6 5 -4 q2 3 -5 5" fill="#E0F5F4" stroke=${OUTLINE} stroke-width="1.2"></path></g>`
+        : nothing
+    }
     <ellipse class="creature-foot-a" cx="41" cy="63.5" rx="4.5" ry="3.5" fill=${c.beak}
       stroke=${OUTLINE} stroke-width="2"></ellipse>
     <ellipse class="creature-foot-b" cx="55" cy="63.5" rx="4.5" ry="3.5" fill=${c.beak}
       stroke=${OUTLINE} stroke-width="2"></ellipse>
+    <g class="react-part hootle-reaction"><g class="hootle-tilt">
     <path d="M29 24 L25 6 L41 17 Z" fill=${c.tuft} stroke=${OUTLINE} stroke-width="3"
       stroke-linejoin="round"></path>
     <path d="M67 24 L71 6 L55 17 Z" fill=${c.tuft} stroke=${OUTLINE} stroke-width="3"
@@ -130,6 +138,7 @@ function body(mood: Mood): SVGTemplateResult {
     <ellipse cx="48" cy="52" rx="12" ry="8.5" fill=${c.belly}></ellipse>
     ${stroke('M42 51 q2 2 4 0 M50 51 q2 2 4 0 M46 55.5 q2 2 4 0', 1.8, c.tuft)}
     ${face(mood, c, { x: 48, y: 33, k: 1, lw: 2.5 })}
+    </g></g>
     ${live ? svg`<circle cx="80" cy="12" r="4" fill=${REC} stroke=${OUTLINE} stroke-width="2"></circle>` : nothing}
     ${mood === 'busy' ? stroke('M74 25 Q78 33 74 41 M79 22 Q85 33 79 44', 2.2, c.lens) : nothing}
     ${mood === 'asleep' ? svg`${zee(75, 12, 7, 2.5)}${zee(85, 3, 5, 2)}` : nothing}
@@ -164,7 +173,7 @@ export const hootle: Creature = {
   dexNo: 5,
   name: 'Hootle',
   tag: 'SPARK',
-  blurb: 'Keeps one eye open, all night long',
+  blurb: 'Keeps watch at night, especially near the food bowl',
   body,
   head,
   matches: (m) => matchScore(m, RULES),

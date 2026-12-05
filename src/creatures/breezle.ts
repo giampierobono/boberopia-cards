@@ -36,10 +36,12 @@ const colours = (mood: Mood): Colours =>
 /** The two-leaf sprout, rooted at (x, y), scale k, outline w. */
 const sprout = (c: Colours, x: number, y: number, k: number, w: number): SVGTemplateResult =>
   svg`<g transform="translate(${x} ${y}) scale(${k})">
+    <g class="breezle-sprout">
     <path d="M0 0 C-2 -8 3 -15 12 -15 C11 -6 6 -1 0 0 Z" fill=${c.leaf} stroke=${OUTLINE}
       stroke-width=${w / k} stroke-linejoin="round"></path>
     <path d="M0 0 C-5 -6 -12 -6 -15 -1 C-9 2 -4 2 0 0 Z" fill=${c.leafLight} stroke=${OUTLINE}
       stroke-width=${w / k} stroke-linejoin="round"></path>
+    </g>
   </g>`;
 
 function body(mood: Mood): SVGTemplateResult {
@@ -51,6 +53,7 @@ function body(mood: Mood): SVGTemplateResult {
       stroke=${OUTLINE} stroke-width="2"></ellipse>
     <ellipse class="creature-foot-b" cx="57" cy="62.5" rx="6" ry="4.5" fill=${c.foot}
       stroke=${OUTLINE} stroke-width="2"></ellipse>
+    ${mood === 'happy' ? svg`<path class="breezle-seed" opacity="0" d="M0 0 Q1 -7 9 -7 Q9 0 0 0 Z" fill=${c.foot} stroke=${OUTLINE} stroke-width="2"></path>` : nothing}
     ${sprout(c, 48, 18, 1, 2.5)}
     <circle cx="48" cy="40" r="22.5" fill=${c.body} stroke=${OUTLINE} stroke-width="3"></circle>
     ${mood === 'offline' ? nothing : svg`<path d="M33 30 Q36 24 42 22" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.75"></path>`}

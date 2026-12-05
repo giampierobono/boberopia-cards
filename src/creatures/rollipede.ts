@@ -123,7 +123,7 @@ function antennae(mood: Mood, c: Colours, w: number, tipW: number): SVGTemplateR
 /** The round head with its antennae and face, centred on the origin. */
 function headArt(mood: Mood, outline: number, detail: number): SVGTemplateResult {
   const c = colours(mood);
-  return svg`${antennae(mood, c, detail, n(outline * 0.67))}
+  return svg`<g class="rollipede-feelers">${antennae(mood, c, detail, n(outline * 0.67))}</g>
     <circle cx="0" cy="0" r="17" style=${fill(c.head)} stroke=${OUTLINE}
       stroke-width=${outline}></circle>
     ${mood === 'offline' ? nothing : svg`<path d="M-11 -9 Q-8 -13 -3 -14" fill="none" stroke="#FFFFFF" stroke-width=${detail} stroke-linecap="round" opacity="0.7"></path>`}
