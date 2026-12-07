@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 
 import type { HassEntity } from 'bober-core/types';
 import { describe, expect, it } from 'vitest';
@@ -50,5 +51,35 @@ describe('census', () => {
     const run = cli(resolve(fixtures, 'full'));
     expect(run.status).toBe(0);
     expect(run.stdout).toContain('whole: 17/17');
+  });
+});
+
+describe('census failures', () => {
+  const unknown = mkdtempSync(join(tmpdir(), 'census-unknown-'));
+  writeFileSync(
+    join(unknown, 'bad.yaml'),
+    'cards:\n  - type: custom:boberopia-nonexistent\n    entity: light.lamp\n',
+  );
+
+  it('records an unknown tag as a mount failure', async () => {
+    const result = await census(unknown, states);
+    expect(result.failures).toEqual([
+      { file: 'bad.yaml', type: 'custom:boberopia-nonexistent', message: 'unknown card type' },
+    ]);
+    expect(formatCensus(result)).toContain(
+      '! mount failed: bad.yaml custom:boberopia-nonexistent: unknown card type',
+    );
+  });
+
+  it('exits 1 on a mount failure and prints the line', () => {
+    const run = cli(unknown);
+    expect(run.status).toBe(1);
+    expect(run.stdout).toContain('! mount failed: bad.yaml custom:boberopia-nonexistent');
+  });
+
+  it('exits 1 for an empty views dir', () => {
+    const run = cli(mkdtempSync(join(tmpdir(), 'census-empty-')));
+    expect(run.status).toBe(1);
+    expect(run.stdout).toContain('! no views found');
   });
 });

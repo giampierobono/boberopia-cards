@@ -17,8 +17,16 @@ export interface ViewCensus {
   heads: Record<string, number>;
 }
 
+export interface MountFailure {
+  file: string;
+  type: string;
+  message: string;
+}
+
 export interface CensusResult {
   views: ViewCensus[];
+  /** Cards that did not mount, an unknown `custom:boberopia-*` tag included. */
+  failures: MountFailure[];
   /** Roster ids that are never whole in any view. */
   missing: string[];
 }
@@ -71,6 +79,7 @@ const bump = (counts: Record<string, number>, id: string) => {
 
 async function mount(config: Record<string, unknown>, hass: HomeAssistant, view: ViewCensus) {
   const tag = (config.type as string).slice('custom:'.length);
+  if (!customElements.get(tag)) throw new Error('unknown card type');
   const el = document.createElement(tag) as CardElement;
   try {
     el.setConfig(config);
@@ -93,7 +102,7 @@ async function mount(config: Record<string, unknown>, hass: HomeAssistant, view:
 
 /**
  * Counts whole and head creatures per view file in `viewsDir` (YAML files, minus `skip`).
- * A card that fails to mount is skipped, so one broken card never hides the rest.
+ * A card that fails to mount is recorded in `failures`, so one broken card never hides the rest.
  */
 export async function census(
   viewsDir: string,
@@ -110,6 +119,7 @@ export async function census(
   } as unknown as HomeAssistant;
 
   const views: ViewCensus[] = [];
+  const failures: MountFailure[] = [];
   const files = readdirSync(viewsDir)
     .filter((f) => /\.ya?ml$/.test(f) && !skip.includes(f))
     .sort();
@@ -118,8 +128,12 @@ export async function census(
     for (const config of boberopiaCards(loadYaml(resolve(viewsDir, file)))) {
       try {
         await mount(config, hass, view);
-      } catch {
-        // A broken card is not a census finding.
+      } catch (error) {
+        failures.push({
+          file,
+          type: String(config.type),
+          message: error instanceof Error ? error.message : String(error),
+        });
       }
     }
     views.push(view);
@@ -128,7 +142,7 @@ export async function census(
   const missing = allCreatures()
     .map((c) => c.id)
     .filter((id) => !whole.has(id));
-  return { views, missing };
+  return { views, failures, missing };
 }
 
 /** The report lines for a result, ending in the `whole: k/n` summary. */
@@ -144,6 +158,8 @@ export function formatCensus(result: CensusResult): string[] {
     `  WHOLE: ${fmt(v.whole)}`,
     `  heads: ${fmt(v.heads)}`,
   ]);
+  if (!result.views.length) lines.push('! no views found');
+  for (const f of result.failures) lines.push(`! mount failed: ${f.file} ${f.type}: ${f.message}`);
   lines.push(`whole: ${String(total - result.missing.length)}/${String(total)}`);
   if (result.missing.length) lines.push(`never whole: ${result.missing.join(' ')}`);
   return lines;

@@ -14,6 +14,10 @@ it('census', async () => {
   const result = await census(env.CENSUS_VIEWS ?? '', states, skip);
   writeFileSync(
     env.CENSUS_OUT ?? '',
-    JSON.stringify({ lines: formatCensus(result), missing: result.missing }),
+    JSON.stringify({
+      lines: formatCensus(result),
+      missing: result.missing,
+      failed: result.failures.length > 0 || result.views.length === 0,
+    }),
   );
 }, 600000);

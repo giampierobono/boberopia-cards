@@ -101,9 +101,13 @@ export function groupCreature(
   hass: HomeAssistant | undefined,
   entities: readonly string[],
 ): Creature | undefined {
-  const ids = new Set(entities.map((e) => headCreatureId(hass, e)));
-  if (ids.size !== 1) return undefined;
-  const [id] = ids;
+  let id: string | undefined;
+  for (const [i, entity] of entities.entries()) {
+    const next = headCreatureId(hass, entity);
+    if (i > 0 && next !== id) return undefined;
+    id = next;
+  }
+  if (id === undefined) return undefined;
   return allCreatures().find((x) => x.id === id);
 }
 
@@ -214,11 +218,11 @@ export class BoberopiaSwitchboardCard extends SwitchboardCardLogic {
   }
 
   /** The `creature` override when registered, else the group's creature, else Plugsy. */
-  private resident(): Creature {
+  private resident(rows: readonly SwitchboardRowModel[]): Creature {
     const chosen = str((this.config as { creature?: unknown }).creature);
     const own = chosen ? allCreatures().find((x) => x.id === chosen) : undefined;
     if (own) return own;
-    const entities = this.rowModels().flatMap((r) => r.buttons.map((b) => b.entity));
+    const entities = rows.flatMap((r) => r.buttons.map((b) => b.entity));
     return (
       groupCreature(this.hass, entities) ??
       creatureFor({ cardType: BoberopiaSwitchboardCard.cardType })
@@ -277,7 +281,7 @@ export class BoberopiaSwitchboardCard extends SwitchboardCardLogic {
       (cfg as { show_activity?: boolean }).show_activity === true
         ? `${active.length} / ${switches.length} on${unavailable ? ` · ${unavailable} unavailable` : ''}`
         : cfg.source;
-    return html`${renderResident(this.resident(), look.mood, { bubble: look.bubble, active })}
+    return html`${renderResident(this.resident(rows), look.mood, { bubble: look.bubble, active })}
       <div class="titled">
         ${renderTitleRow(title, source)} ${rows.map((r) => this.renderRow(r, cfg.min ?? '64px'))}
       </div>`;

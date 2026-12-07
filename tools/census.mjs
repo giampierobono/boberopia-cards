@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Usage: npm run census -- <viewsDir> <states.json> [--skip sandbox.yaml]...
 // Reports which creatures render whole and which only as heads in dashboard views. Exits 0
-// when every roster creature is whole, 1 when some are not, 2 on a usage or run error.
+// when every roster creature is whole and every card mounted, 1 when some creature is not
+// whole, a card failed to mount or no view was found, 2 on a usage or run error.
 // The tool never calls Home Assistant: the states file (`/api/states` shape) is input only.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -51,7 +52,7 @@ try {
     process.exit(2);
   }
   console.log(result.lines.join('\n'));
-  process.exit(result.missing.length ? 1 : 0);
+  process.exit(result.missing.length || result.failed ? 1 : 0);
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
