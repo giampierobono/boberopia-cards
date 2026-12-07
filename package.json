@@ -1,6 +1,6 @@
 {
   "name": "boberopia-cards",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Home Assistant cards where every device is a little creature living on its card",
   "type": "module",
   "license": "MIT",
