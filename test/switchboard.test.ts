@@ -223,6 +223,57 @@ describe('boberopia-switchboard', () => {
     expect(creatureOf(own).getAttribute('aria-label')).toBe('Breezle');
   });
 
+  describe("group's creature", () => {
+    const peek = (c: HTMLElement) => q(c, '.peek')!.dataset.creature;
+    const group = (...entities: string[]) => ({
+      rows: [{ label: 'G', buttons: entities.map((entity) => ({ label: 'X', entity })) }],
+    });
+    const L2 = 'light.example_two';
+    const X1 = 'switch.example_xmas_one';
+    const X2 = 'switch.example_xmas_two';
+
+    it('lights only: glowmoth', async () => {
+      const c = await mount(group(LIGHT, L2), states({ [L2]: ent('off', {}, L2) }));
+      expect(peek(c)).toBe('glowmoth');
+    });
+
+    it('christmas switches only: treekachu', async () => {
+      const c = await mount(
+        group(X1, X2),
+        states({ [X1]: ent('on', {}, X1), [X2]: ent('off', {}, X2) }),
+      );
+      expect(peek(c)).toBe('treekachu');
+    });
+
+    it('a mix of light, plug and fan keeps plugsy', async () => {
+      const c = await mount(group(LIGHT, SW, FAN), states({ [FAN]: ent('on', {}, FAN) }));
+      expect(peek(c)).toBe('plugsy');
+    });
+
+    it('a missing light next to a present light: glowmoth', async () => {
+      const c = await mount(group(LIGHT, 'light.example_missing'));
+      expect(peek(c)).toBe('glowmoth');
+    });
+
+    it('an unavailable light next to a lit one: glowmoth', async () => {
+      const c = await mount(group(LIGHT, L2), states({ [L2]: ent('unavailable', {}, L2) }));
+      expect(peek(c)).toBe('glowmoth');
+    });
+
+    it('no rows: plugsy', async () => {
+      const c = await mount({ rows: [] });
+      expect(peek(c)).toBe('plugsy');
+    });
+
+    it('the creature override beats a unanimous group', async () => {
+      const c = await mount(
+        { ...group(LIGHT, L2), creature: 'rackoon' },
+        states({ [L2]: ent('off', {}, L2) }),
+      );
+      expect(peek(c)).toBe('rackoon');
+    });
+  });
+
   it('unavailable or missing: disabled and struck through', async () => {
     const c = await mount({}, states({ [SW]: ent('unavailable', {}, SW) }));
     const b = btns(c);
@@ -374,7 +425,7 @@ it('renders Treekachu on every Christmas outlet with independent moods', async (
   expect(headOf(buttons[0]).title).toBe(
     'Treekachu · SPARK\nCollects stray sparks to light its star',
   );
-  expect(q(board, '.identity .name')?.textContent).toBe('Plugsy');
+  expect(q(board, '.identity .name')?.textContent).toBe('Treekachu');
   expect(q(board, '.identity .type-chip')?.textContent.trim()).toBe('SPARK');
   expect(getComputedStyle(q(board, '.identity .type-chip')!).borderRadius).toBe('999px');
   expect(headCreatureId(h, 'switch.demo_overheat_alert')).toBe('plugsy');

@@ -223,6 +223,11 @@ describe('christmas tree creature', () => {
     expect(creatureFor({ entityId: 'switch.desk_lamp', domain: 'switch' }).id).toBe('plugsy');
   });
 
+  it('matches whole words only', () => {
+    expect(creatureFor({ entityId: 'switch.xmaster', domain: 'switch' }).id).toBe('plugsy');
+    expect(creatureFor({ entityId: 'switch.christmasy', domain: 'switch' }).id).toBe('plugsy');
+  });
+
   it('matches an icon keyword', () => {
     expect(
       creatureFor({ entityId: 'switch.desk', domain: 'switch', icon: 'mdi:string-lights-xmas' }).id,

@@ -93,6 +93,21 @@ export function headCreatureId(hass: HomeAssistant | undefined, entity: string):
 }
 
 /**
+ * The creature every entity's head maps to, or undefined when the list is empty or the heads
+ * disagree (a mixed group keeps the card's own creature). Missing or unavailable entities
+ * still match by their id.
+ */
+export function groupCreature(
+  hass: HomeAssistant | undefined,
+  entities: readonly string[],
+): Creature | undefined {
+  const ids = new Set(entities.map((e) => headCreatureId(hass, e)));
+  if (ids.size !== 1) return undefined;
+  const [id] = ids;
+  return allCreatures().find((x) => x.id === id);
+}
+
+/**
  * Rows of toggle bricks, like its terminal twin: each button is a brick with the head of
  * its device's creature (Plugsy unless another one fits), butter when on and beige when
  * off. A tap toggles, a hold opens more-info; sensors are read-only. Plugsy lives on the
@@ -198,11 +213,16 @@ export class BoberopiaSwitchboardCard extends SwitchboardCardLogic {
     ensureFont();
   }
 
-  /** Plugsy by default; the `creature` override when registered. */
+  /** The `creature` override when registered, else the group's creature, else Plugsy. */
   private resident(): Creature {
     const chosen = str((this.config as { creature?: unknown }).creature);
     const own = chosen ? allCreatures().find((x) => x.id === chosen) : undefined;
-    return own ?? creatureFor({ cardType: BoberopiaSwitchboardCard.cardType });
+    if (own) return own;
+    const entities = this.rowModels().flatMap((r) => r.buttons.map((b) => b.entity));
+    return (
+      groupCreature(this.hass, entities) ??
+      creatureFor({ cardType: BoberopiaSwitchboardCard.cardType })
+    );
   }
 
   private renderButton(b: SwitchboardButtonModel): TemplateResult {
