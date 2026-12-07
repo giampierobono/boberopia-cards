@@ -62,10 +62,13 @@ from the throwaway demo instance or from a local fixture page, never from a real
 Run `npm run demo:up` first (it builds the bundle and starts `boberopia-demo`), then
 `npm run screenshots`, then `npm run demo:down`. `npm run screenshots -- --only <part>` takes one
 part only: `cards` (one PNG per card type), `strategy` (the generated views, desktop and phone),
-`roster` (`creatures.png`), `creatures` (`creatures.gif` and one GIF per creature in
+`roster` (`creatures.png` and `creatures.gif`), `creatures` (one GIF per creature in
 `docs/images/creatures/`), `tour` (`cards-tour.gif`), `header` (`header-anim.gif`) or `theme`
 (the theme's dashboard, settings and phone shots). `roster` and `creatures` mount the real
-creature renderer on a fixture page and need no demo. The script reads the demo's token from its
+creature renderer on a fixture page and need no demo. Each creature plays the story of its home
+card: the ones whose card walks them (`WALKERS` in `tools/screenshots.mjs`) idle, walk while
+busy and idle again; every other one dozes, wakes up and dozes off again without moving. Keep
+`WALKERS` in step with the cards that pass `walk` to their resident. The script reads the demo's token from its
 temp folder and never prints it, and it never taps a card.
 
 It needs Docker (for the demo), Chromium at `CHROMIUM_PATH` (default `/usr/bin/chromium`;

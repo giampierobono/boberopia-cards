@@ -8,7 +8,7 @@ export const BOBEROPIA_COPY: StrategyCopy = {
   homeTitle: 'Home',
   otherName: 'Other',
   homeCommand: 'Everything at a glance',
-  groupCommand: (id) => (id === 'other' ? 'Odds and ends' : `Inside ${sentence(id)}`),
+  groupCommand: (id) => (id === 'other' ? 'Odds and ends' : sentence(id)),
   sections: {
     controls: 'Switches and lights',
     climate: 'Climate',

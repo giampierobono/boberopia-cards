@@ -2,7 +2,7 @@
 
 Grid of `image` snapshots, each in a small brick frame with a label and its age.
 
-![boberopia-gallery](../images/gallery.png)
+![A boberopia-gallery: Hootle on top and three snapshot tiles, each with its name and age](../images/gallery.png)
 
 The age reads `5m ago`, `3h ago` or `2d ago` and stays current on the shared clock. The grid
 fills each row with as many frames as fit at the `min` width and wraps the rest, so a phone shows

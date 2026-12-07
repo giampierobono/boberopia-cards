@@ -55,7 +55,13 @@ describe('doc links', () => {
   const cardDocs = readdirSync(resolve(ROOT, 'docs', 'cards')).map((f) =>
     resolve(ROOT, 'docs', 'cards', f),
   );
-  const files = [resolve(ROOT, 'README.md'), ...cardDocs];
+  const files = [
+    resolve(ROOT, 'README.md'),
+    ...cardDocs,
+    resolve(ROOT, 'docs', 'data-formats.md'),
+    resolve(ROOT, 'docs', 'strategy.md'),
+    resolve(ROOT, 'CONTRIBUTING.md'),
+  ];
 
   /** Relative link and image targets (`](x)` and `src="x"`), without anchors or web URLs. */
   const targets = (text: string): string[] =>
@@ -210,4 +216,80 @@ describe('heading parity with the terminal docs', () => {
       expect(ours).toBeGreaterThanOrEqual(theirs);
     });
   }
+});
+
+/**
+ * The nested option tables ("Each item of `rows`:") against the item interfaces core declares
+ * for them. Core exports no runtime list of item keys, only TypeScript interfaces, so the test
+ * reads the interface's fields from core's source (`node_modules/bober-core/src/cards`). It can
+ * only check what core declares there: item keys a card might read without declaring them, or
+ * the value types and defaults in the table, are not checked mechanically.
+ */
+const NESTED: Record<string, Record<string, string>> = {
+  covers: { '`rows`': 'CoverRow' },
+  gallery: { '`images`': 'GalleryImage' },
+  gauges: { '`items`': 'GaugeItem', '`footer`': 'GaugeFooter' },
+  header: { '`checks`': 'HeaderCheck', '`limits`': 'HeaderLimit' },
+  kv: { '`rows`': 'KvRow' },
+  matrix: { '`rows`': 'MatrixRow' },
+  switchboard: { '`rows`': 'SwitchboardRow', '`buttons`': 'SwitchboardButton' },
+  uplink: { '`routes`': 'UplinkRoute', '(`from`, `to`)': 'UplinkNode' },
+};
+
+/** The field names of an interface declared in core's source for a card. */
+function coreItemKeys(card: string, name: string): string[] {
+  const source = readFileSync(
+    resolve(ROOT, 'node_modules', 'bober-core', 'src', 'cards', `${card}.ts`),
+    'utf8',
+  );
+  const body = new RegExp(
+    `^export interface ${name}(?: extends [^{]+)? \\{\\n([\\s\\S]*?)^\\}`,
+    'm',
+  ).exec(source)?.[1];
+  if (body === undefined) throw new Error(`core declares no ${name} in ${card}.ts`);
+  return [...body.matchAll(/^ {2}(\w+)\??:/gm)].map((m) => m[1]).sort();
+}
+
+/** The option names of the table that follows "Each item of <list>:" (or "Each node <list>:"). */
+function nestedTable(text: string, list: string): string[] {
+  const at = text.search(
+    new RegExp(`^Each (?:item of|node) ${list.replace(/[()]/g, '\\$&')}:`, 'm'),
+  );
+  if (at < 0) return [];
+  const table = /(?:^\|.*\n)+/m.exec(text.slice(at))?.[0] ?? '';
+  return [...table.matchAll(/^\| `(\w+)`/gm)].map((m) => m[1]).sort();
+}
+
+describe('nested option tables', () => {
+  it('covers every card page with a nested table', () => {
+    const pages = names.filter((n) =>
+      /^Each (item of|node)/m.test(readFileSync(docPath(`boberopia-${n}`), 'utf8')),
+    );
+    expect(pages.sort()).toEqual(Object.keys(NESTED).sort());
+  });
+
+  for (const [card, lists] of Object.entries(NESTED)) {
+    for (const [list, iface] of Object.entries(lists)) {
+      it(`boberopia-${card} documents exactly the keys of each ${list} item (${iface})`, () => {
+        const documented = nestedTable(readFileSync(docPath(`boberopia-${card}`), 'utf8'), list);
+        expect(documented).toEqual(coreItemKeys(card, iface));
+      });
+    }
+  }
+});
+
+describe('Boberopia headings', () => {
+  it('every card page has a Creature section', () => {
+    const missing = names.filter(
+      (n) => !/^## Creature$/m.test(readFileSync(docPath(`boberopia-${n}`), 'utf8')),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it('the README explains the creatures, how they pick a card and their moods', () => {
+    const readme = readFileSync(resolve(ROOT, 'README.md'), 'utf8');
+    for (const h of ['## Creatures', '## How creatures pick a card', '## Moods']) {
+      expect(readme.split('\n'), h).toContain(h);
+    }
+  });
 });

@@ -2,7 +2,7 @@
 
 Number table: one row per metric with its creature head, one small brick per period.
 
-![boberopia-matrix](../images/matrix.png)
+![A boberopia-matrix: rows for temperature and humidity with creature heads, and columns now, battery and CO2 as value cells](../images/matrix.png)
 
 Each row starts with the head of its first entity's creature and its label, then one small brick
 per cell, its number coloured by the row's `cls`. On a wide card the column names head the

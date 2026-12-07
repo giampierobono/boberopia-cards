@@ -2,7 +2,7 @@
 
 A value against its target on a scale, with a tolerance band and a verdict. Read-only.
 
-![boberopia-setpoint](../images/setpoint.png)
+![A boberopia-setpoint: Thermole on top, the current temperature 16 °C, the target 18 °C, a tolerance bar with a marker and an On target pill](../images/setpoint.png)
 
 The current value is big on the left and the target on the right; the scale below has the
 tolerance band in mint, the value's fill and a flag on the target. Thermole lives on the card.

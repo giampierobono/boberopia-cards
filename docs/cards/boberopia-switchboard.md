@@ -2,7 +2,7 @@
 
 Rows of toggle bricks, each with its device's creature head: tap toggles, hold opens the entity; sensors are read-only indicators.
 
-![boberopia-switchboard](../images/switchboard.png)
+![A boberopia-switchboard: Plugsy on top and bricks grouped as Lights and Misc, each with its creature head; on bricks in butter yellow](../images/switchboard.png)
 
 The brick is butter when on and beige when off, and the head wakes up and sleeps with it. Plugsy
 lives on the card, unless every button shares another creature (see Creature below).

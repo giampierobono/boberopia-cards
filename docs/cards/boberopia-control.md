@@ -2,7 +2,7 @@
 
 Compact control brick: a creature head, the name and the current state in a pill, e.g. `On`.
 
-![boberopia-control](../images/control.png)
+![A boberopia-control: Thermole's head, the name Outside and the temperature in a pill](../images/control.png)
 
 The whole card is a cream brick that squashes when pressed. The pill on the right is butter
 while the entity is on, beige when it is off, a sky-blue number with its unit for a sensor, and

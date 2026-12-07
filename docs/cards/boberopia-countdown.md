@@ -2,7 +2,7 @@
 
 Appliance timer: Tockle's head beside the time left, an energy bar that drains from the total, the device status and optional detail rows.
 
-![boberopia-countdown](../images/countdown.png)
+![A boberopia-countdown: Tockle's head, 42 min left, a draining green bar, the status Running and a power row](../images/countdown.png)
 
 While it runs, the time shows in minutes (`25 min left`) or from an hour up as `1:35 h:mm left`,
 and the bar is green. In the last 10% of the total the bar turns coral. In an idle state it reads

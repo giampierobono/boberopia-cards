@@ -85,8 +85,8 @@ describe('boberopia dashboard strategy', () => {
   });
 
   it('names a group view in sentence case, and the other group as odds and ends', () => {
-    expect(BOBEROPIA_COPY.groupCommand('living_room')).toBe('Inside Living room');
-    expect(BOBEROPIA_COPY.groupCommand('kitchen')).toBe('Inside Kitchen');
+    expect(BOBEROPIA_COPY.groupCommand('living_room')).toBe('Living room');
+    expect(BOBEROPIA_COPY.groupCommand('kitchen')).toBe('Kitchen');
     expect(BOBEROPIA_COPY.groupCommand('other')).toBe('Odds and ends');
   });
 });

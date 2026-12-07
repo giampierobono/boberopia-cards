@@ -2,7 +2,7 @@
 
 Free-form panel: a bold title row with a `source` on the right, a body of text or markup, an optional icon facing the body, and the device's creature on top.
 
-![boberopia-panel](../images/panel.png)
+![A boberopia-panel: the title Status, the value 15.6 in big leaf-green digits and the word temperature beside it](../images/panel.png)
 
 The `source` and `body` render markup, so a template result such as
 `<span class="a">DRYING 12 MIN</span>` keeps its colours and sizes. When the panel has an
@@ -18,7 +18,7 @@ quiet text card with no creature.
 | `source`      | string, template                     | —       | Text at the right of the title, through the markup whitelist.                                                                                            |
 | `body`        | string, template                     | —       | Body text, through the markup whitelist.                                                                                                                 |
 | `icon`        | icon, template                       | —       | Optional icon, for example `mdi:weather-sunny`, on the right, facing the body (the title row when there is no body). Nothing is drawn while it is empty. |
-| `icon_color`  | string, template                     | ink     | Icon colour, any CSS colour, used as written; the `--boberopia-*` variables fit the palette.                                                             |
+| `icon_color`  | string, template                     | ink     | Icon colour, any CSS colour; the `--boberopia-*` variables fit the palette. Terminal colours are mapped, as on the small cards.                          |
 | `icon_anim`   | `spin`, `float` or `pulse`, template | none    | Icon animation; any other value means no animation. Reduced motion stops it.                                                                             |
 | `entity`      | entity                               | —       | Optional. The device the panel is about: it picks the resident creature and is the default target of the actions.                                        |
 | `size`        | `s`, `m` or `l`                      | `m`     | Base font size: `s` 12px, `m` 14px, `l` 18px (for wall tablets).                                                                                         |
@@ -30,13 +30,14 @@ At least one of `title`, `source` and `body` is required; otherwise the card thr
 
 The icon is the panel's own picture, separate from the creature: a weather panel can show `mdi:weather-rainy` while its resident stays on top. On a narrow card the source drops under the title.
 
+The common option `fill` (true or false) is also accepted; see [Common options](../../README.md#common-options).
+
 ### Markup
 
-The colour classes take the Boberopia hues: `g` leaf green, `c` sky blue, `a` warm orange, `r`
-coral (bold), `d` muted and `w` ink. Text written for the terminal set keeps its meaning.
-`alarm` and `blink` fade gently, and stay solid with reduced motion.
-
-The common option `fill` (true or false) is also accepted; see [Common options](../../README.md#common-options).
+The colour classes take the Boberopia hues: `g` leaf ink, `c` deep sky, `a` heat ink, `r` alert
+coral (bold), `d` muted and `w` ink (bold); the full list is in the
+[markup vocabulary](../../README.md#markup-vocabulary). `alarm` and `blink` fade gently, and stay
+solid with reduced motion.
 
 ## Examples
 

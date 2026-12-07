@@ -2,7 +2,7 @@
 
 Robot vacuum panel: a little floor tile with the robot, the status, a battery bar and Start, Pause, Dock and Stop bricks.
 
-![boberopia-vacuum](../images/vacuum.png)
+![A boberopia-vacuum: Scuttlebot on top, a robot on its dock, the status Cleaning, a battery bar and start, pause, dock, stop and locate buttons](../images/vacuum.png)
 
 The robot laps the rug while it cleans (faster on its way home) and sits on its mint dock when
 docked or charging. Next to it are the status (the vacuum's state in words, such as `Cleaning`

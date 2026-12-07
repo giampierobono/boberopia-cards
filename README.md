@@ -3,9 +3,7 @@
 Native Lit cards for Home Assistant in cozy pastel bricks, where every device is a little
 creature living on its card. 25 cards, 17 original creatures that wake, work, worry and sleep
 with your devices, a dashboard strategy that builds a whole dashboard for you, and a matching
-[theme](https://github.com/giampierobono/boberopia-theme). It is the cozy sibling of
-[Bober Terminal](https://github.com/giampierobono/bober-terminal-cards): every card is a twin
-of a terminal card, with the same options.
+[theme](https://github.com/giampierobono/boberopia-theme).
 
 [![HACS: custom repository](https://img.shields.io/badge/HACS-custom%20repository-41BDF5)](#hacs-custom-repository)
 [![Home Assistant 2025.5+](https://img.shields.io/badge/Home%20Assistant-2025.5%2B-18BCF2)](https://www.home-assistant.io/)
@@ -15,14 +13,14 @@ of a terminal card, with the same options.
 
 ## Features
 
-- 25 cards for tiles, buttons, gauges, tables, logs, cameras, climate and network status, each
-  the twin of a Bober Terminal card: a terminal config works after renaming
-  `custom:bober-terminal-` to `custom:boberopia-`.
+- 25 cards for tiles, buttons, gauges, tables, logs, cameras, climate, covers and network
+  status.
 - 17 original creatures. Each device gets the one that fits it, by what the device is: a
   shutter gets Rollipede, a fan Breezle, a lamp Glowmoth. Big cards have a whole creature
   peeking over the top edge; small cards and table rows carry its head.
-- Creatures show how the device is doing: happy, busy, asleep, worried or offline. A busy one
-  walks along its card, a worried one says why in a speech bubble.
+- Creatures show how the device is doing: happy, busy, asleep, worried or offline. On the fan,
+  vacuum, setpoint, covers and appliance panel cards a busy one walks along its card; a worried
+  one says why in a speech bubble.
 - A dashboard strategy: pick **Boberopia** when you add a dashboard and get a home view, one
   view per area and a view for everything else, already full of creatures.
 - Native Home Assistant: no extra dependencies, a visual editor for every card, `fill` and
@@ -31,37 +29,40 @@ of a terminal card, with the same options.
 - Gentle on the browser: creatures move by transform and opacity only, small heads never move
   on their own, and `prefers-reduced-motion` stops all animation.
 
-![Cards tour](docs/images/cards-tour.gif)
+![A tour of the gallery dashboard: the camera snapshots, the clock, the container table with Rackoon, the WireGuard peers and Quillow's event log](docs/images/cards-tour.gif)
 
 ## Creatures
 
-![All 17 creatures, each in its happy idle and then its own working move](docs/images/creatures.gif)
+![All 17 creatures at once: the six whose cards walk them set off along their cards, the others doze, wake up and doze off again in place](docs/images/creatures.gif)
 
 The roster: 17 creatures, #000 Blockle to #016 Treekachu. Each has a dex number, a name, a type
 tag and a one-line blurb, shown on the card it lives on; hover a head to read them. Every
-animation below is the real creature from the cards, captured from the same renderer: its happy
-idle, then its busy or working move, then back to idle. A still sheet of the whole roster is in
-[creatures.png](docs/images/creatures.png).
+animation below is the real creature from the cards, captured from the same renderer, doing what
+it does on its home card. The six whose home card walks them (Fryble, Dampling, Breezle,
+Rollipede, Scuttlebot and Thermole) idle, set off on their busy walk with their working move, and
+idle again. Every other creature stays where it is: it dozes, wakes up with its reaction and its
+happy idle, and dozes off again. The caption under each animation says which. A still sheet of
+the whole roster is in [creatures.png](docs/images/creatures.png).
 
-| Creature                                                                      | Dex  | Name       | Tag   | Blurb                                         | Lives on                                                                                                                |
-| ----------------------------------------------------------------------------- | ---- | ---------- | ----- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/images/creatures/blockle.gif" width="150" alt="Blockle">       | #000 | Blockle    | STONE | Holds the house together, one brick at a time | Anything no other creature claims: the fallback, and the head of many a plain row.                                      |
-| <img src="docs/images/creatures/fryble.gif" width="150" alt="Fryble">         | #001 | Fryble     | HEAT  | Wakes up at the smell of fries                | Air fryers, ovens and other cooking appliances, usually on a panel. Says when a cycle is done.                          |
-| <img src="docs/images/creatures/dampling.gif" width="150" alt="Dampling">     | #002 | Dampling   | WATER | Drinks the damp out of the air                | Humidifiers, dehumidifiers, humidity and moisture sensors. Says when its tank is full.                                  |
-| <img src="docs/images/creatures/breezle.gif" width="150" alt="Breezle">       | #003 | Breezle    | LEAF  | Keeps the air fresh and the leaves happy      | `boberopia-fan`; fans, air purifiers and air-quality sensors. Asks for a new filter.                                    |
-| <img src="docs/images/creatures/rollipede.gif" width="150" alt="Rollipede">   | #004 | Rollipede  | STONE | Curls up when the sun gets too bright         | `boberopia-covers`, and every cover wherever it is shown. Unrolls as the shutters close.                                |
-| <img src="docs/images/creatures/hootle.gif" width="150" alt="Hootle">         | #005 | Hootle     | SPARK | Keeps watch at night, one eye always open     | `boberopia-camera` and `boberopia-gallery`; cameras and image entities.                                                 |
-| <img src="docs/images/creatures/scuttlebot.gif" width="150" alt="Scuttlebot"> | #006 | Scuttlebot | STONE | Collects every crumb it can find              | `boberopia-vacuum`; robot vacuums and lawn mowers. Asks for help when stuck.                                            |
-| <img src="docs/images/creatures/thermole.gif" width="150" alt="Thermole">     | #007 | Thermole   | HEAT  | Keeps every room just the right warm          | `boberopia-setpoint`; thermostats, water heaters and temperature sensors.                                               |
-| <img src="docs/images/creatures/plugsy.gif" width="150" alt="Plugsy">         | #008 | Plugsy     | SPARK | Flips things on with a happy little fizz      | `boberopia-switchboard`; switches, input booleans, outlets, power and energy sensors.                                   |
-| <img src="docs/images/creatures/peeplet.gif" width="150" alt="Peeplet">       | #009 | Peeplet    | LEAF  | Peeks at every number in the garden           | `boberopia-gauges`; numbers and counters, and any plain sensor nothing else claims. Its belly needle follows the value. |
-| <img src="docs/images/creatures/glowmoth.gif" width="150" alt="Glowmoth">     | #010 | Glowmoth   | SPARK | Glows softly wherever a lamp is on            | Lights: on controls, buttons, tiles and switchboard bricks. Its lamp tummy glows while the light is on.                 |
-| <img src="docs/images/creatures/rackoon.gif" width="150" alt="Rackoon">       | #011 | Rackoon    | STONE | Keeps every little box humming in its rack    | `boberopia-docker-table`; servers, NAS boxes, containers, CPU and disk sensors.                                         |
-| <img src="docs/images/creatures/wiffle.gif" width="150" alt="Wiffle">         | #012 | Wiffle     | WATER | Listens for every little signal in the air    | `boberopia-uplink` and `boberopia-wg-peers`; connectivity sensors, routers and VPNs. Says when a link drops.            |
-| <img src="docs/images/creatures/tockle.gif" width="150" alt="Tockle">         | #013 | Tockle     | STONE | Counts every minute and rings right on time   | `boberopia-clock` and `boberopia-countdown`; timers and stopwatches.                                                    |
-| <img src="docs/images/creatures/rebootle.gif" width="150" alt="Rebootle">     | #014 | Rebootle   | LEAF  | Happy to go round and try it all again        | `boberopia-restart-button`; scripts, automations, and buttons nothing else claims.                                      |
-| <img src="docs/images/creatures/quillow.gif" width="150" alt="Quillow">       | #015 | Quillow    | LEAF  | Writes down every little thing that happens   | `boberopia-event-log`; to-do lists, text helpers, logs and notes.                                                       |
-| <img src="docs/images/creatures/treekachu.gif" width="150" alt="Treekachu">   | #016 | Treekachu  | SPARK | Collects stray sparks to light its star       | Christmas plugs and lights: a switch or light whose id or icon says `xmas` or `christmas`.                              |
+| Creature                                                                                                                                                        | Dex  | Name       | Tag   | Blurb                                         | Lives on                                                                                                                |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ---------- | ----- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/images/creatures/blockle.gif" width="150" alt="Blockle, animated"><br><sub>Stays on its card; wakes when its device turns on.</sub>              | #000 | Blockle    | STONE | Holds the house together, one brick at a time | Anything no other creature claims: the fallback, and the head of many a plain row.                                      |
+| <img src="docs/images/creatures/fryble.gif" width="150" alt="Fryble, animated"><br><sub>Walks while the appliance cooks.</sub>                                  | #001 | Fryble     | HEAT  | Wakes up at the smell of fries                | Air fryers, ovens and other cooking appliances, usually on a panel. Says when a cycle is done.                          |
+| <img src="docs/images/creatures/dampling.gif" width="150" alt="Dampling, animated"><br><sub>Walks while the appliance runs.</sub>                               | #002 | Dampling   | WATER | Drinks the damp out of the air                | Humidifiers, dehumidifiers, humidity and moisture sensors. Says when its tank is full.                                  |
+| <img src="docs/images/creatures/breezle.gif" width="150" alt="Breezle, animated"><br><sub>Walks while the fan runs.</sub>                                       | #003 | Breezle    | LEAF  | Keeps the air fresh and the leaves happy      | `boberopia-fan`; fans, air purifiers and air-quality sensors. Asks for a new filter.                                    |
+| <img src="docs/images/creatures/rollipede.gif" width="150" alt="Rollipede, animated"><br><sub>Walks while the shutters move; strolls while they are open.</sub> | #004 | Rollipede  | STONE | Curls up when the sun gets too bright         | `boberopia-covers`, and every cover wherever it is shown. Unrolls as the shutters close.                                |
+| <img src="docs/images/creatures/hootle.gif" width="150" alt="Hootle, animated"><br><sub>Stays on its card; wakes when the camera gives a picture.</sub>         | #005 | Hootle     | SPARK | Keeps watch at night, one eye always open     | `boberopia-camera` and `boberopia-gallery`; cameras and image entities.                                                 |
+| <img src="docs/images/creatures/scuttlebot.gif" width="150" alt="Scuttlebot, animated"><br><sub>Walks while the vacuum cleans or heads home.</sub>              | #006 | Scuttlebot | STONE | Collects every crumb it can find              | `boberopia-vacuum`; robot vacuums and lawn mowers. Asks for help when stuck.                                            |
+| <img src="docs/images/creatures/thermole.gif" width="150" alt="Thermole, animated"><br><sub>Walks while the thermostat heats or cools.</sub>                    | #007 | Thermole   | HEAT  | Keeps every room just the right warm          | `boberopia-setpoint`; thermostats, water heaters and temperature sensors.                                               |
+| <img src="docs/images/creatures/plugsy.gif" width="150" alt="Plugsy, animated"><br><sub>Stays on its card; wakes when a switch turns on.</sub>                  | #008 | Plugsy     | SPARK | Flips things on with a happy little fizz      | `boberopia-switchboard`; switches, input booleans, outlets, power and energy sensors.                                   |
+| <img src="docs/images/creatures/peeplet.gif" width="150" alt="Peeplet, animated"><br><sub>Stays on its card; its belly needle follows the value.</sub>          | #009 | Peeplet    | LEAF  | Peeks at every number in the garden           | `boberopia-gauges`; numbers and counters, and any plain sensor nothing else claims. Its belly needle follows the value. |
+| <img src="docs/images/creatures/glowmoth.gif" width="150" alt="Glowmoth, animated"><br><sub>Stays on its card; wakes and glows when the light turns on.</sub>   | #010 | Glowmoth   | SPARK | Glows softly wherever a lamp is on            | Lights: on controls, buttons, tiles and switchboard bricks. Its lamp tummy glows while the light is on.                 |
+| <img src="docs/images/creatures/rackoon.gif" width="150" alt="Rackoon, animated"><br><sub>Stays on its card; happy while the containers run.</sub>              | #011 | Rackoon    | STONE | Keeps every little box humming in its rack    | `boberopia-docker-table`; servers, NAS boxes, containers, CPU and disk sensors.                                         |
+| <img src="docs/images/creatures/wiffle.gif" width="150" alt="Wiffle, animated"><br><sub>Stays on its card; worried when a link drops.</sub>                     | #012 | Wiffle     | WATER | Listens for every little signal in the air    | `boberopia-uplink` and `boberopia-wg-peers`; connectivity sensors, routers and VPNs. Says when a link drops.            |
+| <img src="docs/images/creatures/tockle.gif" width="150" alt="Tockle, animated"><br><sub>Stays on its card; wakes when the timer starts.</sub>                   | #013 | Tockle     | STONE | Counts every minute and rings right on time   | `boberopia-clock` and `boberopia-countdown`; timers and stopwatches.                                                    |
+| <img src="docs/images/creatures/rebootle.gif" width="150" alt="Rebootle, animated"><br><sub>Stays on its card; happy while the container runs.</sub>            | #014 | Rebootle   | LEAF  | Happy to go round and try it all again        | `boberopia-restart-button`; scripts, automations, and buttons nothing else claims.                                      |
+| <img src="docs/images/creatures/quillow.gif" width="150" alt="Quillow, animated"><br><sub>Stays on its card; wakes when the log has events.</sub>               | #015 | Quillow    | LEAF  | Writes down every little thing that happens   | `boberopia-event-log`; to-do lists, text helpers, logs and notes.                                                       |
+| <img src="docs/images/creatures/treekachu.gif" width="150" alt="Treekachu, animated"><br><sub>Stays on its card; wakes when the Christmas lights turn on.</sub> | #016 | Treekachu  | SPARK | Collects stray sparks to light its star       | Christmas plugs and lights: a switch or light whose id or icon says `xmas` or `christmas`.                              |
 
 Type tags are colour pills: HEAT orange, WATER blue, LEAF green, SPARK yellow, STONE brown.
 
@@ -109,16 +110,30 @@ still counts, by its entity id.
 
 A creature has five moods, set by its device on every update.
 
-| Mood    | When                                                                                                                                                                                  | What it does                                                                                                                                               |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Happy   | The device is up and fine: `on`, `open`, `playing`, `cleaning`, `heat`, `cool`, `auto`, a value within its thresholds, a finished cooking cycle.                                      | Smiles and plays its little idle gesture in place, blinking now and then.                                                                                  |
-| Busy    | The device is at work: a shutter moving, a fan running, a vacuum cleaning or heading home, a thermostat heating or cooling, an appliance cooking, drying or running, a timer running. | Shows its working move (Breezle's breeze, Fryble's steam, Rebootle's spinning arrow) and walks along the card's top edge.                                  |
-| Asleep  | The device is off, closed, docked or idle.                                                                                                                                            | Closes its eyes, breathes softly and lets out a few `z`s, parked.                                                                                          |
-| Worried | Something needs you: a `bad` threshold crossed, a container at fault, a full tank, a worn filter, a stuck robot, a dropped link, the last 10% of a timer.                             | Raises its brows and, for its own events, says why in a speech bubble that screen readers announce. It stays put so the bubble does not have to follow it. |
-| Offline | The entity is missing, `unavailable` or `unknown`.                                                                                                                                    | Turns grey. Missing or unavailable, it says `<name>: I can't reach this device`; merely unknown, it stays quiet.                                           |
+| Mood    | When                                                                                                                                                                                                                                               | What it does                                                                                                                                                      |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Happy   | The device is up and fine: `on`, `open`, `playing`, `cleaning`, `heat`, `cool`, `auto`, a value within its thresholds, a finished cooking cycle. On the fan, vacuum and panel cards `on` and `cleaning` mean at work, so they count as busy there. | Smiles and plays its little idle gesture in place, blinking now and then.                                                                                         |
+| Busy    | The device is at work: a shutter moving, a fan running, a vacuum cleaning or heading home, a thermostat heating or cooling, an appliance cooking, drying or running, a timer running.                                                              | Shows its working move (Breezle's breeze, Fryble's steam, Rebootle's spinning arrow); on a card that walks its resident (below) it also walks along the top edge. |
+| Asleep  | The device is off, closed, docked or idle.                                                                                                                                                                                                         | Closes its eyes, breathes softly and lets out a few `z`s, parked.                                                                                                 |
+| Worried | Something needs you: a `bad` threshold crossed, a container at fault, a full tank, a worn filter, a stuck robot, a dropped link, the last 10% of a timer.                                                                                          | Raises its brows and, for its own events, says why in a speech bubble that screen readers announce. It stays put so the bubble does not have to follow it.        |
+| Offline | The entity is missing, `unavailable` or `unknown`.                                                                                                                                                                                                 | Turns grey. Missing or unavailable, it says `<name>: I can't reach this device`; merely unknown, it stays quiet.                                                  |
 
-- **Only a busy resident walks.** Every other mood stays parked on the right of the top edge.
-  The one exception is Rollipede on the covers card, which also strolls slowly while happy.
+- **Who walks.** Only these residents ever leave their spot on the right of the top edge:
+  - Breezle on `boberopia-fan`, Scuttlebot on `boberopia-vacuum` and Thermole on
+    `boberopia-setpoint`, while busy;
+  - Rollipede on `boberopia-covers`, briskly while a shutter moves and in a slow stroll while
+    happy;
+  - the creature on a `boberopia-panel` whose entity is at work (`on`, `cooking`,
+    `preheating`, `heating`, `baking`, `frying`, `running`, `working`, `busy`, `drying`,
+    `dehumidifying`, `humidifying`, `purifying` or `cleaning`), such as Fryble or Dampling.
+    Tockle on a panel with a timer running is busy too, but stays put.
+
+  Every other creature stays where it is: heads on small cards and table rows, and the creatures
+  on the switchboard, gauges, event log, camera, gallery, container table and uplink cards.
+  Lights, plugs and sensors don't become busy on a dashboard: a light or plug is happy while on
+  and asleep while off, and a sensor never works. Only a panel made about one of them reads its
+  `on` as at work.
+
 - **Weather panels stay awake.** On a `boberopia-panel` with a `weather.*` entity, the creature
   never sleeps or walks: it is happy in calm weather, worried in a storm (`lightning`,
   `lightning-rainy`, `hail`, `exceptional`) and offline when the entity is unavailable.
@@ -158,8 +173,7 @@ custom repository step goes away.
    **JavaScript module**, then reload the browser. In YAML mode add the same entry under
    `lovelace: resources:` with `url: /local/boberopia-cards.js` and `type: module`.
 
-Requires Home Assistant 2025.5 or later. Boberopia Cards and Bober Terminal Cards can be
-installed side by side: their card types, variables and resources never collide.
+Requires Home Assistant 2025.5 or later.
 
 ## Strategy
 
@@ -175,7 +189,7 @@ It generates:
   opens its view;
 - one view per area, with the area's entities grouped under gentle headings (Switches and
   lights, Climate, Fans and vacuums, Shutters, Sensors, Cameras) and a `boberopia-header` on top
-  (`Inside <area>`);
+  (the area's name, under the greeting);
 - an **Other** view for supported entities that belong to no area. It appears only when it has
   entities.
 
@@ -225,13 +239,13 @@ strategy:
 `prompt` is the greeting of the `boberopia-header` shown on every view; it defaults to
 `Welcome home`. More detail is in [docs/strategy.md](docs/strategy.md).
 
-![Strategy home view](docs/images/strategy-home.png)
-![Strategy area view](docs/images/strategy-area.png)
-![Strategy climate cards](docs/images/strategy-area-2.png)
+![The strategy's home view: the header Everything at a glance and one summary card per area, with how many creatures are awake](docs/images/strategy-home.png)
+![The strategy's living room view: the header, a switchboard of lights with Glowmoth heads, and Breezle on the fan card](docs/images/strategy-area.png)
+![The strategy's kitchen view: Thermole on the thermostat's setpoint card and Scuttlebot asleep on its dock](docs/images/strategy-area-2.png)
 
 On a phone the same views stack in one column:
 
-<img src="docs/images/strategy-mobile.png" width="240" alt="Strategy home view on a phone"> <img src="docs/images/strategy-area-mobile.png" width="240" alt="Strategy area view on a phone">
+<img src="docs/images/strategy-mobile.png" width="240" alt="The strategy's home view on a phone, the area cards stacked"> <img src="docs/images/strategy-area-mobile.png" width="240" alt="The living room view on a phone: the switchboard bricks in two columns and Breezle on the fan card">
 
 The generated dashboard is a normal dashboard of `sections` views. Take control of it in the
 dashboard menu to edit it by hand.
@@ -281,8 +295,8 @@ A few more variables are set by the cards themselves from their options, so chan
 card, not in a theme: `--boberopia-min` (the `min` of `boberopia-gallery`), `--boberopia-sw-min`
 (the `min` of `boberopia-switchboard`), `--boberopia-seg-min` (the `min` of `boberopia-select`)
 and `--boberopia-cols` (the column count of `boberopia-matrix`). The creatures' body colours are
-mostly fixed in their art; only their blush and a few garden touches follow the variables. The font is Fredoka, bundled with the
-cards, then `Nunito`, `Segoe UI Rounded` and the system font.
+mostly fixed in their art; only their blush and a few garden touches follow the variables. The
+font is Fredoka, bundled with the cards, then `Nunito`, `Segoe UI Rounded` and the system font.
 
 A theme can be chosen for the whole app (Profile, or the `frontend.set_theme` action), or per
 view with `theme:` in the view's configuration. A strategy dashboard has no `theme:` option of its
@@ -302,27 +316,6 @@ Boberopia Blossom:
 ```
 
 To start from the complete Boberopia theme, copy its file and change these values.
-
-## Terminal colour mapping
-
-A config written for Bober Terminal keeps its meaning here. Wherever a card takes a colour
-(`icon_color`, `border_color` and the uplink wire `color`), the terminal's neon hexes and its
-`--bober-*` variables are read again in the Boberopia palette. The markup colour classes follow
-the same map. Any other colour passes through unchanged.
-
-| Terminal colour | Terminal hex | Markup class | Boberopia colour            |
-| --------------- | ------------ | ------------ | --------------------------- |
-| green           | `#00ff9c`    | `g`          | leaf ink `#3F8A3D`          |
-| cyan            | `#00e5ff`    | `c`          | deep sky `#2F7FB5`          |
-| amber           | `#ffb000`    | `a`          | heat ink `#C25E22`          |
-| red             | `#ff3b5c`    | `r`          | alert coral `#E8655A`, bold |
-| dim             | `#4f7a66`    | `d`          | muted `#8A7462`             |
-| bright          | `#e6fff3`    | `w`          | ink `#4A3828`, bold         |
-| text            | `#a8ffd2`    | —            | ink `#4A3828`               |
-
-So `icon_color: '#ffb000'` and `icon_color: var(--bober-amber)` both give a warm orange on
-cream, and `<span class="r">` is bold coral. The terminal's levels map the same way: OK is fine
-green, warn is watch yellow, bad is alert coral, and off is an empty beige bar.
 
 ## Card catalogue
 
@@ -422,10 +415,19 @@ survive:
 - the `class` attribute, limited to `g c a r d w` (colours), `alarm blink` (effects), `ell`
   (ellipsis) and `t-xs t-s t-m t-l t-xl t-row t-line t-gap t-track` (size and layout).
 
-Everything else (`script`, `style`, `href`, `on*`) shows as text or is dropped. It is the same
-vocabulary as Bober Terminal's, so a template written for the terminal works here: the colour
-classes take the Boberopia hues of the [Terminal colour mapping](#terminal-colour-mapping)
-without the neon glow, and `alarm` and `blink` fade gently instead of flashing.
+Everything else (`script`, `style`, `href`, `on*`) shows as text or is dropped. The colour
+classes take these Boberopia hues:
+
+| Class | Colour                      |
+| ----- | --------------------------- |
+| `g`   | leaf ink `#3F8A3D`          |
+| `c`   | deep sky `#2F7FB5`          |
+| `a`   | heat ink `#C25E22`          |
+| `r`   | alert coral `#E8655A`, bold |
+| `d`   | muted `#8A7462`             |
+| `w`   | ink `#4A3828`, bold         |
+
+`alarm` and `blink` fade gently instead of flashing.
 
 ```yaml
 type: custom:boberopia-panel
@@ -445,8 +447,7 @@ tap_action:
 `boberopia-docker-table`, `boberopia-wg-peers`, `boberopia-event-log`,
 `boberopia-restart-button`, `boberopia-panel` and `boberopia-clock` read lists from entity
 attributes or render templates. The attribute shapes, options and examples are in
-[docs/data-formats.md](docs/data-formats.md); they are the same shapes as Bober Terminal's, so
-one sensor feeds both sets.
+[docs/data-formats.md](docs/data-formats.md).
 [examples/event-log-package.yaml](examples/event-log-package.yaml) is a template sensor that
 feeds the event log.
 
@@ -462,6 +463,37 @@ feeds the event log.
 - The Fredoka font is bundled and registered once per page; no request leaves your instance.
 - `prefers-reduced-motion: reduce` stops every animation: walking, idle gestures, head hops,
   the pinwheel, the vacuum's laps, the uplink packets and the markup `alarm` and `blink`.
+
+## Coming from Bober Terminal
+
+Boberopia Cards is the cozy sibling of
+[Bober Terminal](https://github.com/giampierobono/bober-terminal-cards). Every Boberopia card is
+the twin of a terminal card and takes the same options, so a terminal config works after
+renaming `custom:bober-terminal-` to `custom:boberopia-` (and `custom:bober-terminal` to
+`custom:boberopia` for the strategy). The two sets can be installed side by side: their card
+types, variables and resources never collide.
+
+Wherever a card takes a colour (`icon_color`, `border_color` and the uplink wire `color`), the
+terminal's neon hexes and its `--bober-*` variables are read again in the Boberopia palette, and
+the markup colour classes follow the same map. Any other colour passes through unchanged.
+
+| Terminal colour | Terminal hex | Markup class | Boberopia colour            |
+| --------------- | ------------ | ------------ | --------------------------- |
+| green           | `#00ff9c`    | `g`          | leaf ink `#3F8A3D`          |
+| cyan            | `#00e5ff`    | `c`          | deep sky `#2F7FB5`          |
+| amber           | `#ffb000`    | `a`          | heat ink `#C25E22`          |
+| red             | `#ff3b5c`    | `r`          | alert coral `#E8655A`, bold |
+| dim             | `#4f7a66`    | `d`          | muted `#8A7462`             |
+| bright          | `#e6fff3`    | `w`          | ink `#4A3828`, bold         |
+| text            | `#a8ffd2`    | —            | ink `#4A3828`               |
+
+So `icon_color: '#ffb000'` and `icon_color: var(--bober-amber)` both give a warm orange on
+cream, and `<span class="r">` is bold coral. The terminal's levels map the same way: OK is fine
+green, warn is watch yellow, bad is alert coral, and off is an empty beige bar. The markup
+vocabulary is the same, without the neon glow.
+
+The advanced cards read the same attribute shapes as their terminal twins
+([docs/data-formats.md](docs/data-formats.md)), so one sensor feeds both sets.
 
 ## Development
 

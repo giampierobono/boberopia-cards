@@ -2,7 +2,7 @@
 
 List of gauges as energy bars with warn and bad thresholds, and an optional footer of values.
 
-![boberopia-gauges](../images/gauges.png)
+![A boberopia-gauges card: Peeplet on top, and green bars for temperature, humidity, power and CO2 with their values](../images/gauges.png)
 
 Each bar fills green while its value is fine, turns yellow at its `warn` threshold and coral at
 its `bad` threshold, and stays empty and beige without a value. Peeplet, the gauge seedling,
@@ -42,7 +42,7 @@ Each item of `footer`:
 | `cls`      | colour class     | `w`     | One of `g` `c` `a` `r` `d` `w`.                                       |
 | `decimals` | number           | —       | Decimals of the value, for `text`.                                    |
 
-The colour classes take the Boberopia hues: `g` leaf green, `c` sky blue, `a` warm orange, `r` coral (bold), `d` muted and `w` ink. A config written for the terminal set keeps its meaning. Numbers (the bar value, the footer) follow the Home Assistant profile's number format; see [Numbers and dates](../../README.md#numbers-and-dates).
+The colour classes (`cls`) take the Boberopia hues of the [markup vocabulary](../../README.md#markup-vocabulary): `g` leaf ink, `c` deep sky, `a` heat ink, `r` alert coral (bold), `d` muted and `w` ink (bold). Numbers (the bar value, the footer) follow the Home Assistant profile's number format; see [Numbers and dates](../../README.md#numbers-and-dates).
 
 The common option `fill` (true or false) is also accepted; see [Common options](../../README.md#common-options).
 

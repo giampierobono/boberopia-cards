@@ -2,7 +2,7 @@
 
 Status tile with a creature head, a level bar on the edge and a value.
 
-![boberopia-tile](../images/tile.png)
+![A boberopia-tile: Thermole's head, the label OUTSIDE, the value 15.6 °C and a secondary line, with a butter-yellow accent bar](../images/tile.png)
 
 The head sits next to the label, with the value under it in big type and a muted sub line below.
 The bar on the left edge shows the level: butter when fine, yellow to keep an eye, coral when it

@@ -2,7 +2,7 @@
 
 Container restart brick with Rebootle's head and a live line of state, cpu, memory and uptime.
 
-![boberopia-restart-button](../images/restart-button.png)
+![A boberopia-restart-button: Rebootle's head, the container name Web and its state Running / healthy with cpu and memory](../images/restart-button.png)
 
 The card never restarts anything itself: a tap runs your `tap_action`. While the container
 restarts or is unhealthy the brick turns peach and the state is coral.

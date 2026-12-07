@@ -2,6 +2,24 @@
 # removed when DEMO_EMPTY=1 to get an almost empty instance.
 default_config:
 
+# Short names, so the screenshots show whole names instead of "Entrance Color + Whi…".
+homeassistant:
+  customize:
+    light.bed_light:
+      friendly_name: Bed light
+    light.ceiling_lights:
+      friendly_name: Ceiling
+    light.kitchen_lights:
+      friendly_name: Kitchen
+    light.office_rgbw_lights:
+      friendly_name: Office
+    light.living_room_rgbww_lights:
+      friendly_name: Sofa lamp
+    light.entrance_color_white_lights:
+      friendly_name: Entrance
+    vacuum.demo_vacuum_0_ground_floor:
+      friendly_name: Robot vacuum
+
 demo:
 
 frontend:

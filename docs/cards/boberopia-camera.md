@@ -2,7 +2,7 @@
 
 Live camera in a brick frame, with status pills (Live, Off or Offline, the label and the clock), the name and state below, and an optional pan/tilt pad. The clock pill shows seconds in your Home Assistant profile's time format (24 or 12 hour); see [Numbers and dates](../../README.md#numbers-and-dates).
 
-![boberopia-camera](../images/camera.png)
+![A boberopia-camera: Hootle peeking over a live demo camera picture, with a Live CAM pill and the time](../images/camera.png)
 
 The picture is Home Assistant's own live stream. Hootle perches on the frame's top edge and
 keeps watch.

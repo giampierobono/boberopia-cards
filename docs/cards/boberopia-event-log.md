@@ -2,7 +2,7 @@
 
 Log of state changes, one row per event with a status bullet and day labels; it scrolls inside its box.
 
-![boberopia-event-log](../images/event-log.png)
+![A boberopia-event-log: Quillow on top, events grouped under day pills, each with its time, name and from-to states; a bad change in peach](../images/event-log.png)
 
 The time of each row (with seconds) and the day labels follow your Home Assistant profile's language and time format, and numeric `from` and `to` values its number format; see [Numbers and dates](../../README.md#numbers-and-dates).
 

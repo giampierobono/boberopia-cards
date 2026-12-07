@@ -2,7 +2,7 @@
 
 Large or small touch brick that turns butter while its entity is `on`.
 
-![boberopia-button](../images/button.png)
+![A boberopia-button: Glowmoth's head and the name Kitchen on a butter-yellow brick, the light being on](../images/button.png)
 
 The whole card is a brick that squashes when pressed: butter while its entity is on, beige when
 it is off, and cream with no entity. The head of the creature that fits the entity sits on the

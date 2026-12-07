@@ -2,7 +2,7 @@
 
 Docker process table: containers in rows with a Rackoon head each, state, health, CPU and memory, faults first, then by CPU.
 
-![boberopia-docker-table](../images/docker-table.png)
+![A boberopia-docker-table: Rackoon on top, a summary line, and one row per container with its head, cpu, memory and state; faulty rows in peach](../images/docker-table.png)
 
 Advanced card: the attribute shapes are in [data formats](../data-formats.md#boberopia-docker-table).
 

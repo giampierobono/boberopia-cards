@@ -2,7 +2,7 @@
 
 Fan panel: a turning pastel pinwheel, status, mode, a power brick, speed bricks and preset bricks.
 
-![boberopia-fan](../images/fan.png)
+![A boberopia-fan: Breezle on top, a pastel pinwheel, the status On at 66%, an on/off pill, speed steps and preset buttons](../images/fan.png)
 
 The pinwheel turns while the fan runs, faster at higher speeds, next to the status (`On`, `Off`
 or `Offline`) and the mode (a preset, `Manual 66%` or `On`). Speed bricks are filled butter up to

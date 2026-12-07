@@ -123,8 +123,12 @@ export class BoberopiaHeaderCard extends HeaderCardLogic {
         line-height: 1.2;
         overflow-wrap: anywhere;
       }
+      /* The prompt is a greeting on its own line above the title, so any prompt and command
+         read naturally together ("Welcome home", then "Living room"). */
       .prompt {
+        display: block;
         color: ${c('muted')};
+        font-size: 0.6em;
         font-weight: 500;
       }
       .status {

@@ -2,7 +2,7 @@
 
 Segmented selector for `select` and `input_select` entities: one brick per option, the current one butter.
 
-![boberopia-select](../images/select.png)
+![A boberopia-select: the name Speed, the current option in blue and three option buttons, the chosen one in butter yellow](../images/select.png)
 
 The head of a creature, the name and the current option sit on top; below, the option bricks
 wrap onto more rows when they do not fit.

@@ -35,6 +35,8 @@ const CHROMIUM = process.env.CHROMIUM_PATH ?? '/usr/bin/chromium';
 const GALLERY_PATH = 'boberopia-gallery';
 const STRATEGY_PATH = 'boberopia-demo';
 const DESKTOP = { width: 1280, height: 800 };
+/** The hero GIF's viewport: the whole living-room view, with no card cut at the bottom. */
+const HERO = { width: 1280, height: 1190 };
 const AREA_HEIGHT = 600;
 const MOBILE = { width: 390, height: 844 };
 // The strategy's five tabs all fit from this width on (no overflow chevron).
@@ -316,6 +318,18 @@ async function prepareInstance() {
     // The strategy's living room shows this one.
     await call('fan', 'turn_on', { entity_id: 'fan.ceiling_fan', percentage: 66 });
     await call('vacuum', 'start', { entity_id: 'vacuum.demo_vacuum_0_ground_floor' });
+    // The demo's northern weather reads -24.4 °C: give the overview a plausible day instead.
+    const north = 'weather.demo_weather_north';
+    const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+    const now = await (await fetch(`${BASE}/api/states/${north}`, { headers })).json();
+    await fetch(`${BASE}/api/states/${north}`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        state: now.state,
+        attributes: { ...now.attributes, temperature: 12.4 },
+      }),
+    });
   } finally {
     conn.close();
   }
@@ -555,74 +569,112 @@ async function rosterSheet(browser, code, list) {
   await context.close();
 }
 
-// The animation story of one creature: happy idle, busy walking one full round trip, idle again.
+// The animation story of one creature. Both stories share one timeline (0.5 s, 4.6 s, 0.5 s),
+// so the roster GIF can play every creature's own story side by side.
 const FPS = 12;
 const IDLE = 0.5;
 const BUSY_START = 0.2; // skips the 4% hold before the busy walk sets off
 const BUSY = 4.6; // from 4% to 100% of the 5 s round trip
 const IDLE_BOB = 3; // the idle bob's period: the last idle ends on a whole period, so the GIF loops
 const TOTAL = IDLE + BUSY + IDLE;
-const PHASES = [
-  { mood: 'happy', walk: false, from: 0, to: IDLE, clock: (local) => local },
-  { mood: 'busy', walk: true, from: IDLE, to: IDLE + BUSY, clock: (local) => BUSY_START + local },
-  {
-    mood: 'happy',
-    walk: false,
-    from: IDLE + BUSY,
-    to: TOTAL,
-    clock: (local) => IDLE_BOB * 2 - IDLE + local,
-  },
-];
 
-/** Steps the page's animations to `clock` (infinite ones) and `local` (finite ones), paused. */
-async function pose(page, clock, local) {
-  return page.evaluate(
-    ({ clock, local }) => {
-      // document.getAnimations() skips shadow trees: ask every shadow root as well.
+/**
+ * The creatures whose home card walks its resident (src/cards): Breezle on the fan, Scuttlebot
+ * on the vacuum and Thermole on the setpoint while busy, Rollipede on the covers, and Fryble
+ * and Dampling on an appliance panel at work (ACTIVE_STATES). Every other resident, and every
+ * head, never walks, so its GIF never shows a walk.
+ */
+const WALKERS = new Set(['breezle', 'scuttlebot', 'thermole', 'rollipede', 'fryble', 'dampling']);
+
+const STORIES = {
+  // Happy idle, busy walking one full round trip, idle again.
+  walk: [
+    { mood: 'happy', walk: false, from: 0, to: IDLE, clock: (local) => local },
+    { mood: 'busy', walk: true, from: IDLE, to: IDLE + BUSY, clock: (local) => BUSY_START + local },
+    {
+      mood: 'happy',
+      walk: false,
+      from: IDLE + BUSY,
+      to: TOTAL,
+      clock: (local) => IDLE_BOB * 2 - IDLE + local,
+    },
+  ],
+  // Asleep, then it wakes (its reaction plays) and stays happy in place, then dozes off again.
+  // The last asleep stretch runs just before the first one on the clock, so the loop is seamless.
+  wake: [
+    { mood: 'asleep', walk: false, from: 0, to: IDLE, clock: (local) => IDLE + local },
+    { mood: 'happy', walk: false, from: IDLE, to: IDLE + BUSY, clock: (local) => local },
+    { mood: 'asleep', walk: false, from: IDLE + BUSY, to: TOTAL, clock: (local) => local },
+  ],
+};
+
+/** The story of a creature: it walks in its GIF only if its home card walks it. */
+const storyOf = (id) => (WALKERS.has(id) ? 'walk' : 'wake');
+
+/**
+ * Steps every resident's animations, paused: infinite ones to its story `clock`, finite ones
+ * (a reaction) to the time since its phase began. `poses` maps a creature id to its times.
+ */
+async function pose(page, poses) {
+  return page.evaluate((poses) => {
+    let n = 0;
+    for (const el of document.querySelectorAll('boberopia-fixture-resident')) {
+      const { clock, local } = poses[el.getAttribute('creature')];
+      // getAnimations() skips shadow trees: ask every shadow root under this resident.
       const all = [];
-      const stack = [document];
+      const stack = [el.shadowRoot];
       while (stack.length) {
         const root = stack.pop();
         all.push(...root.getAnimations());
-        for (const el of root.querySelectorAll('*')) if (el.shadowRoot) stack.push(el.shadowRoot);
+        for (const x of root.querySelectorAll('*')) if (x.shadowRoot) stack.push(x.shadowRoot);
       }
       for (const a of all) {
         a.pause();
-        a.currentTime = a.effect.getComputedTiming().iterations === Infinity ? clock : local * 1000;
+        a.currentTime = a.effect.getComputedTiming().iterations === Infinity ? clock : local;
       }
-      return all.length;
-    },
-    { clock: clock * 1000, local },
-  );
+      n += all.length;
+    }
+    return n;
+  }, poses);
 }
 
-/** Renders the story into numbered PNG frames of `target` (a locator) in `dir`. */
+/** Renders every resident's own story into numbered PNG frames of `target` in `dir`. */
 async function storyFrames(page, target, dir) {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
+  const ids = await page.evaluate(() =>
+    [...document.querySelectorAll('boberopia-fixture-resident')].map((e) =>
+      e.getAttribute('creature'),
+    ),
+  );
   const frames = Math.round(TOTAL * FPS);
-  let current = null;
+  const current = {};
   let animations = 0;
   for (let i = 0; i < frames; i += 1) {
     const t = i / FPS;
-    const phase = PHASES.find((p) => t >= p.from && t < p.to) ?? PHASES[PHASES.length - 1];
-    if (phase !== current) {
-      current = phase;
-      await page.evaluate(
-        async ({ mood, walk }) => {
-          const els = [...document.querySelectorAll('boberopia-fixture-resident')];
-          for (const el of els) {
-            el.mood = mood;
-            el.walk = walk;
-          }
-          await Promise.all(els.map((e) => e.updateComplete));
-          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-        },
-        { mood: phase.mood, walk: phase.walk },
-      );
+    const changes = {};
+    const poses = {};
+    for (const id of ids) {
+      const phases = STORIES[storyOf(id)];
+      const phase = phases.find((p) => t >= p.from && t < p.to) ?? phases[phases.length - 1];
+      if (current[id] !== phase) {
+        current[id] = phase;
+        changes[id] = { mood: phase.mood, walk: phase.walk };
+      }
+      const local = t - phase.from;
+      poses[id] = { clock: phase.clock(local) * 1000, local: local * 1000 };
     }
-    const local = t - phase.from;
-    animations = await pose(page, phase.clock(local), local);
+    if (Object.keys(changes).length) {
+      await page.evaluate(async (changes) => {
+        const els = [...document.querySelectorAll('boberopia-fixture-resident')].filter(
+          (e) => changes[e.getAttribute('creature')],
+        );
+        for (const el of els) Object.assign(el, changes[el.getAttribute('creature')]);
+        await Promise.all(els.map((e) => e.updateComplete));
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      }, changes);
+    }
+    animations = await pose(page, poses);
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(r)));
     await target.screenshot({ path: join(dir, `f${String(i).padStart(3, '0')}.png`) });
   }
@@ -722,7 +774,13 @@ async function headerGif(browser) {
   const dir = join(tmpdir(), 'boberopia-video-header');
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
-  const context = await newContext(browser, { reducedMotion: false, video: dir, sidebar: false });
+  // Tall enough that every card of the area view is whole.
+  const context = await newContext(browser, {
+    reducedMotion: false,
+    video: dir,
+    sidebar: false,
+    size: HERO,
+  });
   const t0 = Date.now();
   const page = await context.newPage();
   await open(page, `/${STRATEGY_PATH}/${AREAS[0]}`);
@@ -803,6 +861,29 @@ async function themeShots(browser) {
         return n;
       });
       if (maps > 0) throw new Error(`${maps} map element(s) remain on ${path}: not saving ${name}`);
+    }
+    if (path.startsWith('/lovelace')) {
+      // Home Assistant's one-off "Welcome to the new overview dashboard" banner is not part of
+      // the theme: remove the banner (the largest box around its text that holds nothing else).
+      const removed = await page.evaluate(() => {
+        const stack = [document];
+        while (stack.length) {
+          const root = stack.pop();
+          for (const el of root.querySelectorAll('*')) {
+            if (el.shadowRoot) stack.push(el.shadowRoot);
+            if (el.children.length === 0 && /Welcome to the new overview/.test(el.textContent)) {
+              let box = el;
+              while (box.parentElement && !/Areas|Summaries/.test(box.parentElement.textContent)) {
+                box = box.parentElement;
+              }
+              box.remove();
+              return true;
+            }
+          }
+        }
+        return false;
+      });
+      if (removed) await page.waitForTimeout(500);
     }
     await assertTheme(page);
     await page.screenshot({ path: join(THEME_IMAGES, name) });

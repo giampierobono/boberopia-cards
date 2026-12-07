@@ -2,7 +2,7 @@
 
 Stepper for `number` and `input_number` entities: a − brick, the value and a + brick, under a creature head and the name.
 
-![boberopia-number](../images/number.png)
+![A boberopia-number: Peeplet's head, the name Volume with its range, minus and plus buttons around the value 42](../images/number.png)
 
 ## Options
 

@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BoberopiaPanelCard, panelLook } from '../src/cards/panel';
 import { allCreatures } from '../src/creatures/registry';
 import { markupStyles } from '../src/shared/markup-styles';
-import { terminalHue } from '../src/shared/terminal-map';
+import { mapTerminalColor, terminalHue } from '../src/shared/terminal-map';
 import { collectActions, ent, flush, haCard, hass, mountCard, root, tap } from './helpers';
 
 type PanelConfig = Partial<BoberPanelConfig> & {
@@ -434,6 +434,23 @@ describe('boberopia-panel icon', () => {
     expect(icon.classList).toContain('spin');
     expect(icon.style.color).toBe('red');
     expect(icon.style.getPropertyValue('--bober-icon-size')).toBe('30px');
+  });
+
+  it('reads a terminal icon_color again in the Boberopia palette, like the small cards', async () => {
+    const colorOf = async (icon_color: string) => {
+      const card = await mount({ title: 'T', icon: 'mdi:weather-sunny', icon_color });
+      return q(card, '.side ha-icon')!.style.color;
+    };
+    const hex = (v: string) => {
+      const el = document.createElement('i');
+      el.style.color = v;
+      return el.style.color;
+    };
+    expect(await colorOf('#ffb000')).toBe(hex(mapTerminalColor('#ffb000')!));
+    expect(await colorOf('var(--bober-green)')).toBe(hex(mapTerminalColor('var(--bober-green)')!));
+    expect(mapTerminalColor('#ffb000')).not.toBe('#ffb000');
+    // Any other colour passes through as written.
+    expect(await colorOf('var(--boberopia-leaf-ink)')).toBe('var(--boberopia-leaf-ink)');
   });
 
   it('puts the icon beside the title row when there is no body', async () => {

@@ -2,7 +2,7 @@
 
 Wall-tablet clock: the time with Tockle's head beside it, the date, a free-form templated body and an optional full-screen night overlay.
 
-![boberopia-clock](../images/clock.png)
+![A boberopia-clock: Tockle's head beside the time in big digits, the date in blue and a demo instance line below](../images/clock.png)
 
 Advanced card: see [data formats](../data-formats.md#boberopia-clock).
 

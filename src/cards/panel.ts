@@ -25,6 +25,7 @@ import { markupStyles } from '../shared/markup-styles';
 import { type PaletteToken, v } from '../shared/palette';
 import { renderResident, residentStyles } from '../shared/resident';
 import { boberopiaStyles, bubbleStyles, creatureStyles } from '../shared/styles';
+import { mapTerminalColor } from '../shared/terminal-map';
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
@@ -294,7 +295,9 @@ export class BoberopiaPanelCard extends PanelCardLogic {
   private sideIcon(): TemplateResult | typeof nothing {
     const m = this.iconModel();
     if (!m) return nothing;
-    return renderIcon(m.icon, 30, { cls: m.anim, style: m.color ? { color: m.color } : {} });
+    // A terminal colour is read again in the Boberopia palette, as on the small cards.
+    const color = mapTerminalColor(m.color.trim() || undefined);
+    return renderIcon(m.icon, 30, { cls: m.anim, style: color ? { color } : {} });
   }
 
   protected override renderBody(): TemplateResult {

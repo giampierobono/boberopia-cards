@@ -2,7 +2,7 @@
 
 Routes between two nodes on a wire with little packets running along it; the wire breaks when the route is down.
 
-![boberopia-uplink](../images/uplink.png)
+![A boberopia-uplink: Wiffle on top, a Home box and an Internet box joined by a green WAN wire, and All links up](../images/uplink.png)
 
 Numeric states and attributes follow the Home Assistant profile's number format; see [Numbers and dates](../../README.md#numbers-and-dates).
 

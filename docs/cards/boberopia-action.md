@@ -2,7 +2,7 @@
 
 Small command button: a cream brick with a creature head and a name, and a required tap action.
 
-![boberopia-action](../images/action.png)
+![A boberopia-action brick: a round flower badge and the name Open dashboard](../images/action.png)
 
 The whole card is the brick, and it squashes when pressed. The head follows the entity when
 there is one: happy while it is on, asleep when it is off, and grey (on a beige brick) when it is
@@ -22,7 +22,7 @@ missing or unavailable.
 
 `icon_color` takes any CSS colour. A Bober Terminal colour (`#00ff9c`, `var(--bober-red)` and the
 other terminal hexes and variables) is read again in the Boberopia palette; see
-[Terminal colour mapping](../../README.md#terminal-colour-mapping).
+[Coming from Bober Terminal](../../README.md#coming-from-bober-terminal).
 
 The common option `fill` (true or false) is also accepted; see [Common options](../../README.md#common-options).
 

@@ -2,7 +2,7 @@
 
 Key/value list: one row per entity, with a coloured value and the first row's creature head; tap a row to open the entity.
 
-![boberopia-kv](../images/kv.png)
+![A boberopia-kv card: a Status title and rows of label and value; Thermole's head on the temperature row, coral and green for the alert and fine states](../images/kv.png)
 
 A good value is leaf green, a bad one coral and bold, and an unavailable or missing one muted.
 The strategy uses it for sensors without a unit.

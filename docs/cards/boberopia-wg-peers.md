@@ -2,7 +2,7 @@
 
 WireGuard peer table: a Wiffle head per peer, link, address, endpoint, handshake and traffic.
 
-![boberopia-wg-peers](../images/wg-peers.png)
+![A boberopia-wg-peers: two peers with their heads, addresses, handshake age and traffic, one Live and one Idle](../images/wg-peers.png)
 
 ## Options
 

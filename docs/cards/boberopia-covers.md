@@ -2,7 +2,7 @@
 
 Rows of covers as little windows, each with a position bar, Open / Stop / Close bricks and optional Auto and lock toggles.
 
-![boberopia-covers](../images/covers.png)
+![A boberopia-covers card: Rollipede on top, and two shutters, each with a garden window, its position bar and up, stop and down buttons](../images/covers.png)
 
 Every row is a little window: the shutter covers as much of the glass as the cover is closed,
 and a small Rollipede head rides on its bottom rail. Rollipede itself lives on the card's top

@@ -2,21 +2,21 @@
 
 Section title on a small brick ledge with a global verdict (an **All good** pill or a **Needs a look** list) and the time. The time shows the date and the time with seconds in your Home Assistant profile's date and time format (`30/11/2026 14:05:09`, or `11/30/2026, 2:05:09 PM`); see [Numbers and dates](../../README.md#numbers-and-dates).
 
-![boberopia-header](../images/header.png)
+![A boberopia-header: a tagline, the title ./status --all with a leaf, an All good pill and the time over a brick strip](../images/header.png)
 
-On top are the tagline and the `meta` text; then the title (the `prompt` muted, then the
-`command`); then the verdict on the left and the uptime and the time on the right. The verdict is
-a mint **All good** pill, or a coral **Needs a look** pill followed by the failed checks, the
-crossed limits and the fault of the problems entity in bold coral. The ledge turns coral while
-`health_entity` exists and is not `on`. The strategy puts one on top of every view, greeting you
-with its `prompt`.
+On top are the tagline and the `meta` text; then the title: the `prompt` as a small muted
+greeting on its own line, then the `command` in large letters; then the verdict on the left and
+the uptime and the time on the right. The verdict is a mint **All good** pill, or a coral
+**Needs a look** pill followed by the failed checks, the crossed limits and the fault of the
+problems entity in bold coral. The ledge turns coral while `health_entity` exists and is not
+`on`. The strategy puts one on top of every view, greeting you with its `prompt`.
 
 ## Options
 
 | Option            | Type    | Default     | Description                                                                                                                                                                                                                                            |
 | ----------------- | ------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `entity`          | entity  | —           | Optional. Re-renders the card on its changes; not shown.                                                                                                                                                                                               |
-| `prompt`          | string  | —           | Muted text before the title, shown as typed.                                                                                                                                                                                                           |
+| `prompt`          | string  | —           | A small muted greeting above the title, shown as typed.                                                                                                                                                                                                |
 | `command`         | string  | `Status`    | The title, shown as typed.                                                                                                                                                                                                                             |
 | `tagline`         | string  | `Boberopia` | Small text at the top left.                                                                                                                                                                                                                            |
 | `meta`            | string  | —           | Text or Home Assistant template at the top right.                                                                                                                                                                                                      |
