@@ -179,6 +179,30 @@ example.
 Options: `entity`, `title`, `rows`, `quiet` and an optional `creature` override. See
 [the card doc](docs/cards/boberopia-event-log.md) for the details and an example.
 
+## Creatures
+
+Every device gets the creature that fits it, matched by what it is. The roster:
+
+| No.  | Creature   | Blurb                                         |
+| ---- | ---------- | --------------------------------------------- |
+| #000 | Blockle    | Holds the house together, one brick at a time |
+| #001 | Fryble     | Wakes up at the smell of fries                |
+| #002 | Dampling   | Drinks the damp out of the air                |
+| #003 | Breezle    | Keeps the air fresh and the leaves happy      |
+| #004 | Rollipede  | Curls up when the sun gets too bright         |
+| #005 | Hootle     | Keeps watch at night, one eye always open     |
+| #006 | Scuttlebot | Collects every crumb it can find              |
+| #007 | Thermole   | Keeps every room just the right warm          |
+| #008 | Plugsy     | Flips things on with a happy little fizz      |
+| #009 | Peeplet    | Peeks at every number in the garden           |
+| #010 | Glowmoth   | Glows softly wherever a lamp is on            |
+| #011 | Rackoon    | Keeps every little box humming in its rack    |
+| #012 | Wiffle     | Listens for every little signal in the air    |
+| #013 | Tockle     | Counts every minute and rings right on time   |
+| #014 | Rebootle   | Happy to go round and try it all again        |
+| #015 | Quillow    | Writes down every little thing that happens   |
+| #016 | Treekachu  | Collects stray sparks to light its star       |
+
 ## Strategy
 
 Pick **Boberopia** when you add a dashboard (Settings, Dashboards, Add dashboard) and get a Home

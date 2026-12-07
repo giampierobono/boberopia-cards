@@ -445,25 +445,11 @@ export const residentStyles = css`
       }
     }
 
-    .peek .mood-busy .breezle-sprout {
-      transform-box: fill-box;
-      transform-origin: center bottom;
-      animation: breezle-rustle 1.8s ease-in-out infinite;
-    }
     .peek .mood-happy .hootle-tilt,
     .peek .mood-busy .hootle-tilt {
       transform-box: fill-box;
       transform-origin: center bottom;
       animation: hootle-look 7s ease-in-out infinite;
-    }
-    @keyframes breezle-rustle {
-      0%,
-      100% {
-        transform: rotate(-8deg);
-      }
-      50% {
-        transform: rotate(12deg);
-      }
     }
     @keyframes hootle-look {
       0%,

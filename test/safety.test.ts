@@ -1,4 +1,5 @@
-import { mkdirSync, mkdtempSync, symlinkSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -68,5 +69,17 @@ describe('describeUrl', () => {
 
   it('never echoes an unparsable value', () => {
     expect(describeUrl('not a url secret')).toBe('<invalid url>');
+  });
+});
+
+describe('public repo hygiene', () => {
+  it('has no private-range IP addresses outside test/', () => {
+    const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })
+      .split('\0')
+      .filter((f) => f && !f.startsWith('test/') && !f.endsWith('package-lock.json'));
+    const privateIp =
+      /(?<![\d.])(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}(?![\d.]*\d)/;
+    const offenders = files.filter((f) => privateIp.test(readFileSync(f, 'latin1')));
+    expect(offenders).toEqual([]);
   });
 });

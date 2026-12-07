@@ -38,7 +38,7 @@ function body(mood: Mood): SVGTemplateResult {
     <rect x="13" y="35" width="10" height="12" rx="4" fill=${c.lid} stroke=${OUTLINE} stroke-width="3"></rect>
     <rect x="73" y="35" width="10" height="12" rx="4" fill=${c.lid} stroke=${OUTLINE} stroke-width="3"></rect>
     <g class="fryble-knob">
-    <circle class="fryble-dial" cx="48" cy="15" r="4.5" fill=${c.drawer} stroke=${OUTLINE} stroke-width="2.5"></circle>
+    <circle cx="48" cy="15" r="4.5" fill=${c.drawer} stroke=${OUTLINE} stroke-width="2.5"></circle>
     ${stroke('M48 12 V15', 1.5, OUTLINE)}
     </g>
     <rect x="19" y="26" width="58" height="37" rx="12" fill=${c.body} stroke=${OUTLINE}

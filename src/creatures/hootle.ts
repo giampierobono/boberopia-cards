@@ -173,7 +173,7 @@ export const hootle: Creature = {
   dexNo: 5,
   name: 'Hootle',
   tag: 'SPARK',
-  blurb: 'Keeps watch at night, especially near the food bowl',
+  blurb: 'Keeps watch at night, one eye always open',
   body,
   head,
   matches: (m) => matchScore(m, RULES),
