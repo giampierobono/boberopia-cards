@@ -1,215 +1,484 @@
 # Boberopia Cards
 
-Home Assistant cards where every device is a little creature living on its card, built in cozy
-pastel bricks on top of the public `bober-core` library. This project is a work in progress.
+Native Lit cards for Home Assistant in cozy pastel bricks, where every device is a little
+creature living on its card. 25 cards, 17 original creatures that wake, work, worry and sleep
+with your devices, a dashboard strategy that builds a whole dashboard for you, and a matching
+[theme](https://github.com/giampierobono/boberopia-theme). It is the cozy sibling of
+[Bober Terminal](https://github.com/giampierobono/bober-terminal-cards): every card is a twin
+of a terminal card, with the same options.
 
-## Cards
+[![HACS: custom repository](https://img.shields.io/badge/HACS-custom%20repository-41BDF5)](#hacs-custom-repository)
+[![Home Assistant 2025.5+](https://img.shields.io/badge/Home%20Assistant-2025.5%2B-18BCF2)](https://www.home-assistant.io/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-7FC77F)](LICENSE)
 
-| Card                                                                 | Creature              | What it shows                                                                 |
-| -------------------------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------- |
-| [`boberopia-covers`](docs/cards/boberopia-covers.md)                 | #004 Rollipede        | Shutters as little windows with Open / Stop / Close and a position bar        |
-| [`boberopia-camera`](docs/cards/boberopia-camera.md)                 | #005 Hootle           | A live camera in a brick frame, with an optional pan/tilt pad                 |
-| [`boberopia-fan`](docs/cards/boberopia-fan.md)                       | #003 Breezle          | A fan with a turning pinwheel, speed bricks and presets                       |
-| [`boberopia-panel`](docs/cards/boberopia-panel.md)                   | the device's creature | A free-form text panel with live markup and templates                         |
-| [`boberopia-gauges`](docs/cards/boberopia-gauges.md)                 | #009 Peeplet          | Gauges as energy bars with warn and bad thresholds, and a footer of values    |
-| [`boberopia-setpoint`](docs/cards/boberopia-setpoint.md)             | #007 Thermole         | A value against its target on a scale with a tolerance band                   |
-| [`boberopia-switchboard`](docs/cards/boberopia-switchboard.md)       | #008 Plugsy           | Rows of toggle bricks, each with its device's creature head                   |
-| [`boberopia-vacuum`](docs/cards/boberopia-vacuum.md)                 | #006 Scuttlebot       | A robot vacuum on a floor tile, a battery bar and command bricks              |
-| [`boberopia-tile`](docs/cards/boberopia-tile.md)                     | the device's head     | A compact status tile: a creature head, the value and a level bar on the edge |
-| [`boberopia-action`](docs/cards/boberopia-action.md)                 | the device's head     | A small command brick that squashes when pressed                              |
-| [`boberopia-button`](docs/cards/boberopia-button.md)                 | the device's head     | A touch brick, butter while its entity is on                                  |
-| [`boberopia-restart-button`](docs/cards/boberopia-restart-button.md) | #014 Rebootle         | A container restart brick with its live state, cpu, memory and uptime         |
-| [`boberopia-control`](docs/cards/boberopia-control.md)               | the device's head     | A compact control brick with the name and the state in a pill                 |
-| [`boberopia-number`](docs/cards/boberopia-number.md)                 | the device's head     | A stepper: − and + bricks around the value                                    |
-| [`boberopia-select`](docs/cards/boberopia-select.md)                 | the device's head     | A wrapping row of option bricks, the current one butter                       |
-| [`boberopia-kv`](docs/cards/boberopia-kv.md)                         | the first row's head  | Labels and values in rows; a tap opens a row's entity                         |
-| [`boberopia-header`](docs/cards/boberopia-header.md)                 | none, a leaf          | A section title on a brick ledge with the verdict and the time                |
-| [`boberopia-clock`](docs/cards/boberopia-clock.md)                   | #013 Tockle           | A wall clock with the date, a templated body and a night screen               |
-| [`boberopia-countdown`](docs/cards/boberopia-countdown.md)           | #013 Tockle           | A timer whose energy bar drains, with the status and detail rows              |
-| [`boberopia-matrix`](docs/cards/boberopia-matrix.md)                 | each row's head       | A table of numbers as small bricks, one row per metric                        |
-| [`boberopia-uplink`](docs/cards/boberopia-uplink.md)                 | #012 Wiffle           | Routes between two nodes on a wire that breaks when a link drops              |
-| [`boberopia-wg-peers`](docs/cards/boberopia-wg-peers.md)             | #012 Wiffle heads     | WireGuard peers in rows: link, endpoint, handshake and traffic                |
-| [`boberopia-docker-table`](docs/cards/boberopia-docker-table.md)     | #011 Rackoon          | Containers in rows with a head each, faults first, then by CPU                |
-| [`boberopia-gallery`](docs/cards/boberopia-gallery.md)               | #005 Hootle           | Snapshot images in brick frames with their age; a tap opens one               |
-| [`boberopia-event-log`](docs/cards/boberopia-event-log.md)           | #015 Quillow          | State changes in rows with a status bullet and day labels                     |
+![A Boberopia area view: Breezle on the fan, Rollipede on the shutters, a creature head on every switch](docs/images/header-anim.gif)
 
-### `boberopia-covers`
+## Features
 
-Options: `title` (the subtitle, `Shutters` by default), `source` (plain text or a template),
-`layout` (`medium`, the default, or `big`) and `rows`. Each row takes `entity`, and optionally
-`label`, `auto_entity` and `lock_entity`. See [the card doc](docs/cards/boberopia-covers.md)
-for the details and an example.
+- 25 cards for tiles, buttons, gauges, tables, logs, cameras, climate and network status, each
+  the twin of a Bober Terminal card: a terminal config works after renaming
+  `custom:bober-terminal-` to `custom:boberopia-`.
+- 17 original creatures. Each device gets the one that fits it, by what the device is: a
+  shutter gets Rollipede, a fan Breezle, a lamp Glowmoth. Big cards have a whole creature
+  peeking over the top edge; small cards and table rows carry its head.
+- Creatures show how the device is doing: happy, busy, asleep, worried or offline. A busy one
+  walks along its card, a worried one says why in a speech bubble.
+- A dashboard strategy: pick **Boberopia** when you add a dashboard and get a home view, one
+  view per area and a view for everything else, already full of creatures.
+- Native Home Assistant: no extra dependencies, a visual editor for every card, `fill` and
+  tap/hold actions everywhere they make sense. The Fredoka font ships inside the bundle.
+- Live Home Assistant templates in the text options of the cards that say so.
+- Gentle on the browser: creatures move by transform and opacity only, small heads never move
+  on their own, and `prefers-reduced-motion` stops all animation.
 
-### `boberopia-camera`
-
-Options: `entity` (a camera), `label` (the short label on the screen), `aspect` (`16x9` by
-default) and `ptz` (the `left`, `right`, `up` and `down` button entities of the pan/tilt pad).
-See [the card doc](docs/cards/boberopia-camera.md) for the details and an example.
-
-### `boberopia-panel`
-
-Options: `title`, `source` and `body` (plain text, markup or templates), `icon`, `icon_color` and `icon_anim`, `entity` (picks the
-creature that lives on the card; none without it), `size` (`s`, `m` or `l`), `tap_action`,
-`hold_action` and an optional `creature` override. See
-[the card doc](docs/cards/boberopia-panel.md) for the details and an example.
-
-### `boberopia-gauges`
-
-Options: `title`, `source`, `items` (each with `entity`, and optionally `label`, `max`, `unit`,
-`warn`, `bad` and `invert`), `footer` and an optional `creature` override. See
-[the card doc](docs/cards/boberopia-gauges.md) for the details and an example.
-
-### `boberopia-setpoint`
-
-Options: `entity`, `target_entity` or a fixed `target`, `title`, `source`, `attribute`,
-`target_attribute`, `min`, `max`, `unit`, `tolerance`, `decimals`, `direction` and an optional
-`creature` override. The card is read-only. See [the card doc](docs/cards/boberopia-setpoint.md)
-for the details and an example.
-
-### `boberopia-fan`
-
-Options: `entity`, `title`, `source`, `presets`, `speeds` and an optional `creature` override.
-See [the card doc](docs/cards/boberopia-fan.md) for the details and an example.
-
-### `boberopia-switchboard`
-
-Options: `title`, `source`, `rows` (each with `label`, an optional `entity` and `buttons`, each
-with `label`, `entity` and an optional `hold_entity`), `min` and an optional `creature`
-override. See [the card doc](docs/cards/boberopia-switchboard.md) for the details and an
-example.
-
-### `boberopia-vacuum`
-
-Options: `entity`, `title`, `source`, `battery_entity`, `charging_entity`, `locate` and an
-optional `creature` override. See [the card doc](docs/cards/boberopia-vacuum.md) for the
-details and an example.
-
-### `boberopia-tile`
-
-Options: `entity`, `label`, `value`, `sub`, `unit`, `decimals`, `level`, `warn`, `bad`,
-`invert`, `good_states`, `bad_states`, `icon`, `icon_color`, `icon_anim`, `tap_action`,
-`hold_action` and an optional `creature` override. See
-[the card doc](docs/cards/boberopia-tile.md) for the details and an example.
-
-### `boberopia-action`
-
-Options: `name`, `icon`, `icon_color`, `entity`, `tap_action` (required), `hold_action` and an
-optional `creature` override. See [the card doc](docs/cards/boberopia-action.md) for the
-details and an example.
-
-### `boberopia-button`
-
-Options: `name`, `icon`, `icon_color`, `entity`, `size`, `tap_action`, `hold_action` and an
-optional `creature` override. See [the card doc](docs/cards/boberopia-button.md) for the
-details and an example.
-
-### `boberopia-restart-button`
-
-Options: `name`, `icon`, `container_name`, `containers_entity`, `stats_entity`, `icon_color`,
-`border_color`, `tap_action`, `hold_action` and an optional `creature` override. See
-[the card doc](docs/cards/boberopia-restart-button.md) for the details and an example.
-
-### `boberopia-control`
-
-Options: `entity` (required), `name`, `icon`, `tap_action`, `hold_action` and an optional
-`creature` override. See [the card doc](docs/cards/boberopia-control.md) for the details and an
-example.
-
-### `boberopia-number`
-
-Options: `entity`, `name`, `step` and an optional `creature` override. See
-[the card doc](docs/cards/boberopia-number.md) for the details and an example.
-
-### `boberopia-select`
-
-Options: `entity`, `name`, `options`, `min` and an optional `creature` override. See
-[the card doc](docs/cards/boberopia-select.md) for the details and an example.
-
-### `boberopia-kv`
-
-Options: `title`, `source`, `rows` and an optional `creature` override for the first row's head.
-See [the card doc](docs/cards/boberopia-kv.md) for the details and an example.
-
-### `boberopia-header`
-
-Options: `prompt`, `command`, `tagline`, `meta`, `health_entity`, `checks`, `limits`,
-`problems_entity`, `uptime_entity`, `entity` and `sweep`. No creature: one static leaf. See
-[the card doc](docs/cards/boberopia-header.md) for the details and an example.
-
-### `boberopia-clock`
-
-Options: `entity`, `body`, `night_entity`, `time_format`, `date_format`, `tap_action`,
-`hold_action` and an optional `creature` override. See
-[the card doc](docs/cards/boberopia-clock.md) for the details and an example.
-
-### `boberopia-countdown`
-
-Options: `title`, `source`, `remaining_entity`, `total_entity`, `status_entity`, `idle`, `rows`
-and an optional `creature` override. See [the card doc](docs/cards/boberopia-countdown.md) for
-the details and an example.
-
-### `boberopia-matrix`
-
-Options: `title`, `source`, `columns`, `rows` and an optional `creature` override for the row
-heads. See [the card doc](docs/cards/boberopia-matrix.md) for the details and an example.
-
-### `boberopia-uplink`
-
-Options: `title`, `note`, `routes` and an optional `creature` override. See
-[the card doc](docs/cards/boberopia-uplink.md) for the details and an example.
-
-### `boberopia-wg-peers`
-
-Options: `entity`, `title` and an optional `creature` override for the row heads. See
-[the card doc](docs/cards/boberopia-wg-peers.md) for the details and an example.
-
-### `boberopia-docker-table`
-
-Options: `title`, `containers_entity`, `stats_entity` and an optional `creature` override. See
-[the card doc](docs/cards/boberopia-docker-table.md) for the details and an example.
-
-### `boberopia-gallery`
-
-Options: `title`, `images` (each with `entity` and an optional `label`), `min` and an optional
-`creature` override. See [the card doc](docs/cards/boberopia-gallery.md) for the details and an
-example.
-
-### `boberopia-event-log`
-
-Options: `entity`, `title`, `rows`, `quiet` and an optional `creature` override. See
-[the card doc](docs/cards/boberopia-event-log.md) for the details and an example.
+![Cards tour](docs/images/cards-tour.gif)
 
 ## Creatures
 
-Every device gets the creature that fits it, matched by what it is. The roster:
+![All 17 creatures, each in its happy idle and then its own working move](docs/images/creatures.gif)
 
-| No.  | Creature   | Blurb                                         |
-| ---- | ---------- | --------------------------------------------- |
-| #000 | Blockle    | Holds the house together, one brick at a time |
-| #001 | Fryble     | Wakes up at the smell of fries                |
-| #002 | Dampling   | Drinks the damp out of the air                |
-| #003 | Breezle    | Keeps the air fresh and the leaves happy      |
-| #004 | Rollipede  | Curls up when the sun gets too bright         |
-| #005 | Hootle     | Keeps watch at night, one eye always open     |
-| #006 | Scuttlebot | Collects every crumb it can find              |
-| #007 | Thermole   | Keeps every room just the right warm          |
-| #008 | Plugsy     | Flips things on with a happy little fizz      |
-| #009 | Peeplet    | Peeks at every number in the garden           |
-| #010 | Glowmoth   | Glows softly wherever a lamp is on            |
-| #011 | Rackoon    | Keeps every little box humming in its rack    |
-| #012 | Wiffle     | Listens for every little signal in the air    |
-| #013 | Tockle     | Counts every minute and rings right on time   |
-| #014 | Rebootle   | Happy to go round and try it all again        |
-| #015 | Quillow    | Writes down every little thing that happens   |
-| #016 | Treekachu  | Collects stray sparks to light its star       |
+The roster: 17 creatures, #000 Blockle to #016 Treekachu. Each has a dex number, a name, a type
+tag and a one-line blurb, shown on the card it lives on; hover a head to read them. Every
+animation below is the real creature from the cards, captured from the same renderer: its happy
+idle, then its busy or working move, then back to idle. A still sheet of the whole roster is in
+[creatures.png](docs/images/creatures.png).
+
+| Creature                                                                      | Dex  | Name       | Tag   | Blurb                                         | Lives on                                                                                                                |
+| ----------------------------------------------------------------------------- | ---- | ---------- | ----- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/images/creatures/blockle.gif" width="150" alt="Blockle">       | #000 | Blockle    | STONE | Holds the house together, one brick at a time | Anything no other creature claims: the fallback, and the head of many a plain row.                                      |
+| <img src="docs/images/creatures/fryble.gif" width="150" alt="Fryble">         | #001 | Fryble     | HEAT  | Wakes up at the smell of fries                | Air fryers, ovens and other cooking appliances, usually on a panel. Says when a cycle is done.                          |
+| <img src="docs/images/creatures/dampling.gif" width="150" alt="Dampling">     | #002 | Dampling   | WATER | Drinks the damp out of the air                | Humidifiers, dehumidifiers, humidity and moisture sensors. Says when its tank is full.                                  |
+| <img src="docs/images/creatures/breezle.gif" width="150" alt="Breezle">       | #003 | Breezle    | LEAF  | Keeps the air fresh and the leaves happy      | `boberopia-fan`; fans, air purifiers and air-quality sensors. Asks for a new filter.                                    |
+| <img src="docs/images/creatures/rollipede.gif" width="150" alt="Rollipede">   | #004 | Rollipede  | STONE | Curls up when the sun gets too bright         | `boberopia-covers`, and every cover wherever it is shown. Unrolls as the shutters close.                                |
+| <img src="docs/images/creatures/hootle.gif" width="150" alt="Hootle">         | #005 | Hootle     | SPARK | Keeps watch at night, one eye always open     | `boberopia-camera` and `boberopia-gallery`; cameras and image entities.                                                 |
+| <img src="docs/images/creatures/scuttlebot.gif" width="150" alt="Scuttlebot"> | #006 | Scuttlebot | STONE | Collects every crumb it can find              | `boberopia-vacuum`; robot vacuums and lawn mowers. Asks for help when stuck.                                            |
+| <img src="docs/images/creatures/thermole.gif" width="150" alt="Thermole">     | #007 | Thermole   | HEAT  | Keeps every room just the right warm          | `boberopia-setpoint`; thermostats, water heaters and temperature sensors.                                               |
+| <img src="docs/images/creatures/plugsy.gif" width="150" alt="Plugsy">         | #008 | Plugsy     | SPARK | Flips things on with a happy little fizz      | `boberopia-switchboard`; switches, input booleans, outlets, power and energy sensors.                                   |
+| <img src="docs/images/creatures/peeplet.gif" width="150" alt="Peeplet">       | #009 | Peeplet    | LEAF  | Peeks at every number in the garden           | `boberopia-gauges`; numbers and counters, and any plain sensor nothing else claims. Its belly needle follows the value. |
+| <img src="docs/images/creatures/glowmoth.gif" width="150" alt="Glowmoth">     | #010 | Glowmoth   | SPARK | Glows softly wherever a lamp is on            | Lights: on controls, buttons, tiles and switchboard bricks. Its lamp tummy glows while the light is on.                 |
+| <img src="docs/images/creatures/rackoon.gif" width="150" alt="Rackoon">       | #011 | Rackoon    | STONE | Keeps every little box humming in its rack    | `boberopia-docker-table`; servers, NAS boxes, containers, CPU and disk sensors.                                         |
+| <img src="docs/images/creatures/wiffle.gif" width="150" alt="Wiffle">         | #012 | Wiffle     | WATER | Listens for every little signal in the air    | `boberopia-uplink` and `boberopia-wg-peers`; connectivity sensors, routers and VPNs. Says when a link drops.            |
+| <img src="docs/images/creatures/tockle.gif" width="150" alt="Tockle">         | #013 | Tockle     | STONE | Counts every minute and rings right on time   | `boberopia-clock` and `boberopia-countdown`; timers and stopwatches.                                                    |
+| <img src="docs/images/creatures/rebootle.gif" width="150" alt="Rebootle">     | #014 | Rebootle   | LEAF  | Happy to go round and try it all again        | `boberopia-restart-button`; scripts, automations, and buttons nothing else claims.                                      |
+| <img src="docs/images/creatures/quillow.gif" width="150" alt="Quillow">       | #015 | Quillow    | LEAF  | Writes down every little thing that happens   | `boberopia-event-log`; to-do lists, text helpers, logs and notes.                                                       |
+| <img src="docs/images/creatures/treekachu.gif" width="150" alt="Treekachu">   | #016 | Treekachu  | SPARK | Collects stray sparks to light its star       | Christmas plugs and lights: a switch or light whose id or icon says `xmas` or `christmas`.                              |
+
+Type tags are colour pills: HEAT orange, WATER blue, LEAF green, SPARK yellow, STONE brown.
+
+## How creatures pick a card
+
+Every card asks the roster "who fits this device?" and each creature answers with a score. The
+highest score moves in; on a tie the lower dex number wins; when nobody fits, Blockle does. From
+the strongest claim to the weakest:
+
+1. **The card is its home.** A creature owns its card types: Breezle the fan card, Hootle the
+   camera and gallery, Thermole the setpoint, Tockle the clock and countdown, and so on. Every
+   cover belongs to Rollipede, on any card.
+2. **A festive device.** A switch or light whose entity id or icon says `xmas` or `christmas`
+   belongs to Treekachu, ahead of the plain switch and light creatures.
+3. **What the device is.** Its domain (`light`, `fan`, `climate`, `vacuum`, `camera`, ...) or
+   its device class (`temperature`, `humidity`, `connectivity`, `outlet`, ...).
+4. **Its icon.** A keyword that is a whole part of the icon name: `fan` matches
+   `mdi:ceiling-fan` and `mdi:fan-off`, but not `mdi:fanfare`.
+5. **A word in its id.** A whole word of the entity's object id: `tank` matches
+   `sensor.example_tank_level` but not `sensor.example_tankless`. An explicit icon always beats a
+   word that only happens to be in the id.
+6. **The catch-all.** Peeplet takes plain `sensor` and `binary_sensor` entities, and Rebootle
+   plain `button` and `input_button` entities, when nothing above claims them.
+
+So `sensor.example_fryer_status` gets Fryble (the word `fryer`), `sensor.example_cpu_temperature`
+gets Thermole (its `temperature` device class), and `switch.example_xmas_tree` gets Treekachu.
+
+**On small cards** (action, button, control, tile) an explicit `icon` decides: the creature
+that fits it is drawn, and an icon that fits no creature is shown in a round brick badge
+instead.
+
+**The `creature:` override.** Every card except the camera, the covers and the header accepts
+`creature: <id>`, which puts that creature on the card whatever the matcher says. The ids are
+the lowercase names in the table above (`blockle`, `fryble`, ..., `treekachu`). An unknown id is
+ignored and the card picks as usual. The camera and covers always keep Hootle and Rollipede, and
+no creature lives on a header.
+
+**The group rule on switchboards.** Every brick of a `boberopia-switchboard` carries the head of
+its own device's creature (Plugsy when nothing fits better). When every brick shares one
+creature, that creature lives on the whole card: a board of lamps gets Glowmoth, a row of
+Christmas plugs gets Treekachu. A mixed board keeps Plugsy. A missing or unavailable button
+still counts, by its entity id.
+
+## Moods
+
+A creature has five moods, set by its device on every update.
+
+| Mood    | When                                                                                                                                                                                  | What it does                                                                                                                                               |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Happy   | The device is up and fine: `on`, `open`, `playing`, `cleaning`, `heat`, `cool`, `auto`, a value within its thresholds, a finished cooking cycle.                                      | Smiles and plays its little idle gesture in place, blinking now and then.                                                                                  |
+| Busy    | The device is at work: a shutter moving, a fan running, a vacuum cleaning or heading home, a thermostat heating or cooling, an appliance cooking, drying or running, a timer running. | Shows its working move (Breezle's breeze, Fryble's steam, Rebootle's spinning arrow) and walks along the card's top edge.                                  |
+| Asleep  | The device is off, closed, docked or idle.                                                                                                                                            | Closes its eyes, breathes softly and lets out a few `z`s, parked.                                                                                          |
+| Worried | Something needs you: a `bad` threshold crossed, a container at fault, a full tank, a worn filter, a stuck robot, a dropped link, the last 10% of a timer.                             | Raises its brows and, for its own events, says why in a speech bubble that screen readers announce. It stays put so the bubble does not have to follow it. |
+| Offline | The entity is missing, `unavailable` or `unknown`.                                                                                                                                    | Turns grey. Missing or unavailable, it says `<name>: I can't reach this device`; merely unknown, it stays quiet.                                           |
+
+- **Only a busy resident walks.** Every other mood stays parked on the right of the top edge.
+  The one exception is Rollipede on the covers card, which also strolls slowly while happy.
+- **Weather panels stay awake.** On a `boberopia-panel` with a `weather.*` entity, the creature
+  never sleeps or walks: it is happy in calm weather, worried in a storm (`lightning`,
+  `lightning-rainy`, `hail`, `exceptional`) and offline when the entity is unavailable.
+- **Heads pop, they do not walk.** On small cards and table rows a head hops once when its mood
+  changes, and never moves otherwise.
+- **Reduced motion.** With `prefers-reduced-motion: reduce` in the system, every creature stays
+  still in its mood pose.
+
+## Installation
+
+### HACS (custom repository)
+
+1. In HACS open the three-dot menu, then **Custom repositories**.
+2. Add `giampierobono/boberopia-cards` with the category **Dashboard**.
+3. Find **Boberopia Cards** in HACS, download it and reload the browser.
+
+HACS adds the resource automatically; this is a global setting of Home Assistant, not per
+dashboard. If your dashboards are in YAML mode, add the resource yourself in
+`configuration.yaml`:
+
+```yaml
+lovelace:
+  resources:
+    - url: /hacsfiles/boberopia-cards/boberopia-cards.js
+      type: module
+```
+
+Once the package is accepted into the HACS default store, it will be listed there and the
+custom repository step goes away.
+
+### Manual
+
+1. Download `boberopia-cards.js` from the latest
+   [release](https://github.com/giampierobono/boberopia-cards/releases).
+2. Copy it to `config/www/boberopia-cards.js`.
+3. Add it in **Settings → Dashboards → Resources** as `/local/boberopia-cards.js`, type
+   **JavaScript module**, then reload the browser. In YAML mode add the same entry under
+   `lovelace: resources:` with `url: /local/boberopia-cards.js` and `type: module`.
+
+Requires Home Assistant 2025.5 or later. Boberopia Cards and Bober Terminal Cards can be
+installed side by side: their card types, variables and resources never collide.
 
 ## Strategy
 
-Pick **Boberopia** when you add a dashboard (Settings, Dashboards, Add dashboard) and get a Home
-view, one view per area and an Other view, all built from your devices with these cards. See
-[the strategy doc](docs/strategy.md) for what it generates and its one option, `prompt`.
+The quick start: let the strategy build a dashboard from your areas and devices.
 
-## Font
+1. Go to **Settings → Dashboards → Add dashboard → Boberopia**.
+2. Give it a name and create it. Open it.
+
+It generates:
+
+- a **Home** view with one panel per area, plus one for Other when it has entities; each area
+  panel says how many things are awake (lights, switches and fans that are on), and every panel
+  opens its view;
+- one view per area, with the area's entities grouped under gentle headings (Switches and
+  lights, Climate, Fans and vacuums, Shutters, Sensors, Cameras) and a `boberopia-header` on top
+  (`Inside <area>`);
+- an **Other** view for supported entities that belong to no area. It appears only when it has
+  entities.
+
+On an instance with no areas and no supported entities you still get a Home view, with a
+friendly `Nothing here yet` panel, never an error.
+
+What is skipped: entities of domains the strategy does not map (see the table below), and, for
+entities that have a registry entry, hidden entities and entities in the `config` or
+`diagnostic` category. That last rule applies only to entities with a registry entry; an entity
+without one (for example a YAML-defined helper) is kept.
+
+An entity goes to its own area. Without one it takes its device's area. An entity whose own
+`area_id` names an area that does not exist goes to Other, without looking at its device.
+
+| Entity                                | Card                                          | Creature                                    |
+| ------------------------------------- | --------------------------------------------- | ------------------------------------------- |
+| `light`, `switch`, `input_boolean`    | `boberopia-control`                           | Glowmoth, Plugsy or Treekachu, as a head    |
+| `select`, `input_select`              | `boberopia-select`                            | the one that fits, as a head                |
+| `number`, `input_number`              | `boberopia-number`                            | Peeplet, as a head                          |
+| `climate`                             | `boberopia-setpoint` (current against target) | Thermole                                    |
+| `fan`                                 | `boberopia-fan`                               | Breezle                                     |
+| `vacuum`                              | `boberopia-vacuum`                            | Scuttlebot                                  |
+| `cover`                               | one `boberopia-covers` with a row per cover   | Rollipede                                   |
+| `sensor` with a unit or a state class | `boberopia-tile`                              | the one that fits (Thermole, Dampling, ...) |
+| `binary_sensor`                       | `boberopia-tile`                              | the one that fits (Wiffle, Peeplet, ...)    |
+| other `sensor`                        | rows of one `boberopia-kv`                    | the first row's, as a head                  |
+| `camera`                              | `boberopia-camera`                            | Hootle                                      |
+| `image`                               | one `boberopia-gallery`                       | Hootle                                      |
+
+Sensors are classified by their attributes, not their current state, so an unavailable sensor
+still gets the right card. Climate cards use the temperature unit of your instance and the
+thermostat's own `min_temp`/`max_temp` as the scale. A thermostat in `heat_cool` mode shows the
+middle of its low/high range as the target. Binary sensors of a problem-type device class
+(`battery`, `gas`, `moisture`, `problem`, `smoke` and similar) need you (coral) while `on`.
+
+### Options
+
+The strategy can also be written in raw YAML (take control of a dashboard, then use the raw
+configuration editor):
+
+```yaml
+strategy:
+  type: custom:boberopia
+  prompt: Welcome home
+```
+
+`prompt` is the greeting of the `boberopia-header` shown on every view; it defaults to
+`Welcome home`. More detail is in [docs/strategy.md](docs/strategy.md).
+
+![Strategy home view](docs/images/strategy-home.png)
+![Strategy area view](docs/images/strategy-area.png)
+![Strategy climate cards](docs/images/strategy-area-2.png)
+
+On a phone the same views stack in one column:
+
+<img src="docs/images/strategy-mobile.png" width="240" alt="Strategy home view on a phone"> <img src="docs/images/strategy-area-mobile.png" width="240" alt="Strategy area view on a phone">
+
+The generated dashboard is a normal dashboard of `sections` views. Take control of it in the
+dashboard menu to edit it by hand.
+
+## Theme
+
+The cards look best with the matching Boberopia theme, which brings the mint page with its
+white studs, the cream cards and the rest of the frontend along:
+[giampierobono/boberopia-theme](https://github.com/giampierobono/boberopia-theme).
+The cards also work without it, using their built-in colour fallbacks, which are the same
+values hex for hex.
+
+## Customising colours
+
+The cards read their colours from CSS variables named `--boberopia-*`. Each one has a built-in
+default, so the cards also work without any theme. The Boberopia theme sets them with the same
+values; any other Home Assistant theme can set them too. In a theme file, drop the leading `--`
+(`boberopia-alert: "#d9534f"` sets `--boberopia-alert`).
+
+| Variable                | Default   | What it affects                                                                |
+| ----------------------- | --------- | ------------------------------------------------------------------------------ |
+| `--boberopia-card`      | `#FFF8EC` | The card surface.                                                              |
+| `--boberopia-outline`   | `#5A4636` | The card outline and its solid brick shadow, and the creatures' outline.       |
+| `--boberopia-ink`       | `#4A3828` | Main text.                                                                     |
+| `--boberopia-muted`     | `#8A7462` | Labels, secondary text, the `d` markup class.                                  |
+| `--boberopia-page`      | `#C6E8C4` | The mint page behind the cards; the theme paints it, the cards only name it.   |
+| `--boberopia-mint`      | `#BDE7C8` | Button fill, the tolerance band, the vacuum dock.                              |
+| `--boberopia-peach`     | `#FFCBA8` | Button fill, and rows at fault.                                                |
+| `--boberopia-butter`    | `#FFE08A` | Bricks and pills of things that are on.                                        |
+| `--boberopia-beige`     | `#E6D8C3` | Bricks of things that are off or unavailable, empty bars.                      |
+| `--boberopia-cream`     | `#FFF8EC` | Button fill.                                                                   |
+| `--boberopia-fine`      | `#7FC77F` | Energy bars when all is fine.                                                  |
+| `--boberopia-watch`     | `#F2C94C` | Energy bars when something deserves an eye.                                    |
+| `--boberopia-alert`     | `#E8655A` | Energy bars, text and outlines when something needs you; the `r` markup class. |
+| `--boberopia-sky`       | `#A9DCF5` | Garden decoration: sky.                                                        |
+| `--boberopia-sky-light` | `#E4F6FD` | Garden decoration: pale sky.                                                   |
+| `--boberopia-sky-dark`  | `#2F7FB5` | Blue text and icons that read on cream; the `c` markup class.                  |
+| `--boberopia-wood`      | `#C8956A` | Garden decoration: window wood.                                                |
+| `--boberopia-leaf`      | `#C8E6A0` | Garden decoration: leaves.                                                     |
+| `--boberopia-leaf-dark` | `#B5DC8A` | Garden decoration: darker leaves.                                              |
+| `--boberopia-leaf-ink`  | `#3F8A3D` | Green text and icons that read on cream; the `g` markup class.                 |
+| `--boberopia-heat-ink`  | `#C25E22` | Warm text and icons that read on cream; the `a` markup class.                  |
+| `--boberopia-cheek`     | `#FF9FA8` | The creatures' blush.                                                          |
+| `--boberopia-petal`     | `#FFB7C5` | Garden decoration: petals.                                                     |
+
+A few more variables are set by the cards themselves from their options, so change them in the
+card, not in a theme: `--boberopia-min` (the `min` of `boberopia-gallery`), `--boberopia-sw-min`
+(the `min` of `boberopia-switchboard`), `--boberopia-seg-min` (the `min` of `boberopia-select`)
+and `--boberopia-cols` (the column count of `boberopia-matrix`). The creatures' body colours are
+mostly fixed in their art; only their blush and a few garden touches follow the variables. The font is Fredoka, bundled with the
+cards, then `Nunito`, `Segoe UI Rounded` and the system font.
+
+A theme can be chosen for the whole app (Profile, or the `frontend.set_theme` action), or per
+view with `theme:` in the view's configuration. A strategy dashboard has no `theme:` option of its
+own: take control of it in the dashboard menu, then add `theme:` to each view.
+
+A blossom variant of the theme. Save it as `themes/boberopia-blossom.yaml` in your configuration
+folder (`frontend: themes: !include_dir_merge_named themes`), reload themes, and pick it:
+
+```yaml
+Boberopia Blossom:
+  boberopia-page: '#F6D9E1'
+  boberopia-card: '#FFF6F4'
+  boberopia-butter: '#FFD3DD'
+  boberopia-mint: '#E9D8F2'
+  boberopia-fine: '#9AC98A'
+  boberopia-leaf-ink: '#4F8A3F'
+```
+
+To start from the complete Boberopia theme, copy its file and change these values.
+
+## Terminal colour mapping
+
+A config written for Bober Terminal keeps its meaning here. Wherever a card takes a colour
+(`icon_color`, `border_color` and the uplink wire `color`), the terminal's neon hexes and its
+`--bober-*` variables are read again in the Boberopia palette. The markup colour classes follow
+the same map. Any other colour passes through unchanged.
+
+| Terminal colour | Terminal hex | Markup class | Boberopia colour            |
+| --------------- | ------------ | ------------ | --------------------------- |
+| green           | `#00ff9c`    | `g`          | leaf ink `#3F8A3D`          |
+| cyan            | `#00e5ff`    | `c`          | deep sky `#2F7FB5`          |
+| amber           | `#ffb000`    | `a`          | heat ink `#C25E22`          |
+| red             | `#ff3b5c`    | `r`          | alert coral `#E8655A`, bold |
+| dim             | `#4f7a66`    | `d`          | muted `#8A7462`             |
+| bright          | `#e6fff3`    | `w`          | ink `#4A3828`, bold         |
+| text            | `#a8ffd2`    | —            | ink `#4A3828`               |
+
+So `icon_color: '#ffb000'` and `icon_color: var(--bober-amber)` both give a warm orange on
+cream, and `<span class="r">` is bold coral. The terminal's levels map the same way: OK is fine
+green, warn is watch yellow, bad is alert coral, and off is an empty beige bar.
+
+## Card catalogue
+
+Every card has its own page with all options, YAML examples, editor fields and the creature that
+lives on it.
+
+| Card                                                                 | Preview                                                                               | What it does                                                              | Creature                  |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------- |
+| [`boberopia-action`](docs/cards/boberopia-action.md)                 | <img src="docs/images/action.png" width="240" alt="boberopia-action">                 | Small command brick that squashes when pressed.                           | the device's, as a head   |
+| [`boberopia-button`](docs/cards/boberopia-button.md)                 | <img src="docs/images/button.png" width="240" alt="boberopia-button">                 | Large or small touch brick, butter while on.                              | the device's, as a head   |
+| [`boberopia-camera`](docs/cards/boberopia-camera.md)                 | <img src="docs/images/camera.png" width="240" alt="boberopia-camera">                 | Live camera in a brick frame with an optional pan/tilt pad.               | #005 Hootle               |
+| [`boberopia-clock`](docs/cards/boberopia-clock.md)                   | <img src="docs/images/clock.png" width="240" alt="boberopia-clock">                   | Wall clock with date, a templated body and a full-screen night overlay.   | #013 Tockle, as a head    |
+| [`boberopia-control`](docs/cards/boberopia-control.md)               | <img src="docs/images/control.png" width="240" alt="boberopia-control">               | Compact control brick with the name and the state in a pill.              | the device's, as a head   |
+| [`boberopia-countdown`](docs/cards/boberopia-countdown.md)           | <img src="docs/images/countdown.png" width="240" alt="boberopia-countdown">           | Timer whose energy bar drains, with the device status and detail rows.    | #013 Tockle, as a head    |
+| [`boberopia-covers`](docs/cards/boberopia-covers.md)                 | <img src="docs/images/covers.png" width="240" alt="boberopia-covers">                 | Covers as little windows with Open / Stop / Close, Auto and lock toggles. | #004 Rollipede            |
+| [`boberopia-docker-table`](docs/cards/boberopia-docker-table.md)     | <img src="docs/images/docker-table.png" width="240" alt="boberopia-docker-table">     | Docker process table: faults first, then by CPU.                          | #011 Rackoon              |
+| [`boberopia-event-log`](docs/cards/boberopia-event-log.md)           | <img src="docs/images/event-log.png" width="240" alt="boberopia-event-log">           | Log of state changes with day labels and quiet entities.                  | #015 Quillow              |
+| [`boberopia-fan`](docs/cards/boberopia-fan.md)                       | <img src="docs/images/fan.png" width="240" alt="boberopia-fan">                       | Fan panel with a turning pinwheel, speed bricks and presets.              | #003 Breezle              |
+| [`boberopia-gallery`](docs/cards/boberopia-gallery.md)               | <img src="docs/images/gallery.png" width="240" alt="boberopia-gallery">               | Grid of snapshot images in brick frames with their age; tap to open.      | #005 Hootle               |
+| [`boberopia-gauges`](docs/cards/boberopia-gauges.md)                 | <img src="docs/images/gauges.png" width="240" alt="boberopia-gauges">                 | Gauges as energy bars with thresholds and a footer of values.             | #009 Peeplet              |
+| [`boberopia-header`](docs/cards/boberopia-header.md)                 | <img src="docs/images/header.png" width="240" alt="boberopia-header">                 | Section title on a brick ledge with a global verdict and the time.        | none, a leaf              |
+| [`boberopia-kv`](docs/cards/boberopia-kv.md)                         | <img src="docs/images/kv.png" width="240" alt="boberopia-kv">                         | Key/value list; tap a row to open its entity.                             | the first row's head      |
+| [`boberopia-matrix`](docs/cards/boberopia-matrix.md)                 | <img src="docs/images/matrix.png" width="240" alt="boberopia-matrix">                 | Number table: one row per metric, one brick per period.                   | each row's head           |
+| [`boberopia-number`](docs/cards/boberopia-number.md)                 | <img src="docs/images/number.png" width="240" alt="boberopia-number">                 | Stepper for number and input_number entities.                             | the device's, as a head   |
+| [`boberopia-panel`](docs/cards/boberopia-panel.md)                   | <img src="docs/images/panel.png" width="240" alt="boberopia-panel">                   | Free-form panel: title row, source, templated body and icon.              | the device's              |
+| [`boberopia-restart-button`](docs/cards/boberopia-restart-button.md) | <img src="docs/images/restart-button.png" width="240" alt="boberopia-restart-button"> | Container restart brick with live state, cpu, memory and uptime.          | #014 Rebootle, as a head  |
+| [`boberopia-select`](docs/cards/boberopia-select.md)                 | <img src="docs/images/select.png" width="240" alt="boberopia-select">                 | Segmented selector for select and input_select entities.                  | the device's, as a head   |
+| [`boberopia-setpoint`](docs/cards/boberopia-setpoint.md)             | <img src="docs/images/setpoint.png" width="240" alt="boberopia-setpoint">             | A value against its target on a scale with a tolerance band.              | #007 Thermole             |
+| [`boberopia-switchboard`](docs/cards/boberopia-switchboard.md)       | <img src="docs/images/switchboard.png" width="240" alt="boberopia-switchboard">       | Rows of toggle bricks; tap toggles, hold opens the entity.                | #008 Plugsy, or the group |
+| [`boberopia-tile`](docs/cards/boberopia-tile.md)                     | <img src="docs/images/tile.png" width="240" alt="boberopia-tile">                     | Status tile with a level bar, a value and a creature head.                | the device's, as a head   |
+| [`boberopia-uplink`](docs/cards/boberopia-uplink.md)                 | <img src="docs/images/uplink.png" width="240" alt="boberopia-uplink">                 | Routes between two nodes on a wire that breaks when a link drops.         | #012 Wiffle               |
+| [`boberopia-vacuum`](docs/cards/boberopia-vacuum.md)                 | <img src="docs/images/vacuum.png" width="240" alt="boberopia-vacuum">                 | Robot vacuum on a floor tile with a battery bar and command bricks.       | #006 Scuttlebot           |
+| [`boberopia-wg-peers`](docs/cards/boberopia-wg-peers.md)             | <img src="docs/images/wg-peers.png" width="240" alt="boberopia-wg-peers">             | WireGuard peer table: link, endpoint, handshake and traffic.              | #012 Wiffle, as heads     |
+
+## Common options
+
+Every card is added with `type: custom:<card type>`; each has a visual editor, and YAML for the
+options the editor does not show.
+
+- `tap_action` and `hold_action`: the standard Home Assistant
+  [actions](https://www.home-assistant.io/dashboards/actions/) (`toggle`, `more-info`,
+  `navigate`, `perform-action`, `url`, `none`). A hold is a press of 500 ms or more; with no
+  `hold_action`, every press is a tap. Each card page says which actions the card has and what
+  the default is. Cards without actions do not accept them.
+- `fill`: `true` or `false`. In a `sections` view a card stretches to the height of its grid
+  cell by default (where that suits the card). `fill: false` keeps it at its content height,
+  `fill: true` stretches a card that does not by default. YAML only.
+- `creature`: a creature id (`blockle` to `treekachu`) that lives on the card, or whose head the
+  card shows, in place of the one picked for it. Every card takes it except `boberopia-camera`,
+  `boberopia-covers` and `boberopia-header`; see
+  [How creatures pick a card](#how-creatures-pick-a-card). YAML only.
+- Templates: where a card page says an option is a template, it accepts a Home Assistant
+  [template](https://www.home-assistant.io/docs/configuration/templating/) such as
+  `"{{ states('sensor.example_temp') }}"`, rendered live and re-rendered when its entities change.
+  Text options of `boberopia-panel` and `boberopia-clock` go through the
+  [markup vocabulary](#markup-vocabulary) below.
+
+## Numbers and dates
+
+Numbers, dates and times follow the Home Assistant user profile (your profile page: language,
+**number format**, **date format** and **time format**).
+
+**Numbers.** Only real numbers are localized (`1.234,5` or `1,234.5`, or no grouping):
+
+- an entity state that Home Assistant itself treats as numeric: a `sensor` with a unit of
+  measurement or a state class, or a `number`, `input_number` or `counter`;
+- any value a card option formats with `decimals` or `scale`;
+- an attribute value whose type is a number (never a numeric-looking string);
+- computed values: cpu, memory, bytes, rates and the energy bars.
+
+Text states stay as they are, even when they look numeric: an `input_text`, or a sensor without
+a unit (`2026`, `8080`, `2025.11`, `1.10`). In `boberopia-kv`, `format: raw` opts a row out.
+Digits that a number cannot hold exactly (more than 15 integer digits) are never changed.
+Compact byte and memory values with a unit suffix (`1023B`, `12345M`) have no grouping, only the
+decimal separator.
+
+**Dates and times.** Every date and time follows the profile (`30/11/2026 14:05` or
+`11/30/2026, 2:05 PM`; a 24-hour hour is padded, `09:05`): the `date` rows of `boberopia-kv`,
+the header time, the camera clock pill and the times and day labels of `boberopia-event-log`.
+Not affected: relative times (`5m ago`) and the `boberopia-clock` card, which has its own
+`time_format` and `date_format`.
+
+**Not localized** (plain digits): the counts in the title rows (events, containers, peers,
+links down), handshake ages (`5m`), countdown `h:mm`, and the fan speed steps. Select option
+labels are text and stay as they are.
+
+**Words.** Boberopia speaks in sentence case: states read `Not home` and `Running` rather than
+`NOT_HOME` and `RUNNING`, and labels and titles you type are shown as you typed them.
+
+## Markup vocabulary
+
+`source` and `body` of `boberopia-panel`, and `body` of `boberopia-clock`, accept plain text or
+a Home Assistant template, rendered live; the result goes through a whitelist, so only these
+survive:
+
+- tags `span`, `b`, `i`, `div`, `br`, `small`;
+- the `class` attribute, limited to `g c a r d w` (colours), `alarm blink` (effects), `ell`
+  (ellipsis) and `t-xs t-s t-m t-l t-xl t-row t-line t-gap t-track` (size and layout).
+
+Everything else (`script`, `style`, `href`, `on*`) shows as text or is dropped. It is the same
+vocabulary as Bober Terminal's, so a template written for the terminal works here: the colour
+classes take the Boberopia hues of the [Terminal colour mapping](#terminal-colour-mapping)
+without the neon glow, and `alarm` and `blink` fade gently instead of flashing.
+
+```yaml
+type: custom:boberopia-panel
+title: Status
+size: l
+source: "{{ states('sensor.example_dock_status') }}"
+body: >-
+  <div class="t-row"><span class="t-xl g">{{ states('sensor.example_temp') }}</span>
+  <span class="d">temperature</span></div>
+tap_action:
+  action: navigate
+  navigation_path: /lovelace/home
+```
+
+## Advanced cards
+
+`boberopia-docker-table`, `boberopia-wg-peers`, `boberopia-event-log`,
+`boberopia-restart-button`, `boberopia-panel` and `boberopia-clock` read lists from entity
+attributes or render templates. The attribute shapes, options and examples are in
+[docs/data-formats.md](docs/data-formats.md); they are the same shapes as Bober Terminal's, so
+one sensor feeds both sets.
+[examples/event-log-package.yaml](examples/event-log-package.yaml) is a template sensor that
+feeds the event log.
+
+## Performance notes
+
+- Creatures move by `transform` and `opacity` only, so the browser can animate them without
+  layout work; a test guards this for every card.
+- Small heads (action, button, control, tile, rows) never move on their own: they hop once when
+  their mood changes. Only the creature on a big card has an idle gesture, and only a busy one
+  walks.
+- Cards that show relative times share one clock instead of a timer each; a re-render at the
+  same speed never restarts the fan's pinwheel.
+- The Fredoka font is bundled and registered once per page; no request leaves your instance.
+- `prefers-reduced-motion: reduce` stops every animation: walking, idle gestures, head hops,
+  the pinwheel, the vacuum's laps, the uplink packets and the markup `alarm` and `blink`.
+
+## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, code style, tests, the live dev loop, the
+census and the demo instance. The short version:
+
+```sh
+npm install
+npm run check        # lint, typecheck, tests, build
+npm run demo:up      # throwaway Home Assistant demo instance on 127.0.0.1:8125
+npm run screenshots  # regenerate docs/images from the demo instance
+npm run demo:down
+```
+
+## License
+
+[MIT](LICENSE)
 
 The cards bundle Fredoka, copyright 2016 The Fredoka Project Authors, under the
 [SIL Open Font License 1.1](https://openfontlicense.org).

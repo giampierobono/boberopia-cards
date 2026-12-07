@@ -36,7 +36,11 @@ With no areas and no supported entities you still get a Home view with a friendl
 
 Sensors are sorted by their attributes, not their current state, so an unavailable sensor still
 gets the right card. Climate cards use the temperature unit of your instance and the
-thermostat's own `min_temp` and `max_temp` as the scale.
+thermostat's own `min_temp` and `max_temp` as the scale. A thermostat in `heat_cool` mode shows the
+middle of its low/high range as the target. Binary sensors of a problem-type device class
+(`battery`, `gas`, `moisture`, `problem`, `smoke` and similar) need you (coral) while `on`.
+Each card gets the creature that fits its device; see
+[How creatures pick a card](../README.md#how-creatures-pick-a-card).
 
 What is skipped: entities of domains that are not in the table and, for entities with a registry
 entry, hidden ones and those in the `config` or `diagnostic` category. An entity goes to its own
@@ -54,6 +58,9 @@ strategy:
 ```
 
 `prompt` is the greeting of the `boberopia-header` on every view. It defaults to `Welcome home`.
+
+![Strategy home view](images/strategy-home.png)
+![Strategy area view](images/strategy-area.png)
 
 The generated dashboard is a normal dashboard of `sections` views. Take control of it in the
 dashboard menu to edit it by hand.

@@ -92,3 +92,10 @@ export function tap(el: Element, dx = 0): void {
 
 /** Lets pending promise callbacks and zero-delay timers run. */
 export const flush = (): Promise<unknown> => new Promise((r) => setTimeout(r, 0));
+
+/**
+ * Boberopia-only options besides `creature`, by card. `covers.layout` is the author's own
+ * medium/big layout switch, kept on purpose; the twin does not send it. Anything else here
+ * needs the same explicit decision.
+ */
+export const EXTRA_OPTIONS: Readonly<Record<string, readonly string[]>> = { covers: ['layout'] };

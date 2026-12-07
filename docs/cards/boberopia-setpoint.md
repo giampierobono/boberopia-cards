@@ -1,38 +1,49 @@
-# Boberopia Setpoint
+# boberopia-setpoint
 
-`custom:boberopia-setpoint`
+A value against its target on a scale, with a tolerance band and a verdict. Read-only.
 
-A value against its target: the current value big on the left, the target on the right, and a
-scale with the tolerance band in mint, the value's fill and a flag on the target. The verdict
-below says whether the value is on target, above it or below it. The fill is green on target,
-yellow when a little off and coral when far off. Thermole lives on the card. The card is
-read-only, like its terminal twin: it has no buttons, and a tap does nothing unless you set
-`tap_action`.
+![boberopia-setpoint](../images/setpoint.png)
+
+The current value is big on the left and the target on the right; the scale below has the
+tolerance band in mint, the value's fill and a flag on the target. Thermole lives on the card.
+The strategy uses it for thermostats.
 
 ## Options
 
-| Option             | Type   | Default    | Description                                                                                        |
-| ------------------ | ------ | ---------- | -------------------------------------------------------------------------------------------------- |
-| `entity`           | string |            | The entity with the current value.                                                                 |
-| `target_entity`    | string |            | The entity with the target (a number, a select or a thermostat).                                   |
-| `title`            | string | `Setpoint` | The title.                                                                                         |
-| `source`           | string |            | A short muted line on the right of the title.                                                      |
-| `attribute`        | string |            | Read the value from this attribute of `entity` instead of its state.                               |
-| `target_attribute` | string |            | Read the target from this attribute of `target_entity`. `temperature` also reads a low–high range. |
-| `target`           | number |            | A fixed target. It wins over `target_entity`.                                                      |
-| `min`              | number | `0`        | The left end of the scale.                                                                         |
-| `max`              | number | `100`      | The right end of the scale.                                                                        |
-| `unit`             | string |            | The unit. Without it, the entity's unit.                                                           |
-| `tolerance`        | number | `5`        | How far from the target still counts as on target. Twice as far is yellow, beyond that coral.      |
-| `decimals`         | number | `0`        | The number of decimals of the value and the target.                                                |
-| `direction`        | string | `both`     | `below`: only above the target is off. `above`: only below the target is off. `both`: either side. |
-| `creature`         | string |            | Optional. A creature id (such as `dampling`) to live on the card in place of Thermole.             |
+| Option             | Type                       | Default     | Description                                                                                                                                |
+| ------------------ | -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `entity`           | entity                     | —           | The current value. Without a numeric value the verdict is `No data`.                                                                       |
+| `target_entity`    | entity                     | none        | Entity that gives the target (a number, a select or a thermostat). Ignored when `target` is set.                                           |
+| `title`            | string                     | `Setpoint`  | Title line.                                                                                                                                |
+| `source`           | string                     | —           | Muted text at the right of the title.                                                                                                      |
+| `attribute`        | string                     | state       | Read this attribute of `entity` instead of its state.                                                                                      |
+| `target_attribute` | string                     | state       | Read this attribute of `target_entity` instead of its state.                                                                               |
+| `target`           | number                     | none        | Fixed target. Without any target the verdict is `No target`.                                                                               |
+| `min`              | number                     | `0`         | Left end of the scale.                                                                                                                     |
+| `max`              | number                     | `100`       | Right end of the scale.                                                                                                                    |
+| `unit`             | string                     | entity unit | Text after the numbers.                                                                                                                    |
+| `tolerance`        | number                     | `5`         | Distance from the target that still counts as on target. Twice it is the coral level.                                                      |
+| `decimals`         | number                     | `0`         | Decimals of the numbers.                                                                                                                   |
+| `direction`        | `below`, `above` or `both` | `both`      | Which readings count as off target. `below`: only readings above the target; `above`: only readings below the target; `both`: either side. |
+| `creature`         | string                     | —           | Optional. A creature id (such as `dampling`) to live on the card in place of Thermole.                                                     |
 
-The card also takes `tap_action` and `hold_action`, like every Boberopia card. Numbers follow
-the number format of your Home Assistant profile. A thermostat in `heat_cool` with a low and a
-high setpoint shows the range under the target, and the whole range counts as on target.
+The fill is green within `tolerance` of the target, yellow up to twice that, and coral beyond. The verdict says whether the value is on target, above it or below it. Numbers follow the number format of your Home Assistant profile.
 
-## Example
+A thermostat in `heat_cool` mode has no single `temperature`, only `target_temp_low` and `target_temp_high`. When `target_attribute` is `temperature`, that attribute is missing and both of those attributes are numbers, the card uses their midpoint as the target. It shows the range as `low–high` under the target and, unless you set `tolerance`, uses half the span as the tolerance, so a reading inside the range is on target.
+
+The common option `fill` (true or false) is also accepted; see [Common options](../../README.md#common-options).
+
+## Examples
+
+```yaml
+type: custom:boberopia-setpoint
+entity: sensor.example_temperature
+target: 21
+min: 10
+max: 30
+tolerance: 1
+decimals: 1
+```
 
 ```yaml
 type: custom:boberopia-setpoint
@@ -43,16 +54,25 @@ source: relative humidity
 min: 20
 max: 80
 unit: '%'
-tolerance: 5
 direction: below
-tap_action:
-  action: more-info
+creature: dampling
 ```
 
-## What the creature does
+## Tap and hold
+
+The card has no `tap_action` or `hold_action`, and is not tappable.
+
+## Editor fields
+
+`entity`, `target_entity`, `title`, `source`, `attribute`, `target_attribute`, `target`, `min`, `max`, `unit`, `tolerance`, `decimals`, `direction`. `creature` is edited in YAML.
+
+## Creature
+
+**Thermole, #007**, lives on the card.
 
 - **Works with the thermostat.** While `hvac_action` on `entity` or `target_entity` is
-  `heating` or `cooling`, Thermole is busy and walks along the card's top edge.
+  `heating` or `cooling`, Thermole is busy and walks along the card's top edge, with warm wavy
+  lines rising beside it.
 - **Sleeps when off.** With the device `off` (or its `hvac_action` off) it sleeps, parked.
 - **Worries when far off.** When the value is far off target (coral), it is worried.
   Otherwise it is happy and parked.

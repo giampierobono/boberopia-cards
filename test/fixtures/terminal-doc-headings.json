@@ -1,0 +1,237 @@
+{
+  "source": "bober-terminal-cards main at a573b9b: the ATX headings of README.md, docs/data-formats.md and docs/cards/*.md, and how many yaml examples each has",
+  "files": {
+    "README.md": [
+      "# Bober Terminal Cards",
+      "## Features",
+      "## Installation",
+      "### HACS (custom repository)",
+      "### Manual",
+      "## Strategy",
+      "### Options",
+      "## Theme",
+      "## Customising colours",
+      "## Card catalogue",
+      "## Common options",
+      "## Numbers and dates",
+      "## Markup vocabulary",
+      "## Advanced cards",
+      "## Performance notes",
+      "## Development",
+      "## License"
+    ],
+    "docs/data-formats.md": [
+      "# Data formats of the advanced cards",
+      "## bober-terminal-docker-table",
+      "## bober-terminal-wg-peers",
+      "## bober-terminal-event-log",
+      "## bober-terminal-restart-button",
+      "## bober-terminal-panel",
+      "## bober-terminal-clock"
+    ],
+    "docs/cards/bober-terminal-action.md": [
+      "# bober-terminal-action",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-button.md": [
+      "# bober-terminal-button",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-camera.md": [
+      "# bober-terminal-camera",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-clock.md": [
+      "# bober-terminal-clock",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-control.md": [
+      "# bober-terminal-control",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-countdown.md": [
+      "# bober-terminal-countdown",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-covers.md": [
+      "# bober-terminal-covers",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-docker-table.md": [
+      "# bober-terminal-docker-table",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-event-log.md": [
+      "# bober-terminal-event-log",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-fan.md": [
+      "# bober-terminal-fan",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-gallery.md": [
+      "# bober-terminal-gallery",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-gauges.md": [
+      "# bober-terminal-gauges",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-header.md": [
+      "# bober-terminal-header",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-kv.md": [
+      "# bober-terminal-kv",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-matrix.md": [
+      "# bober-terminal-matrix",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-number.md": [
+      "# bober-terminal-number",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-panel.md": [
+      "# bober-terminal-panel",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-restart-button.md": [
+      "# bober-terminal-restart-button",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-select.md": [
+      "# bober-terminal-select",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-setpoint.md": [
+      "# bober-terminal-setpoint",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-switchboard.md": [
+      "# bober-terminal-switchboard",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-tile.md": [
+      "# bober-terminal-tile",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-uplink.md": [
+      "# bober-terminal-uplink",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-vacuum.md": [
+      "# bober-terminal-vacuum",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
+    "docs/cards/bober-terminal-wg-peers.md": [
+      "# bober-terminal-wg-peers",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ]
+  },
+  "yamlExamples": {
+    "README.md": 4,
+    "docs/data-formats.md": 6,
+    "docs/cards/bober-terminal-action.md": 2,
+    "docs/cards/bober-terminal-button.md": 2,
+    "docs/cards/bober-terminal-camera.md": 2,
+    "docs/cards/bober-terminal-clock.md": 2,
+    "docs/cards/bober-terminal-control.md": 2,
+    "docs/cards/bober-terminal-countdown.md": 2,
+    "docs/cards/bober-terminal-covers.md": 2,
+    "docs/cards/bober-terminal-docker-table.md": 2,
+    "docs/cards/bober-terminal-event-log.md": 2,
+    "docs/cards/bober-terminal-fan.md": 2,
+    "docs/cards/bober-terminal-gallery.md": 2,
+    "docs/cards/bober-terminal-gauges.md": 2,
+    "docs/cards/bober-terminal-header.md": 2,
+    "docs/cards/bober-terminal-kv.md": 2,
+    "docs/cards/bober-terminal-matrix.md": 2,
+    "docs/cards/bober-terminal-number.md": 2,
+    "docs/cards/bober-terminal-panel.md": 3,
+    "docs/cards/bober-terminal-restart-button.md": 1,
+    "docs/cards/bober-terminal-select.md": 2,
+    "docs/cards/bober-terminal-setpoint.md": 2,
+    "docs/cards/bober-terminal-switchboard.md": 2,
+    "docs/cards/bober-terminal-tile.md": 2,
+    "docs/cards/bober-terminal-uplink.md": 2,
+    "docs/cards/bober-terminal-vacuum.md": 2,
+    "docs/cards/bober-terminal-wg-peers.md": 2
+  }
+}

@@ -12,7 +12,7 @@ import type { CSSResult } from 'lit';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { boberopiaStyles } from '../src/shared/styles';
-import { ent, hass, mountCard } from './helpers';
+import { ent, EXTRA_OPTIONS, hass, mountCard } from './helpers';
 
 const INTERACTIVE =
   'button, a[href], input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])';
@@ -435,13 +435,6 @@ function declaredOptions(source: string): string[] {
     return [...top.matchAll(/(?:^|[;,\s])(\w+)\??\s*:/g)].map((m) => m[1]);
   });
 }
-
-/**
- * Boberopia-only options besides `creature`, by card. `covers.layout` is the author's own
- * medium/big layout switch, kept on purpose; the twin does not send it. Anything else here
- * needs the same explicit decision.
- */
-const EXTRA_OPTIONS: Record<string, readonly string[]> = { covers: ['layout'] };
 
 describe('twin options', () => {
   const cardsDir = resolve(__dirname, '..', 'src', 'cards');

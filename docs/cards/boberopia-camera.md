@@ -1,44 +1,60 @@
-# Boberopia Camera
+# boberopia-camera
 
-`custom:boberopia-camera`
+Live camera in a brick frame, with status pills (Live, Off or Offline, the label and the clock), the name and state below, and an optional pan/tilt pad. The clock pill shows seconds in your Home Assistant profile's time format (24 or 12 hour); see [Numbers and dates](../../README.md#numbers-and-dates).
 
-One camera in a brick frame, with Hootle perched on the frame's top edge keeping watch. The
-picture is Home Assistant's own live stream; tapping it opens the camera's more-info dialog.
-Small pills on the screen show whether the camera is live, the label and the clock (with
-seconds, in the time format of your profile). The camera name and its state sit under the
-frame, then the optional pan/tilt pad.
+![boberopia-camera](../images/camera.png)
+
+The picture is Home Assistant's own live stream. Hootle perches on the frame's top edge and
+keeps watch.
 
 ## Options
 
-| Option   | Type   | Default  | Description                                                                                |
-| -------- | ------ | -------- | ------------------------------------------------------------------------------------------ |
-| `entity` | string | required | The `camera.*` entity.                                                                     |
-| `label`  | string | `Cam`    | The short label in the status pill, after `Live`, `Off` or `Offline`.                      |
-| `aspect` | string | `16x9`   | The stream's aspect ratio, such as `16x9`, `4x3` or `56%`.                                 |
-| `ptz`    | map    |          | The pan/tilt pad: `left`, `right`, `up` and `down`, each a `button.*` or `input_button.*`. |
+| Option   | Type   | Default | Description                                                                                                     |
+| -------- | ------ | ------- | --------------------------------------------------------------------------------------------------------------- |
+| `entity` | entity | —       | Required. A `camera` entity.                                                                                    |
+| `label`  | string | `Cam`   | The short label in the status pill, after `Live`, `Off` or `Offline`.                                           |
+| `aspect` | string | `16x9`  | Aspect ratio of the stream, e.g. `16x9`, `4x3` or `56%`.                                                        |
+| `ptz`    | map    | none    | Pan/tilt pad. Keys `left`, `right`, `up`, `down`, each a `button.*` or `input_button.*` entity that is pressed. |
 
-The PTZ buttons are edited in YAML (use the code editor). A direction that is not set leaves
-an empty cell; a button whose entity is missing or unavailable is disabled. Pressing one calls
-`button.press` or `input_button.press`.
+`ptz` must be a map; a direction that is not set leaves an empty cell in the pad. A button is disabled while its entity is missing or unavailable.
 
-On a small screen, such as two cameras side by side on a phone, the label pill drops the label
-first and then the status word, keeping the red dot and the clock.
+On a small screen, such as two cameras side by side on a phone, the label pill drops the label first and then the status word, keeping the red dot and the clock.
 
-## Example
+The card takes no `creature` option: Hootle is the camera's own creature.
+
+The common option `fill` (true or false) is also accepted; see [Common options](../../README.md#common-options).
+
+## Examples
 
 ```yaml
 type: custom:boberopia-camera
-entity: camera.example
-label: Garden
-aspect: 16x9
-ptz:
-  left: button.example_pan_left
-  right: button.example_pan_right
-  up: button.example_tilt_up
-  down: button.example_tilt_down
+entity: camera.example_porch
+label: Porch
 ```
 
-## What Hootle does
+```yaml
+type: custom:boberopia-camera
+entity: camera.example_garden
+label: Garden
+aspect: 4x3
+ptz:
+  left: button.example_ptz_left
+  right: button.example_ptz_right
+  up: button.example_ptz_up
+  down: button.example_ptz_down
+```
+
+## Tap and hold
+
+The card has no `tap_action` or `hold_action`. A tap on the stream opens the camera's more-info dialog. The pad buttons call `button.press` or `input_button.press` on their entity. A camera that is `unavailable`, `unknown` or `off` shows no picture. A camera that is `idle` (the usual state of many integrations while the picture works) counts as live.
+
+## Editor fields
+
+`entity`, `label`, `aspect`. `ptz` is edited in YAML.
+
+## Creature
+
+**Hootle, #005**, lives on the card.
 
 - **Perches on the frame.** Hootle sits on the frame's top edge, on the right, and never
   walks, so it never covers the picture.

@@ -1,11 +1,12 @@
-# Boberopia Covers
+# boberopia-covers
 
-`custom:boberopia-covers`
+Rows of covers as little windows, each with a position bar, Open / Stop / Close bricks and optional Auto and lock toggles.
 
-Shutters, blinds and other covers, one row each. Every row is a little window: the shutter
-covers as much of the glass as the cover is closed, and a small Rollipede head rides on its
-bottom rail. Each row also has the Open, Stop and Close brick buttons, an energy bar with the
-status and the position, and the optional Auto and lock toggles.
+![boberopia-covers](../images/covers.png)
+
+Every row is a little window: the shutter covers as much of the glass as the cover is closed,
+and a small Rollipede head rides on its bottom rail. Rollipede itself lives on the card's top
+edge.
 
 ## Layouts
 
@@ -22,49 +23,69 @@ status and the position, and the optional Auto and lock toggles.
 | Option   | Type   | Default    | Description                                                                |
 | -------- | ------ | ---------- | -------------------------------------------------------------------------- |
 | `title`  | string | `Shutters` | The subtitle under the Rollipede identity line.                            |
-| `source` | string |            | Plain text or a Home Assistant template, shown after the title (`· text`). |
-| `rows`   | list   | required   | The covers, one row each (see below).                                      |
+| `source` | string | —          | Plain text or a Home Assistant template, shown after the title (`· text`). |
+| `rows`   | list   | —          | Required list of cover rows; see below.                                    |
 | `layout` | string | `medium`   | `medium` or `big` (see Layouts); any other value is medium.                |
 
-Rows are edited in YAML (use the code editor). Each row takes:
+Each item of `rows`:
 
-| Row option    | Type   | Description                                                                               |
-| ------------- | ------ | ----------------------------------------------------------------------------------------- |
-| `entity`      | string | Required. The `cover.*` entity.                                                           |
-| `label`       | string | The row name. Defaults to the cover's friendly name, then its entity id.                  |
-| `auto_entity` | string | A `switch` or `input_boolean` shown as the Auto toggle (lit while on).                    |
-| `lock_entity` | string | A `switch` or `input_boolean` that locks the row: while it is on, the cover buttons rest. |
+| Option        | Type   | Default     | Description                                                                                  |
+| ------------- | ------ | ----------- | -------------------------------------------------------------------------------------------- |
+| `label`       | string | entity name | Row name. Without it the row shows the cover's friendly name, else its entity id.            |
+| `entity`      | entity | —           | Required. A `cover` entity.                                                                  |
+| `auto_entity` | entity | none        | Adds an Auto toggle that toggles this entity; lit while it is `on`.                          |
+| `lock_entity` | entity | none        | Adds a lock toggle that toggles this entity. While it is `on`, the row's cover buttons rest. |
 
-Tapping a row name opens the cover's more-info dialog. The toggles call `switch.toggle` for
-a `switch.*` entity and `homeassistant.toggle` for anything else; they stay usable while the
-row is locked or offline.
+Open is disabled at 100%, Close at 0%; all three are disabled for an unavailable cover. The position comes from `current_position`, else 100 for `open` and 0 for `closed`. The toggles stay usable while the row is locked or offline.
 
-## Example
+The card takes no `creature` option: Rollipede is the only shutter creature.
+
+The common option `fill` (true or false) is also accepted; see [Common options](../../README.md#common-options).
+
+## Examples
+
+```yaml
+type: custom:boberopia-covers
+rows:
+  - label: Living room
+    entity: cover.example_living_room
+```
 
 ```yaml
 type: custom:boberopia-covers
 title: Upstairs
-layout: medium
-source: "{{ 'Follows the sun' if is_state('input_boolean.sun_mode', 'on') else 'Manual' }}"
+layout: big
+source: "{{ states('sensor.example_wind') }} km/h"
 rows:
   - label: Bedroom
-    entity: cover.bedroom
-    auto_entity: input_boolean.bedroom_auto
-    lock_entity: switch.bedroom_lock
+    entity: cover.example_bedroom
+    auto_entity: input_boolean.example_bedroom_auto
+    lock_entity: switch.example_bedroom_lock
   - label: Study
-    entity: cover.study
+    entity: cover.example_study
 ```
 
-## What Rollipede does
+## Tap and hold
+
+The card has no `tap_action` or `hold_action`. A tap on a row's name opens that cover's more-info dialog. The buttons call `cover.open_cover`, `cover.stop_cover` and `cover.close_cover`; Auto and lock call `toggle` (`switch.toggle` for a `switch` entity, `homeassistant.toggle` otherwise).
+
+## Editor fields
+
+`title`, `source`. `rows` and `layout` are edited in YAML.
+
+## Creature
+
+**Rollipede, #004**, lives on the card.
 
 - **Peeks over the card.** Rollipede lives on the top edge of the card and stretches out as
   the shutters close: its body follows the average position of every row, curling up into a
   ball when they are all open.
 - **Walks along the card.** When it is happy it strolls slowly from one end of the top edge to
   the other and back, stopping halfway to look around and blinking now and then. While a
-  shutter moves it hurries back and forth. Asleep, worried or offline, it stays at its spot on
-  the right: asleep it breathes softly, and worried it stays put so its speech bubble does not
-  have to follow it.
+  shutter moves it is busy and hurries back and forth. It is the only resident that strolls
+  while happy; on every other card only a busy resident walks. Asleep, worried or offline, it
+  stays at its spot on the right: asleep it breathes softly, and worried it stays put so its
+  speech bubble does not have to follow it.
 - **Shows how the shutters are doing.** It is busy while any shutter moves, happy when one is
   open, asleep when all are closed, worried when a shutter is offline and grey when none
   answers.

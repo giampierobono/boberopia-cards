@@ -1,35 +1,47 @@
-# Boberopia Number
+# boberopia-number
 
-`custom:boberopia-number`
+Stepper for `number` and `input_number` entities: a − brick, the value and a + brick, under a creature head and the name.
 
-A stepper for `number` and `input_number` entities. The head of a creature, the name and the
-range sit on top; below, a − brick, the value and a + brick. Each tap on a brick steps the value
-once, clamped to the entity's `min` and `max`. A brick is disabled at its bound, and both are
-disabled while the entity is unavailable. A tap on the value opens more-info.
+![boberopia-number](../images/number.png)
 
 ## Options
 
-| Option     | Type   | Default       | Description                                                                         |
-| ---------- | ------ | ------------- | ----------------------------------------------------------------------------------- |
-| `entity`   | entity |               | Required. A `number` or `input_number` entity. Without it the card shows No entity. |
-| `name`     | string | friendly name | The heading. Defaults to the friendly name, then the entity id.                     |
-| `step`     | number | entity step   | The step of one tap. Defaults to the entity's `step` attribute, then `1`.           |
-| `creature` | string |               | Optional. A creature id whose head the card shows.                                  |
+| Option     | Type   | Default                 | Description                                                                           |
+| ---------- | ------ | ----------------------- | ------------------------------------------------------------------------------------- |
+| `entity`   | entity | —                       | Required. A `number` or `input_number` entity. Without it the card shows `No entity`. |
+| `name`     | string | friendly name           | Heading. Defaults to the friendly name, then the entity id.                           |
+| `step`     | number | entity `step`, else `1` | Amount added or removed by one press.                                                 |
+| `creature` | string | —                       | Optional. A creature id whose head the card shows.                                    |
 
-The value shows as many decimals as the step has, in your Home Assistant profile's number format
-(`20,5 °C`). The range (`16–30`) shows only when both `min` and `max` are numbers. A value that is
-not a number shows `--`, with the head grey.
+The range `min`–`max` of the entity (`16–30`) is shown next to the name when both are numbers, and the bricks stop at it: a brick is disabled at its bound. The value shows as many decimals as the step has, in your Home Assistant profile's number format (`20,5 °C`). With a non-numeric state the bricks are disabled and the value shows `--`.
 
-## Example
+The common option `fill` (true or false) is also accepted; see [Common options](../../README.md#common-options).
+
+## Examples
 
 ```yaml
 type: custom:boberopia-number
 entity: input_number.example_target
+```
+
+```yaml
+type: custom:boberopia-number
+entity: input_number.example_target_humidity
 name: Target humidity
 step: 5
 ```
 
-## What the head does
+## Tap and hold
+
+The card has no `tap_action` or `hold_action`. The − and + bricks call `set_value` on the entity. Tapping the value opens the more-info dialog.
+
+## Editor fields
+
+`entity`, `name`, `step`. `creature` is edited in YAML.
+
+## Creature
+
+A head beside the name: Peeplet, the number creature, on most `number` and `input_number` entities.
 
 - **Picks itself.** An explicit `creature` wins, then the one that fits the entity (Blockle
   when nothing fits).

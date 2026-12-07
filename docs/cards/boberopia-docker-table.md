@@ -1,39 +1,55 @@
-# Boberopia Docker Table
+# boberopia-docker-table
 
-`custom:boberopia-docker-table`
+Docker process table: containers in rows with a Rackoon head each, state, health, CPU and memory, faults first, then by CPU.
 
-A Docker process table read from the `containers` attribute of two sensors, joined by container
-name: faults first (restarting or unhealthy), then running, then by CPU. Each row has a Rackoon
-head, the name (with a coral `▲` on a fault), the state, the health, a CPU bar that is full at
-25%, the memory in MiB and Docker's status line. A row at fault sits on peach. The title row sums
-up the containers, how many are up, the faults, the CPU and the memory. On a narrow card (under
-600px) the column names hide and the numbers fold into one muted line under the name. Rows are
-passive.
+![boberopia-docker-table](../images/docker-table.png)
+
+Advanced card: the attribute shapes are in [data formats](../data-formats.md#boberopia-docker-table).
+
+Each row has a head, the name (with a coral `▲` on a fault), the state, the health, a CPU bar
+that is full at 25%, the memory in MiB and Docker's status line. A row at fault sits on peach.
+The title row sums up the containers, how many are up, the faults, the CPU and the memory.
 
 ## Options
 
-| Option              | Type   | Default      | Description                                                                            |
-| ------------------- | ------ | ------------ | -------------------------------------------------------------------------------------- |
-| `containers_entity` | entity |              | Required. A sensor whose `containers` list has `name`, `state`, `health` and `status`. |
-| `stats_entity`      | entity |              | A sensor whose `containers` list has `name`, `cpu_percent` and `memory_usage_mib`.     |
-| `title`             | string | `Containers` | The title; an empty title shows the default.                                           |
-| `creature`          | string |              | Optional. A creature id to live on the card and head every row.                        |
+| Option              | Type   | Default      | Description                                                                        |
+| ------------------- | ------ | ------------ | ---------------------------------------------------------------------------------- |
+| `containers_entity` | entity | —            | Required. Sensor with a `containers` attribute list (name, state, health, status). |
+| `stats_entity`      | entity | none         | Sensor with a `containers` attribute list (name, cpu, memory), joined by `name`.   |
+| `title`             | string | `Containers` | Title line; an empty title shows the default.                                      |
+| `creature`          | string | —            | Optional. A creature id to live on the card and head every row.                    |
 
-Without `stats_entity`, CPU and memory are 0. States and health read in sentence case
-(`Running`, `Healthy`). Numbers follow your Home Assistant profile's number format. Without any
-container the card says `No container data`.
+A container is a fault when it is `restarting`, unhealthy, or its status text contains `unhealthy`. Without `stats_entity`, CPU and memory are 0. States and health read in sentence case (`Running`, `Healthy`), and numbers follow your Home Assistant profile's number format. Without data the card shows `No container data`. On a narrow card (under 600px) the column names hide and the numbers fold into one muted line under the name.
 
-## Example
+The common option `fill` (true or false) is also accepted; see [Common options](../../README.md#common-options).
+
+## Examples
 
 ```yaml
 type: custom:boberopia-docker-table
 containers_entity: sensor.example_docker_containers
-stats_entity: sensor.example_docker_container_stats
 ```
 
-## What the creatures do
+```yaml
+type: custom:boberopia-docker-table
+title: Docker
+containers_entity: sensor.example_docker_containers
+stats_entity: sensor.example_docker_stats
+```
 
-- **Rackoon lives on the card.** It is happy while nothing is at fault and worried when a
+## Tap and hold
+
+The card has no `tap_action` or `hold_action`, and rows are not tappable.
+
+## Editor fields
+
+`title`, `containers_entity`, `stats_entity`. `creature` is edited in YAML.
+
+## Creature
+
+**Rackoon, #011**, lives on the card, and its head starts every row.
+
+- **Watches the rack.** Rackoon is happy while nothing is at fault and worried when a
   container restarts or is unhealthy. It stays parked on the right and does not walk.
 - **Goes grey when offline.** With the containers sensor missing or unavailable it says
   `<name>: I can't reach this device`; with the state unknown, or no container listed, it stays

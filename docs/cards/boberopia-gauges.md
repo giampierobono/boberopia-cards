@@ -1,54 +1,61 @@
-# Boberopia Gauges
+# boberopia-gauges
 
-`custom:boberopia-gauges`
+List of gauges as energy bars with warn and bad thresholds, and an optional footer of values.
 
-A list of gauges as energy bars. Each bar fills green while its value is fine, turns yellow at
-its `warn` threshold and coral at its `bad` threshold, and stays empty and beige without a value.
-An optional footer below shows more values in one line. Peeplet, the gauge seedling, lives on
-the card for the first gauge's entity, with its belly needle on the first gauge's value.
+![boberopia-gauges](../images/gauges.png)
+
+Each bar fills green while its value is fine, turns yellow at its `warn` threshold and coral at
+its `bad` threshold, and stays empty and beige without a value. Peeplet, the gauge seedling,
+lives on the card and follows the first gauge's entity, with its belly needle on that value.
 
 ## Options
 
 | Option     | Type   | Default  | Description                                                                           |
 | ---------- | ------ | -------- | ------------------------------------------------------------------------------------- |
-| `title`    | string | `Gauges` | The title.                                                                            |
-| `source`   | string |          | A short muted line on the right of the title.                                         |
-| `items`    | list   |          | Required. The gauges, in order. See below.                                            |
-| `footer`   | list   |          | Values shown under the gauges. See below.                                             |
-| `creature` | string |          | Optional. A creature id (such as `thermole`) to live on the card in place of Peeplet. |
+| `title`    | string | `Gauges` | Title line.                                                                           |
+| `source`   | string | —        | Muted text at the right of the title.                                                 |
+| `items`    | list   | —        | Required list of gauges, in order; see below.                                         |
+| `footer`   | list   | none     | Values shown under the gauges; see below. Must be a list.                             |
+| `creature` | string | —        | Optional. A creature id (such as `thermole`) to live on the card in place of Peeplet. |
 
-The card also takes `entity`, `tap_action` and `hold_action`, like every Boberopia card. The
-gauges themselves are edited in YAML (the code editor).
+Each item of `items`:
 
-### Gauge items
+| Option   | Type    | Default | Description                                                                   |
+| -------- | ------- | ------- | ----------------------------------------------------------------------------- |
+| `entity` | entity  | —       | Required. Its state is read as a number; a non-number shows `--`.             |
+| `label`  | string  | —       | The label before the bar.                                                     |
+| `max`    | number  | `100`   | The value of a full bar.                                                      |
+| `unit`   | string  | `%`     | The unit after the value.                                                     |
+| `warn`   | number  | none    | Threshold of the yellow level.                                                |
+| `bad`    | number  | none    | Threshold of the coral level.                                                 |
+| `invert` | boolean | `false` | `true` turns the thresholds into lower bounds: the level applies at or below. |
 
-| Option   | Type   | Default | Description                                                               |
-| -------- | ------ | ------- | ------------------------------------------------------------------------- |
-| `entity` | string |         | Required. A numeric entity.                                               |
-| `label`  | string |         | The label before the bar.                                                 |
-| `max`    | number | `100`   | The value of a full bar.                                                  |
-| `unit`   | string | `%`     | The unit after the value.                                                 |
-| `warn`   | number |         | At or past this value the bar is yellow. Leave it blank for no threshold. |
-| `bad`    | number |         | At or past this value the bar is coral. Leave it blank for no threshold.  |
-| `invert` | bool   | `false` | Low is bad: the thresholds count downwards (for example a filter's life). |
+Each item of `footer`:
 
-### Footer entries
+| Option     | Type             | Default | Description                                                           |
+| ---------- | ---------------- | ------- | --------------------------------------------------------------------- |
+| `label`    | string           | —       | The muted label before the value.                                     |
+| `entity`   | entity           | —       | Entity whose state is shown.                                          |
+| `entities` | list of entities | —       | Several entities, shown side by side; takes precedence over `entity`. |
+| `unit`     | string           | —       | Text after the value.                                                 |
+| `format`   | `text` or `rate` | `text`  | `rate` formats a number as a data rate (`1,5 KB/s`).                  |
+| `cls`      | colour class     | `w`     | One of `g` `c` `a` `r` `d` `w`.                                       |
+| `decimals` | number           | —       | Decimals of the value, for `text`.                                    |
 
-| Option     | Type   | Description                                                                         |
-| ---------- | ------ | ----------------------------------------------------------------------------------- |
-| `label`    | string | The muted label.                                                                    |
-| `entity`   | string | One entity.                                                                         |
-| `entities` | list   | Several entities, shown side by side.                                               |
-| `unit`     | string | Text after the values.                                                              |
-| `format`   | string | `rate` shows a byte rate (`1.5 KB/s`).                                              |
-| `decimals` | number | The number of decimals.                                                             |
-| `cls`      | string | A markup colour class for the values: `g`, `c`, `a`, `r`, `d` or `w` (the default). |
+The colour classes take the Boberopia hues: `g` leaf green, `c` sky blue, `a` warm orange, `r` coral (bold), `d` muted and `w` ink. A config written for the terminal set keeps its meaning. Numbers (the bar value, the footer) follow the Home Assistant profile's number format; see [Numbers and dates](../../README.md#numbers-and-dates).
 
-The colour classes take the Boberopia hues: `g` leaf green, `c` sky blue, `a` warm orange, `r`
-coral (bold), `d` muted and `w` ink. A config written for the terminal set keeps its meaning.
-Numbers follow the number format of your Home Assistant profile.
+The common option `fill` (true or false) is also accepted; see [Common options](../../README.md#common-options).
 
-## Example
+## Examples
+
+```yaml
+type: custom:boberopia-gauges
+items:
+  - entity: sensor.example_cpu
+    label: CPU
+    warn: 70
+    bad: 90
+```
 
 ```yaml
 type: custom:boberopia-gauges
@@ -59,23 +66,36 @@ items:
     label: CPU
     warn: 70
     bad: 90
-  - entity: sensor.example_temperature
-    label: TEMP
-    max: 90
-    unit: °C
-    warn: 65
-    bad: 75
+  - entity: sensor.example_battery
+    label: Battery
+    warn: 30
+    bad: 15
+    invert: true
 footer:
-  - label: LOAD
-    entities:
-      - sensor.example_load_1m
-      - sensor.example_load_5m
+  - label: Load
+    entity: sensor.example_load
+    decimals: 2
+  - label: Net
+    entities: [sensor.example_down, sensor.example_up]
+    format: rate
 ```
 
-## What the creature does
+## Tap and hold
+
+The card has no `tap_action` or `hold_action`, and bars are not tappable.
+
+## Editor fields
+
+`title`, `source`. `items`, `footer` and `creature` are edited in YAML.
+
+## Creature
+
+**Peeplet, #009**, lives on the card: the gauges card is its own, so it wins over any creature
+the first gauge's entity would call (use `creature` to change it).
 
 - **Watches the gauges.** It is happy while every gauge is fine or yellow, and worried when any
-  gauge reaches its `bad` threshold. It stays parked on the right and does not walk.
+  gauge reaches its `bad` threshold. Its belly needle follows the first gauge. Gauges never make
+  it busy, so it stays parked on the right and does not walk.
 - **Goes grey when offline.** With the first gauge's entity missing or unavailable it says
   `<name>: I can't reach this device`; with the state unknown it stays grey and quiet.
 - **Can be swapped.** `creature` picks another resident by id.

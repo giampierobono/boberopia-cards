@@ -54,3 +54,23 @@ the Boberopia theme and exposes a `custom:boberopia` dashboard. It refuses a tak
 port and never changes another container. `DEMO_EMPTY=1 npm run demo:up` starts an
 empty instance. Run `npm run demo:down` to remove only the demo container and its
 temporary files.
+
+## Regenerating screenshots
+
+Every image in `docs/images/` (and the theme shots in `../boberopia-theme/docs/images/`) comes
+from the throwaway demo instance or from a local fixture page, never from a real Home Assistant.
+Run `npm run demo:up` first (it builds the bundle and starts `boberopia-demo`), then
+`npm run screenshots`, then `npm run demo:down`. `npm run screenshots -- --only <part>` takes one
+part only: `cards` (one PNG per card type), `strategy` (the generated views, desktop and phone),
+`roster` (`creatures.png`), `creatures` (`creatures.gif` and one GIF per creature in
+`docs/images/creatures/`), `tour` (`cards-tour.gif`), `header` (`header-anim.gif`) or `theme`
+(the theme's dashboard, settings and phone shots). `roster` and `creatures` mount the real
+creature renderer on a fixture page and need no demo. The script reads the demo's token from its
+temp folder and never prints it, and it never taps a card.
+
+It needs Docker (for the demo), Chromium at `CHROMIUM_PATH` (default `/usr/bin/chromium`;
+`playwright-core` downloads no browser), `ffmpeg` for the GIFs, `python3` with Pillow for the
+lossless PNG recompression (skipped with a warning without it), and a `boberopia-theme` checkout
+next to this repo (`../boberopia-theme`): the demo loads the theme from it and the theme shots are
+written into it. Look at every new image before committing it: no error card, no clipped
+creature, no creature caught mid-step.

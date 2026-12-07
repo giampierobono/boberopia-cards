@@ -1,37 +1,47 @@
-# Boberopia WireGuard Peers
+# boberopia-wg-peers
 
-`custom:boberopia-wg-peers`
+WireGuard peer table: a Wiffle head per peer, link, address, endpoint, handshake and traffic.
 
-A WireGuard peer table read from the `interfaces` attribute of a sensor: one row per peer with a
-Wiffle head, the name (without the exporter's `peer_` prefix), a `Live` or `Idle` pill, the VPN
-IP, the endpoint, the age of the last handshake (`Never` when there was none) and the traffic
-received and sent. The title row counts the live and known peers. On a narrow card (under 600px)
-the column names hide and the details fold into one muted line under the name. Rows are passive.
+![boberopia-wg-peers](../images/wg-peers.png)
 
 ## Options
 
-| Option     | Type   | Default           | Description                                         |
-| ---------- | ------ | ----------------- | --------------------------------------------------- |
-| `entity`   | entity |                   | Required. A sensor with an `interfaces` attribute.  |
-| `title`    | string | `WireGuard peers` | The title; an empty title shows the default.        |
-| `creature` | string |                   | Optional. A creature id whose head every row shows. |
+| Option     | Type   | Default           | Description                                                                               |
+| ---------- | ------ | ----------------- | ----------------------------------------------------------------------------------------- |
+| `entity`   | entity | —                 | Required. Sensor with an `interfaces` attribute: a list of interfaces, each with `peers`. |
+| `title`    | string | `WireGuard peers` | Title line; an empty title shows the default.                                             |
+| `creature` | string | —                 | Optional. A creature id whose head every row shows.                                       |
 
-The `interfaces` attribute is a list of interfaces, each with a `peers` list. A peer may carry
-`name`, `connected`, `allowed_ips`, `endpoint`, `latest_handshake_age_seconds`, `transfer_rx` and
-`transfer_tx`; anything missing or odd shows `—` or `0B`, never an error. Traffic is in `B K M G
-T` and follows your Home Assistant profile's number format. Without peers the card says
-`WireGuard peers unavailable`.
+The title line counts the live and known peers. Each row shows the peer name (without the exporter's `peer_` prefix), a `Live` or `Idle` pill, its allowed IPs, the endpoint, the age of the last handshake (`Never` when there was none) and the received and sent bytes. Anything missing or odd shows `—` or `0B`, never an error. On a narrow card (under 600px) the column names hide and the details fold into one muted line under the name. With no peers the card shows `WireGuard peers unavailable`. Received and sent bytes (`1,5K`) follow the profile's number format. The attribute shape is in [data-formats.md](../data-formats.md#boberopia-wg-peers).
 
-## Example
+The common option `fill` (true or false) is also accepted; see [Common options](../../README.md#common-options).
+
+## Examples
 
 ```yaml
 type: custom:boberopia-wg-peers
-entity: sensor.example_wireguard_peers
+entity: sensor.example_wireguard
+```
+
+```yaml
+type: custom:boberopia-wg-peers
+entity: sensor.example_wireguard
 title: VPN peers
 ```
 
-## What the heads do
+## Tap and hold
 
-- **Pick themselves** for the card (Wiffle), or `creature`.
+The card has no `tap_action` or `hold_action`, and rows are not tappable.
+
+## Editor fields
+
+`title`, `entity`. `creature` is edited in YAML.
+
+## Creature
+
+**Wiffle, #012**, as a head at the start of every row.
+
+- **Pick themselves** for the card (Wiffle owns it), or `creature` for every row.
 - **Happy while the peer is live**, asleep while it is idle; grey when the sensor is missing.
-- **Pop once when their mood changes**, and never move otherwise.
+- **Pop once when their mood changes**, and never move otherwise. With reduced motion turned
+  on in the system, they do not pop.
