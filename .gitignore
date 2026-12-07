@@ -1,5 +1,6 @@
 node_modules/
-dist/
+dist/*
+!dist/boberopia-cards.js
 .env
 preview.local.yaml
 *.states.local.json
