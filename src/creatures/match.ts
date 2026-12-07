@@ -15,6 +15,9 @@ import type { CreatureMatch } from './types';
  * ties that creature, and the registry keeps the lower dex number, Rollipede's #004 (only
  * Breezle, #003, keeps its own fan card). It shipped that way with the covers card before
  * the tiers existed, and `test/rollipede.test.ts` pins it.
+ *
+ * Treekachu scores 2.5, between the domain and card-type tiers: a seasonal device must
+ * beat its plain domain creature, yet a card type still beats it.
  */
 export const SCORE = {
   cardType: 3,

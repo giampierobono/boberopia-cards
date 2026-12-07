@@ -2,11 +2,11 @@ import { nothing, svg, type SVGTemplateResult } from 'lit';
 
 import { GREY, GREY_DARK, OUTLINE, stroke, zee } from './art';
 import { face } from './face';
-import { SCORE } from './match';
+import { idWords, SCORE } from './match';
 import { registerCreature } from './registry';
 import type { Creature, Mood } from './types';
 
-const CHRISTMAS_OUTLET = /^switch\.(?:[a-z0-9_]+_)?xmas_tree_lights$/;
+const CHRISTMAS_WORDS: readonly string[] = ['xmas', 'christmas'];
 
 const STAR =
   'M16 0.9 L17.7 4.3 L21.5 4.8 L18.8 7.5 L19.4 11.2 L16 9.5 L12.6 11.2 L13.2 7.5 L10.5 4.8 L14.3 4.3 Z';
@@ -104,7 +104,17 @@ export const treekachu: Creature = {
   blurb: 'Collects stray sparks to light its star',
   body,
   head,
-  matches: ({ entityId }) => (entityId && CHRISTMAS_OUTLET.test(entityId) ? SCORE.cardType + 1 : 0),
+  matches: ({ entityId, icon }) => {
+    const iconParts =
+      icon
+        ?.slice(icon.indexOf(':') + 1)
+        .toLowerCase()
+        .split('-') ?? [];
+    const seasonal =
+      (entityId && idWords(entityId).some((w) => CHRISTMAS_WORDS.includes(w))) ||
+      iconParts.some((w) => CHRISTMAS_WORDS.includes(w));
+    return seasonal ? SCORE.domain + SCORE.idWord : 0;
+  },
 };
 
 registerCreature(treekachu);

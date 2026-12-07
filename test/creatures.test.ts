@@ -3,7 +3,7 @@ import '../src/creatures/index';
 import { html, render, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { describe, expect, it } from 'vitest';
 
-import { allCreatures } from '../src/creatures/registry';
+import { allCreatures, creatureFor } from '../src/creatures/registry';
 import { renderCreature, renderHead } from '../src/creatures/render';
 import type { Mood } from '../src/creatures/types';
 
@@ -200,5 +200,39 @@ describe('render helpers', () => {
       expect(mount(renderCreature(c, mood, { idle: true })).classList.contains('idle')).toBe(false);
     }
     expect(mount(renderCreature(c, 'happy')).classList.contains('idle')).toBe(false);
+  });
+});
+
+describe('christmas tree creature', () => {
+  it('matches xmas and christmas words in any entity id', () => {
+    expect(creatureFor({ entityId: 'switch.porch_xmas_lights', domain: 'switch' }).id).toBe(
+      'treekachu',
+    );
+    expect(creatureFor({ entityId: 'switch.christmas_tree', domain: 'switch' }).id).toBe(
+      'treekachu',
+    );
+  });
+
+  it('ignores icons that are not keywords and unrelated ids', () => {
+    expect(
+      creatureFor({ entityId: 'switch.desk', domain: 'switch', icon: 'mdi:pine-tree' }).id,
+    ).toBe('plugsy');
+    expect(creatureFor({ entityId: 'sensor.family_tree', domain: 'sensor' }).id).not.toBe(
+      'treekachu',
+    );
+    expect(creatureFor({ entityId: 'switch.desk_lamp', domain: 'switch' }).id).toBe('plugsy');
+  });
+
+  it('matches an icon keyword', () => {
+    expect(
+      creatureFor({ entityId: 'switch.desk', domain: 'switch', icon: 'mdi:string-lights-xmas' }).id,
+    ).toBe('treekachu');
+  });
+
+  it('is beaten by a card type', () => {
+    expect(
+      creatureFor({ cardType: 'boberopia-switchboard', entityId: 'switch.xmas', domain: 'switch' })
+        .id,
+    ).toBe('plugsy');
   });
 });

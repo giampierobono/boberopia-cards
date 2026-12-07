@@ -341,7 +341,7 @@ describe('boberopia-switchboard', () => {
   });
 });
 
-it('renders Treekachu on both Christmas outlets with independent moods', async () => {
+it('renders Treekachu on every Christmas outlet with independent moods', async () => {
   const tree = 'switch.demo_xmas_tree_lights';
   const lilTree = 'switch.demo_small_xmas_tree_lights';
   const other = 'switch.kitchen_xmas_lights';
@@ -366,7 +366,7 @@ it('renders Treekachu on both Christmas outlets with independent moods', async (
   expect(buttons.map((b) => headOf(b).dataset.creature)).toEqual([
     'treekachu',
     'treekachu',
-    'plugsy',
+    'treekachu',
   ]);
   expect(buttons.map(headMood)).toEqual(['happy', 'asleep', 'happy']);
   expect(buttons[0].querySelectorAll('.treekachu-sparks path')).toHaveLength(2);
