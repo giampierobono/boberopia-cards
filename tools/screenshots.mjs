@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Screenshots and GIFs for the READMEs, taken from the throwaway demo instance and a creature fixture.
-// Usage: npm run demo:up && node tools/screenshots.mjs [--only cards|strategy|roster|creatures|tour|theme]; npm run demo:down
+// Usage: npm run demo:up && node tools/screenshots.mjs [--only cards|strategy|roster|creatures|tour|header|theme]; npm run demo:down
 // Needs CHROMIUM_PATH (default /usr/bin/chromium) and ffmpeg for the GIFs. It never taps a card.
 // Output: docs/images/*.png|gif here, docs/images/creatures/<id>.gif, and ../boberopia-theme/docs/images/*.png.
 // The creature images mount the real renderer (tools/creature-fixture.ts) and step its CSS animations
@@ -37,6 +37,8 @@ const STRATEGY_PATH = 'boberopia-demo';
 const DESKTOP = { width: 1280, height: 800 };
 const AREA_HEIGHT = 600;
 const MOBILE = { width: 390, height: 844 };
+// The strategy's five tabs all fit from this width on (no overflow chevron).
+const STRATEGY_MOBILE = { width: 480, height: 1040 };
 const THEME_NAME = 'Boberopia';
 const THEME_BACKGROUND = '#C6E8C4';
 const PAGE_BACKGROUND = THEME_BACKGROUND;
@@ -311,6 +313,8 @@ async function prepareInstance() {
     const call = (domain, service, data) =>
       conn.sendMessagePromise({ type: 'call_service', domain, service, service_data: data });
     await call('fan', 'turn_on', { entity_id: 'fan.living_room_fan', percentage: 66 });
+    // The strategy's living room shows this one.
+    await call('fan', 'turn_on', { entity_id: 'fan.ceiling_fan', percentage: 66 });
     await call('vacuum', 'start', { entity_id: 'vacuum.demo_vacuum_0_ground_floor' });
   } finally {
     conn.close();
@@ -329,9 +333,9 @@ function hasDeepCard() {
 
 async function newContext(
   browser,
-  { mobile = false, reducedMotion = true, video, sidebar = true } = {},
+  { mobile = false, size: forced, reducedMotion = true, video, sidebar = true } = {},
 ) {
-  const size = mobile ? MOBILE : DESKTOP;
+  const size = forced ?? (mobile ? MOBILE : DESKTOP);
   const context = await browser.newContext({
     viewport: size,
     deviceScaleFactor: video ? 1 : 2,
@@ -445,21 +449,7 @@ async function cardShots(browser) {
   await context.close();
 }
 
-async function strategyLinks(page) {
-  return page.evaluate((prefix) => {
-    const out = new Set();
-    const stack = [document];
-    while (stack.length) {
-      const root = stack.pop();
-      for (const el of root.querySelectorAll('*')) {
-        if (el.shadowRoot) stack.push(el.shadowRoot);
-        const href = el.tagName === 'A' ? el.getAttribute('href') : null;
-        if (href?.startsWith(prefix)) out.add(href);
-      }
-    }
-    return [...out];
-  }, `/${STRATEGY_PATH}/`);
-}
+const AREAS = ['area-living_room', 'area-kitchen'];
 
 async function strategyShots(browser) {
   const desktop = await newContext(browser);
@@ -467,20 +457,22 @@ async function strategyShots(browser) {
   await open(page, `/${STRATEGY_PATH}`);
   if (await errorCards(page)) throw new Error('error card on the strategy home');
   await page.screenshot({ path: join(IMAGES, 'strategy-home.png') });
-  const links = await strategyLinks(page);
-  console.log('strategy links:', links.join(' '));
-  const area = links.find((l) => /living/i.test(l)) ?? `/${STRATEGY_PATH}/area-living_room`;
-  await open(page, area);
-  if (await errorCards(page)) throw new Error('error card on the area view');
-  await page.screenshot({
-    path: join(IMAGES, 'strategy-area.png'),
-    clip: { x: 0, y: 0, width: DESKTOP.width, height: AREA_HEIGHT },
-  });
+  const names = ['strategy-area.png', 'strategy-area-2.png'];
+  for (const [i, area] of AREAS.entries()) {
+    await open(page, `/${STRATEGY_PATH}/${area}`);
+    if (await errorCards(page)) throw new Error(`error card on ${area}`);
+    await page.screenshot({
+      path: join(IMAGES, names[i]),
+      clip: { x: 0, y: 0, width: DESKTOP.width, height: AREA_HEIGHT },
+    });
+  }
   await desktop.close();
-  const mobile = await newContext(browser, { mobile: true });
+  const mobile = await newContext(browser, { mobile: true, size: STRATEGY_MOBILE });
   const m = await mobile.newPage();
   await open(m, `/${STRATEGY_PATH}`);
   await m.screenshot({ path: join(IMAGES, 'strategy-mobile.png') });
+  await open(m, `/${STRATEGY_PATH}/${AREAS[0]}`);
+  await m.screenshot({ path: join(IMAGES, 'strategy-area-mobile.png') });
   await mobile.close();
 }
 
@@ -722,6 +714,33 @@ function toGif(video, out, { start = 0, seconds, width = 800, fps = 15, colors =
   console.log(`${out}: ${(statSync(out).size / 1024).toFixed(0)} KB`);
 }
 
+/**
+ * The header's own animation: the header has no motion of its own (no creature lives there,
+ * no sweep), so this records the live area view, where its clock ticks and the residents walk.
+ */
+async function headerGif(browser) {
+  const dir = join(tmpdir(), 'boberopia-video-header');
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  const context = await newContext(browser, { reducedMotion: false, video: dir, sidebar: false });
+  const t0 = Date.now();
+  const page = await context.newPage();
+  await open(page, `/${STRATEGY_PATH}/${AREAS[0]}`);
+  const start = (Date.now() - t0) / 1000;
+  await page.waitForTimeout(6000);
+  const video = page.video();
+  await context.close();
+  const file = join(dir, 'header.webm');
+  renameSync(await video.path(), file);
+  toGif(file, join(IMAGES, 'header-anim.gif'), {
+    start,
+    seconds: 6,
+    fps: 12,
+    colors: 96,
+    width: 800,
+  });
+}
+
 async function tourGif(browser) {
   const dir = join(tmpdir(), 'boberopia-video-tour');
   rmSync(dir, { recursive: true, force: true });
@@ -810,7 +829,7 @@ function optimise() {
   if (r.status !== 0) console.warn('PNG optimisation skipped (python3 with Pillow needed).');
 }
 
-const needsDemo = ['cards', 'strategy', 'tour', 'theme'].some(wanted);
+const needsDemo = ['cards', 'strategy', 'tour', 'header', 'theme'].some(wanted);
 const needsFixture = ['roster', 'creatures'].some(wanted);
 const browser = await chromium.launch({ executablePath: CHROMIUM, headless: true });
 try {
@@ -840,6 +859,7 @@ try {
     if (wanted('creatures')) await creatureGifs(browser, code, list);
   }
   if (wanted('tour')) await tourGif(browser);
+  if (wanted('header')) await headerGif(browser);
   optimise();
 } catch (err) {
   console.error(err);
