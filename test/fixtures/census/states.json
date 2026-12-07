@@ -1,0 +1,23 @@
+[
+  { "entity_id": "light.demo_lamp", "state": "on", "attributes": { "friendly_name": "Demo lamp" } },
+  {
+    "entity_id": "light.demo_desk",
+    "state": "off",
+    "attributes": { "friendly_name": "Demo desk" }
+  },
+  {
+    "entity_id": "cover.demo_blind",
+    "state": "open",
+    "attributes": { "friendly_name": "Demo blind", "current_position": 60 }
+  },
+  {
+    "entity_id": "cover.demo_shutter",
+    "state": "closed",
+    "attributes": { "friendly_name": "Demo shutter", "current_position": 0 }
+  },
+  {
+    "entity_id": "switch.demo_xmas_lights",
+    "state": "on",
+    "attributes": { "friendly_name": "Demo xmas lights" }
+  }
+]

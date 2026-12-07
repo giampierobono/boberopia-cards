@@ -1,0 +1,7 @@
+title: Sandbox
+path: sandbox
+cards:
+  - type: custom:boberopia-panel
+    title: Demo
+    entity: switch.demo_xmas_lights
+    creature: treekachu

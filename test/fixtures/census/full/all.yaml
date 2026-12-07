@@ -1,0 +1,71 @@
+title: Full
+path: full
+cards:
+  - type: custom:boberopia-panel
+    title: Demo
+    entity: light.demo_lamp
+    creature: breezle
+  - type: custom:boberopia-panel
+    title: Demo
+    entity: light.demo_lamp
+    creature: glowmoth
+  - type: custom:boberopia-panel
+    title: Demo
+    entity: light.demo_lamp
+    creature: rackoon
+  - type: custom:boberopia-panel
+    title: Demo
+    entity: light.demo_lamp
+    creature: plugsy
+  - type: custom:boberopia-panel
+    title: Demo
+    entity: light.demo_lamp
+    creature: rollipede
+  - type: custom:boberopia-panel
+    title: Demo
+    entity: light.demo_lamp
+    creature: treekachu
+  - type: custom:boberopia-panel
+    title: Demo
+    entity: light.demo_lamp
+    creature: fryble
+  - type: custom:boberopia-panel
+    title: Demo
+    entity: light.demo_lamp
+    creature: blockle
+  - type: custom:boberopia-panel
+    title: Demo
+    entity: light.demo_lamp
+    creature: dampling
+  - type: custom:boberopia-panel
+    title: Demo
+    entity: light.demo_lamp
+    creature: hootle
+  - type: custom:boberopia-panel
+    title: Demo
+    entity: light.demo_lamp
+    creature: quillow
+  - type: custom:boberopia-panel
+    title: Demo
+    entity: light.demo_lamp
+    creature: peeplet
+  - type: custom:boberopia-panel
+    title: Demo
+    entity: light.demo_lamp
+    creature: thermole
+  - type: custom:boberopia-panel
+    title: Demo
+    entity: light.demo_lamp
+    creature: rebootle
+  - type: custom:boberopia-panel
+    title: Demo
+    entity: light.demo_lamp
+    creature: tockle
+  - type: custom:boberopia-panel
+    title: Demo
+    entity: light.demo_lamp
+    creature: wiffle
+  - type: custom:boberopia-panel
+    title: Demo
+    entity: light.demo_lamp
+    creature: scuttlebot

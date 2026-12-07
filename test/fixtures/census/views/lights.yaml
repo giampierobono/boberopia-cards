@@ -1,0 +1,19 @@
+title: Lights
+path: lights
+cards:
+  - type: custom:boberopia-switchboard
+    rows:
+      - label: Room
+        buttons:
+          - label: Lamp
+            entity: light.demo_lamp
+          - label: Desk
+            entity: light.demo_desk
+  - type: custom:boberopia-covers
+    rows:
+      - label: Blind
+        entity: cover.demo_blind
+      - label: Shutter
+        entity: cover.demo_shutter
+  - type: custom:mushroom-entity-card
+    entity: light.demo_lamp

@@ -34,6 +34,15 @@ Copy `.env.example` to `.env`, fill it in and export it (`set -a; . ./.env; set 
   Any other custom YAML tag fails with an error. It overwrites `preview.local.yaml`; `--keep-first` keeps the existing file's first view
   in front of the generated ones.
 
+- `npm run census -- <viewsDir> <states.json> [--skip sandbox.yaml]` mounts every
+  `custom:boberopia-*` card of the view YAML files in `<viewsDir>` in happy-dom (`!include` is
+  resolved) and prints, per view, which creatures render whole (`WHOLE:`) and which only as
+  heads (`heads:`), then `whole: k/n` and the creatures that are never whole. It exits 1 while
+  any is missing. It never calls Home Assistant; `<states.json>` is the `/api/states` shape.
+  Make a snapshot as your own step: in Home Assistant create a long-lived access token (profile
+  page), then `curl -s -H "Authorization: Bearer $HA_TOKEN" "$HA_URL/api/states" > my.states.local.json`
+  with `HA_TOKEN` and `HA_URL` set in your shell. Name it `*.states.local.json` so Git ignores it.
+
 ## Throwaway demo
 
 `npm run demo:up` starts only `boberopia-demo` on `127.0.0.1:8125`. It creates a

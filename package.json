@@ -17,6 +17,7 @@
     "demo:down": "node tools/demo.mjs down",
     "preview": "node tools/preview.mjs",
     "preview:from": "node tools/preview-from-house.mjs",
+    "census": "node tools/census.mjs",
     "prepare": "simple-git-hooks"
   },
   "dependencies": {
