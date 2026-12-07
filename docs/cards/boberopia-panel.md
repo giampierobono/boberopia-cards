@@ -22,9 +22,7 @@ stays a quiet text card with no creature.
 | `hold_action` | map    |         | The action on hold.                                                                               |
 | `creature`    | string |         | Optional. A creature id (such as `fryble`) to live on the card in place of the one picked for it. |
 
-Set at least one of `title`, `source` and `body`. Optionally add a `cards` list of
-Lovelace card configs to show a responsive grid below the panel text. The nested
-cards receive live Home Assistant state and retain their own actions.
+Set at least one of `title`, `source` and `body`.
 
 ### Markup
 

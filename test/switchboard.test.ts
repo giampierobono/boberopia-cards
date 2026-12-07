@@ -440,13 +440,12 @@ it('renders Treekachu on every Christmas outlet with independent moods', async (
   expect(buttons[1].querySelectorAll('.treekachu-sparks path')).toHaveLength(2);
 });
 
-it('lets Treekachu show the light count and toggle each outlet from its own board', async () => {
+it('lets Treekachu toggle each outlet from its own board', async () => {
   const tree = 'switch.demo_xmas_tree_lights';
   const lilTree = 'switch.demo_small_xmas_tree_lights';
   const setup = {
     title: 'XMAS LIGHTS',
     creature: 'treekachu',
-    show_activity: true,
     rows: [
       {
         label: 'LIGHTS',
@@ -463,7 +462,6 @@ it('lets Treekachu show the light count and toggle each outlet from its own boar
   const spy = vi.spyOn(h, 'callService');
   const board = await mount(setup, h);
   expect(q(board, '.identity .name')?.textContent).toBe('Treekachu');
-  expect(q(board, '.source')?.textContent).toBe('0 / 2 on');
   const buttons = btns(board);
   tap(buttons[0]);
   tap(buttons[1]);
@@ -471,14 +469,11 @@ it('lets Treekachu show the light count and toggle each outlet from its own boar
   expect(spy).toHaveBeenNthCalledWith(2, 'switch', 'toggle', { entity_id: lilTree });
   board.hass = lights('on', 'off');
   await board.updateComplete;
-  expect(q(board, '.source')?.textContent).toBe('1 / 2 on');
   expect(q(board, '.peek')?.dataset.reaction).toBe('a');
   board.hass = lights('on', 'on');
   await board.updateComplete;
-  expect(q(board, '.source')?.textContent).toBe('2 / 2 on');
   expect(q(board, '.peek')?.dataset.reaction).toBe('b');
   board.hass = lights('on', 'unavailable');
   await board.updateComplete;
-  expect(q(board, '.source')?.textContent).toBe('1 / 2 on · 1 unavailable');
   expect(buttons[1].disabled).toBe(true);
 });

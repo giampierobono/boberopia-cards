@@ -57,5 +57,3 @@ rows:
 - **Can be swapped.** `creature` picks another resident by id.
 
 With reduced motion turned on in the system, the heads do not pop when they change.
-
-Set `show_activity: true` to show the number of enabled toggles that are on and the number unavailable in place of the source text.

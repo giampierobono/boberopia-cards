@@ -4,9 +4,9 @@
  * `prefers-reduced-motion: no-preference`, animate only transform and opacity, and keep
  * its touch targets at least 40px tall. Importing the bundle entry registers the font once.
  */
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname } from 'node:path';
+import { dirname, resolve } from 'node:path';
 
 import type { CSSResult } from 'lit';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -406,6 +406,55 @@ describe('cards contract', () => {
         expect(hit, where).toBeGreaterThanOrEqual(40);
       }
     }
+  });
+});
+
+/**
+ * The option names a card source declares beyond its core config type: keys of an inline
+ * `as { key?: T }` cast, and of the body of an `interface X extends Bober...Config` or a
+ * `Config & { ... }` intersection. The core ignores unknown keys instead of rejecting them,
+ * so the twin contract is held at the source: a card may not read an option it does not own.
+ */
+function declaredOptions(source: string): string[] {
+  const bodies = [
+    ...source.matchAll(/\bas\s*\{([^{}]*)\}/g),
+    ...source.matchAll(/\binterface\s+\w+\s+extends\s+[^{]*\{([^{}]*)\}/g),
+    ...source.matchAll(/Config\s*&\s*\{([^{}]*)\}/g),
+  ].map((m) => m[1]);
+  return bodies.flatMap((b) => [...b.matchAll(/(?:^|[;,{\s])(\w+)\??\s*:/g)].map((m) => m[1]));
+}
+
+/**
+ * Boberopia-only options besides `creature`, by card. `covers.layout` is the author's own
+ * medium/big layout switch, kept on purpose; the twin does not send it. Anything else here
+ * needs the same explicit decision.
+ */
+const EXTRA_OPTIONS: Record<string, readonly string[]> = { covers: ['layout'] };
+
+describe('twin options', () => {
+  const cardsDir = resolve(__dirname, '..', 'src', 'cards');
+  const names = readdirSync(cardsDir)
+    .filter((f) => f.endsWith('.ts'))
+    .map((f) => f.slice(0, -3));
+
+  for (const name of names) {
+    it(`${name} reads only the core options and creature`, async () => {
+      const { CONFIG_KEYS } = (await import(`bober-core/cards/${name}`)) as {
+        CONFIG_KEYS: readonly string[];
+      };
+      const allowed = new Set([...CONFIG_KEYS, 'creature', 'type', ...(EXTRA_OPTIONS[name] ?? [])]);
+      const extra = declaredOptions(readFileSync(resolve(cardsDir, `${name}.ts`), 'utf8')).filter(
+        (k) => !allowed.has(k),
+      );
+      expect(extra).toEqual([]);
+    });
+  }
+
+  it('sees the extra options this check exists to catch', () => {
+    expect(declaredOptions('(cfg as { show_activity?: boolean }).x')).toEqual(['show_activity']);
+    expect(declaredOptions('interface P extends BoberPanelConfig {\n  cards?: X[];\n}')).toEqual([
+      'cards',
+    ]);
   });
 });
 
