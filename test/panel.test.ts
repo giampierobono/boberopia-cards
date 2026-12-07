@@ -45,6 +45,16 @@ const q = (c: HTMLElement, sel: string) => root(c).querySelector<HTMLElement>(se
 const creatureOf = (c: HTMLElement) => q(c, '.peek .creature');
 const bubble = (c: HTMLElement) => q(c, '.peek-bubble .bubble')!;
 
+describe('panel residents by entity', () => {
+  it.each([
+    ['weather.example', 'Blockle'],
+    ['button.example_reload', 'Rebootle'],
+  ])('puts the right resident on %s', async (id, name) => {
+    const card = await mount({ title: 'T', entity: id }, hass({ [id]: ent('on', {}, id) }));
+    expect(creatureOf(card)!.getAttribute('aria-label')).toBe(name);
+  });
+});
+
 describe('before setConfig', () => {
   it('connects without throwing', () => {
     const card = document.createElement('boberopia-panel');

@@ -429,6 +429,8 @@ it('renders Treekachu on every Christmas outlet with independent moods', async (
   expect(q(board, '.identity .type-chip')?.textContent.trim()).toBe('SPARK');
   expect(getComputedStyle(q(board, '.identity .type-chip')!).borderRadius).toBe('999px');
   expect(headCreatureId(h, 'switch.demo_overheat_alert')).toBe('plugsy');
+  // An overheat alert that merely names the tree is not the tree.
+  expect(headCreatureId(h, 'binary_sensor.demo_xmas_lights_overheat')).not.toBe('treekachu');
   board.hass = states({
     [tree]: ent('off', outlet, tree),
     [lilTree]: ent('on', outlet, lilTree),

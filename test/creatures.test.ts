@@ -234,6 +234,19 @@ describe('christmas tree creature', () => {
     ).toBe('treekachu');
   });
 
+  it('does not take over a sensor that only names the tree', () => {
+    expect(
+      creatureFor({
+        entityId: 'sensor.xmas_tree_temperature',
+        domain: 'sensor',
+        deviceClass: 'temperature',
+      }).id,
+    ).toBe('thermole');
+    expect(
+      creatureFor({ entityId: 'binary_sensor.xmas_lights_overheat', domain: 'binary_sensor' }).id,
+    ).not.toBe('treekachu');
+  });
+
   it('is beaten by a card type', () => {
     expect(
       creatureFor({ cardType: 'boberopia-switchboard', entityId: 'switch.xmas', domain: 'switch' })

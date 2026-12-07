@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const USAGE = 'usage: npm run census -- <viewsDir> <states.json> [--skip sandbox.yaml]...';
 
@@ -23,7 +24,7 @@ if (positional.length !== 2) {
   process.exit(2);
 }
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const dir = mkdtempSync(join(tmpdir(), 'census-'));
 const out = join(dir, 'result.json');
 try {

@@ -104,7 +104,7 @@ export const treekachu: Creature = {
   blurb: 'Collects stray sparks to light its star',
   body,
   head,
-  matches: ({ entityId, icon }) => {
+  matches: ({ entityId, icon, domain }) => {
     const iconParts =
       icon
         ?.slice(icon.indexOf(':') + 1)
@@ -113,7 +113,9 @@ export const treekachu: Creature = {
     const seasonal =
       (entityId && idWords(entityId).some((w) => CHRISTMAS_WORDS.includes(w))) ||
       iconParts.some((w) => CHRISTMAS_WORDS.includes(w));
-    return seasonal ? SCORE.domain + SCORE.idWord : 0;
+    if (!seasonal) return 0;
+    // Only an outlet or a light is the tree itself; a sensor that merely names it is not.
+    return domain === 'switch' || domain === 'light' ? SCORE.domain + SCORE.idWord : SCORE.idWord;
   },
 };
 
