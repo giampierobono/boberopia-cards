@@ -48,7 +48,7 @@ See [the card doc](docs/cards/boberopia-camera.md) for the details and an exampl
 
 ### `boberopia-panel`
 
-Options: `title`, `source` and `body` (plain text, markup or templates), `entity` (picks the
+Options: `title`, `source` and `body` (plain text, markup or templates), `icon`, `icon_color` and `icon_anim`, `entity` (picks the
 creature that lives on the card; none without it), `size` (`s`, `m` or `l`), `tap_action`,
 `hold_action` and an optional `creature` override. See
 [the card doc](docs/cards/boberopia-panel.md) for the details and an example.

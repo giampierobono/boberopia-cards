@@ -349,6 +349,9 @@ describe('boberopia-panel actions', () => {
       'title',
       'source',
       'body',
+      'icon',
+      'icon_color',
+      'icon_anim',
       'entity',
       'size',
       'tap_action',
@@ -371,5 +374,100 @@ describe('boberopia-panel creature from the entity id', () => {
     const id = 'sensor.example_dehumidifier_left_time';
     const card = await mount({ title: 'Dry', entity: id }, hass({ [id]: ent('12', {}, id) }));
     expect(creatureOf(card)!.getAttribute('aria-label')).toBe('Dampling');
+  });
+});
+
+describe('boberopia-panel weather resident', () => {
+  const W = 'weather.example';
+  const weather = (state: string) => hass({ [W]: ent(state, {}, W) });
+  const blockle = () => allCreatures().find((c) => c.id === 'blockle')!;
+
+  it('keeps Blockle awake and still in calm weather', async () => {
+    const card = await mount({ title: 'Sky', entity: W }, weather('sunny'));
+    expect(creatureOf(card)!.classList).toContain('mood-happy');
+    expect(creatureOf(card)!.classList).not.toContain('mood-asleep');
+    expect(panelLook(blockle(), ent('sunny', {}, W), W)).toEqual({
+      mood: 'happy',
+      bubble: null,
+      walk: false,
+    });
+  });
+
+  it.each(['lightning', 'lightning-rainy', 'hail', 'exceptional'])('worries in %s', (state) => {
+    expect(panelLook(blockle(), ent(state, {}, W), W).mood).toBe('worried');
+  });
+
+  it('lets offline win over the weather mood', async () => {
+    const card = await mount({ title: 'Sky', entity: W }, weather('unavailable'));
+    expect(creatureOf(card)!.classList).toContain('mood-offline');
+    expect(panelLook(blockle(), ent('unknown', {}, W), W).mood).toBe('offline');
+  });
+});
+
+describe('boberopia-panel icon', () => {
+  const panelKids = (c: HTMLElement) =>
+    [...q(c, '.panel')!.children].map((el) => el.className.trim());
+
+  it('keeps the DOM unchanged without an icon', async () => {
+    const card = await mount({ title: 'T', source: 'S', body: 'b' });
+    expect(panelKids(card)).toEqual(['title', 'body']);
+    expect(q(card, '.with-icon')).toBeNull();
+    expect(q(card, '.text')).toBeNull();
+    expect(q(card, '.side')).toBeNull();
+    expect(q(card, 'ha-icon')).toBeNull();
+  });
+
+  it('renders the icon in a side column beside the original title row and body', async () => {
+    const card = await mount({
+      title: 'T',
+      source: 'S',
+      body: 'b',
+      icon: 'mdi:weather-sunny',
+      icon_color: 'red',
+      icon_anim: 'spin',
+    });
+    expect(panelKids(card)).toEqual(['with-icon']);
+    const row = q(card, '.with-icon')!;
+    expect([...row.children].map((el) => el.className)).toEqual(['text', 'side']);
+    expect([...q(card, '.text')!.children].map((el) => el.className.trim())).toEqual([
+      'title',
+      'body',
+    ]);
+    const icon = q(card, '.side ha-icon')!;
+    expect(icon.classList).toContain('spin');
+    expect(icon.style.color).toBe('red');
+    expect(icon.style.getPropertyValue('--bober-icon-size')).toBe('30px');
+  });
+
+  it('renders no icon and no gap while the icon template is loading or empty', async () => {
+    const { connection, subs } = mockConnection();
+    const card = await mount({ title: 'T', icon: '{{ "x" }}' }, hass({}, { connection }));
+    expect(q(card, 'ha-icon')).toBeNull();
+    expect(q(card, '.with-icon')).toBeNull();
+    await flush();
+    subs.get('{{ "x" }}')!({ result: '' });
+    await card.updateComplete;
+    expect(q(card, '.with-icon')).toBeNull();
+    subs.get('{{ "x" }}')!({ result: 'mdi:sun' });
+    await card.updateComplete;
+    expect(q(card, '.side ha-icon')).not.toBeNull();
+  });
+
+  it('does not animate an unknown icon_anim', async () => {
+    const card = await mount({ title: 'T', icon: 'mdi:sun', icon_anim: 'wobble' as never });
+    const icon = q(card, '.side ha-icon')!;
+    expect(['spin', 'float', 'pulse'].some((a) => icon.classList.contains(a))).toBe(false);
+    expect(icon.getAttribute('class')?.trim() ?? '').toBe('');
+  });
+
+  it('stops the icon animation under reduced motion and keeps a long source in the row', () => {
+    const css = BoberopiaPanelCard.styles
+      .flat(Infinity as 1)
+      .map((x) => String(x))
+      .join('\n');
+    expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*animation: none !important/);
+    expect(css).toMatch(/\.side \{[^}]*flex: none/);
+    expect(css).toMatch(/\.text \{[^}]*min-width: 0/);
+    expect(css).toMatch(/\.text \{[^}]*overflow-wrap: anywhere/);
   });
 });

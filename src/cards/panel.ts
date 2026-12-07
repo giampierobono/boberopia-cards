@@ -1,6 +1,7 @@
 import '../creatures/index';
 
 import { PanelCardLogic } from 'bober-core/cards/panel';
+import { renderIcon } from 'bober-core/icon';
 import { renderMarkup } from 'bober-core/markup';
 import { registerCard } from 'bober-core/register';
 import type { HassEntity } from 'bober-core/types';
@@ -27,6 +28,14 @@ import { boberopiaStyles, bubbleStyles, creatureStyles } from '../shared/styles'
 
 /** A palette token inside a `css` template. */
 const c = (token: PaletteToken): CSSResult => unsafeCSS(v(token));
+
+/** Weather conditions that worry a weather panel's resident. */
+const STORMY_STATES: ReadonlySet<string> = new Set([
+  'lightning',
+  'lightning-rainy',
+  'hail',
+  'exceptional',
+]);
 
 const OFFLINE_BUBBLE = "I can't reach this device";
 
@@ -66,7 +75,8 @@ const str = (x: unknown): string | undefined => (typeof x === 'string' ? x : und
  * The resident's look for the panel's entity. A missing or unavailable entity is offline
  * and says so; unknown is offline and quiet. Otherwise the creature's own `say()` is the
  * bubble: a finished cycle is happy news, any other event (a full tank, a worn filter)
- * worries it. A working appliance is busy and walks; the rest sit parked.
+ * worries it. A working appliance is busy and walks; the rest sit parked. A `weather.*`
+ * entity is always awake: happy, or worried in a storm, and it never walks.
  */
 export function panelLook(
   creature: Creature,
@@ -79,6 +89,14 @@ export function panelLook(
     return {
       mood: 'offline',
       bubble: state === 'unknown' ? null : `${name}: ${OFFLINE_BUBBLE}`,
+      walk: false,
+    };
+  }
+  if (id.startsWith('weather.')) {
+    // The sky never makes the resident sleep or walk: calm weather is happy, a storm worries it.
+    return {
+      mood: STORMY_STATES.has(state.toLowerCase()) ? 'worried' : 'happy',
+      bubble: null,
       walk: false,
     };
   }
@@ -170,6 +188,53 @@ export class BoberopiaPanelCard extends PanelCardLogic {
           text-align: start;
         }
       }
+      /* With an icon: the text column beside the icon on the right. */
+      .with-icon {
+        display: flex;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .text {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .side {
+        flex: none;
+        align-self: center;
+      }
+      .side ha-icon {
+        --mdc-icon-size: var(--bober-icon-size, 30px);
+        display: block;
+        width: var(--bober-icon-size, 30px);
+        height: var(--bober-icon-size, 30px);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .side .spin {
+          animation: boberopia-icon-spin 18s linear infinite;
+        }
+        .side .float {
+          animation: boberopia-icon-float 3.2s ease-in-out infinite;
+        }
+        .side .pulse {
+          animation: boberopia-icon-pulse 1.6s ease-in-out infinite;
+        }
+        @keyframes boberopia-icon-spin {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+        @keyframes boberopia-icon-float {
+          50% {
+            transform: translateY(-3px);
+          }
+        }
+        @keyframes boberopia-icon-pulse {
+          50% {
+            opacity: 0.4;
+          }
+        }
+      }
       .body {
         min-width: 0;
         line-height: 1.4;
@@ -224,6 +289,13 @@ export class BoberopiaPanelCard extends PanelCardLogic {
     </div>`;
   }
 
+  /** The side icon: nothing while `icon` is empty or loading; an unknown `icon_anim` does not animate. */
+  private sideIcon(): TemplateResult | typeof nothing {
+    const m = this.iconModel();
+    if (!m) return nothing;
+    return renderIcon(m.icon, 30, { cls: m.anim, style: m.color ? { color: m.color } : {} });
+  }
+
   protected override renderBody(): TemplateResult {
     const id = this.config.entity;
     let resident: TemplateResult | typeof nothing = nothing;
@@ -233,13 +305,21 @@ export class BoberopiaPanelCard extends PanelCardLogic {
       const look = panelLook(creature, stateObj, id);
       resident = renderResident(creature, look.mood, { walk: look.walk, bubble: look.bubble });
     }
+    const content = html`${this.renderTitleRow()}${
+      this.hasBody()
+        ? html`<div class="body">${renderMarkup(this.fieldText('body'))}</div>`
+        : nothing
+    }`;
+    const icon = this.sideIcon();
     return html`${resident}
       <div class="panel">
-        ${this.renderTitleRow()}
         ${
-          this.hasBody()
-            ? html`<div class="body">${renderMarkup(this.fieldText('body'))}</div>`
-            : nothing
+          icon === nothing
+            ? content
+            : html`<div class="with-icon">
+                <div class="text">${content}</div>
+                <div class="side">${icon}</div>
+              </div>`
         }
       </div>`;
   }
