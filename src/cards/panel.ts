@@ -188,10 +188,10 @@ export class BoberopiaPanelCard extends PanelCardLogic {
           text-align: start;
         }
       }
-      /* With an icon: the text column beside the icon on the right. */
+      /* With an icon: the body (or, with no body, the title row) beside the icon on the right. */
       .with-icon {
         display: flex;
-        align-items: stretch;
+        align-items: center;
         gap: 10px;
       }
       .text {
@@ -240,7 +240,8 @@ export class BoberopiaPanelCard extends PanelCardLogic {
         line-height: 1.4;
         overflow-wrap: anywhere;
       }
-      .title + .body {
+      .title + .body,
+      .title + .with-icon {
         margin-top: 10px;
         padding-top: 10px;
         border-top: 2px dashed ${c('beige')};
@@ -305,23 +306,27 @@ export class BoberopiaPanelCard extends PanelCardLogic {
       const look = panelLook(creature, stateObj, id);
       resident = renderResident(creature, look.mood, { walk: look.walk, bubble: look.bubble });
     }
-    const content = html`${this.renderTitleRow()}${
-      this.hasBody()
-        ? html`<div class="body">${renderMarkup(this.fieldText('body'))}</div>`
-        : nothing
-    }`;
+    const head = this.renderTitleRow();
+    const body = this.hasBody()
+      ? html`<div class="body">${renderMarkup(this.fieldText('body'))}</div>`
+      : nothing;
     const icon = this.sideIcon();
-    return html`${resident}
-      <div class="panel">
-        ${
-          icon === nothing
-            ? content
-            : html`<div class="with-icon">
-                <div class="text">${content}</div>
-                <div class="side">${icon}</div>
-              </div>`
-        }
+    // The icon faces the body (the value), as on the tile; with no body it faces the title row.
+    let content: TemplateResult;
+    if (icon === nothing) content = html`${head}${body}`;
+    else if (body !== nothing)
+      content = html`${head}
+        <div class="with-icon">
+          <div class="text">${body}</div>
+          <div class="side">${icon}</div>
+        </div>`;
+    else
+      content = html`<div class="with-icon">
+        <div class="text">${head}</div>
+        <div class="side">${icon}</div>
       </div>`;
+    return html`${resident}
+      <div class="panel">${content}</div>`;
   }
 }
 

@@ -417,7 +417,7 @@ describe('boberopia-panel icon', () => {
     expect(q(card, 'ha-icon')).toBeNull();
   });
 
-  it('renders the icon in a side column beside the original title row and body', async () => {
+  it('renders the icon facing the body (the value), under a full-width title row', async () => {
     const card = await mount({
       title: 'T',
       source: 'S',
@@ -426,17 +426,21 @@ describe('boberopia-panel icon', () => {
       icon_color: 'red',
       icon_anim: 'spin',
     });
-    expect(panelKids(card)).toEqual(['with-icon']);
+    expect(panelKids(card)).toEqual(['title', 'with-icon']);
     const row = q(card, '.with-icon')!;
     expect([...row.children].map((el) => el.className)).toEqual(['text', 'side']);
-    expect([...q(card, '.text')!.children].map((el) => el.className.trim())).toEqual([
-      'title',
-      'body',
-    ]);
+    expect([...q(card, '.text')!.children].map((el) => el.className.trim())).toEqual(['body']);
     const icon = q(card, '.side ha-icon')!;
     expect(icon.classList).toContain('spin');
     expect(icon.style.color).toBe('red');
     expect(icon.style.getPropertyValue('--bober-icon-size')).toBe('30px');
+  });
+
+  it('puts the icon beside the title row when there is no body', async () => {
+    const card = await mount({ title: 'T', icon: 'mdi:weather-sunny' });
+    expect(panelKids(card)).toEqual(['with-icon']);
+    expect([...q(card, '.text')!.children].map((el) => el.className.trim())).toEqual(['title']);
+    expect(q(card, '.side ha-icon')).not.toBeNull();
   });
 
   it('renders no icon and no gap while the icon template is loading or empty', async () => {
