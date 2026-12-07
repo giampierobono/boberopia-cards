@@ -410,18 +410,30 @@ describe('cards contract', () => {
 });
 
 /**
- * The option names a card source declares beyond its core config type: keys of an inline
- * `as { key?: T }` cast, and of the body of an `interface X extends Bober...Config` or a
- * `Config & { ... }` intersection. The core ignores unknown keys instead of rejecting them,
- * so the twin contract is held at the source: a card may not read an option it does not own.
+ * The option names a card source declares beyond its core config type: top-level keys of
+ * an inline `as { key?: T }` cast, and of the body of an `interface X extends Bober...Config`
+ * or a `Config & { ... }` intersection (nested braces are balanced, and only the body's own
+ * keys count). The core ignores unknown keys instead of rejecting them, so this is a guard
+ * against accidents: it scans declarations only, and a read through `Record<string, unknown>`
+ * or `any` is not caught.
  */
 function declaredOptions(source: string): string[] {
-  const bodies = [
-    ...source.matchAll(/\bas\s*\{([^{}]*)\}/g),
-    ...source.matchAll(/\binterface\s+\w+\s+extends\s+[^{]*\{([^{}]*)\}/g),
-    ...source.matchAll(/Config\s*&\s*\{([^{}]*)\}/g),
-  ].map((m) => m[1]);
-  return bodies.flatMap((b) => [...b.matchAll(/(?:^|[;,{\s])(\w+)\??\s*:/g)].map((m) => m[1]));
+  const starts = [
+    ...source.matchAll(/\bas\s*\{/g),
+    ...source.matchAll(/\binterface\s+\w+\s+extends\s+[^{]*\{/g),
+    ...source.matchAll(/Config\s*&\s*\{/g),
+  ].map((m) => m.index + m[0].length - 1);
+  return starts.flatMap((open) => {
+    const body = source.slice(open + 1, closeOf(source, open) - 1);
+    let depth = 0;
+    let top = '';
+    for (const ch of body) {
+      if ('{[('.includes(ch)) depth++;
+      else if ('}])'.includes(ch)) depth--;
+      else if (depth === 0) top += ch;
+    }
+    return [...top.matchAll(/(?:^|[;,\s])(\w+)\??\s*:/g)].map((m) => m[1]);
+  });
 }
 
 /**
@@ -455,6 +467,14 @@ describe('twin options', () => {
     expect(declaredOptions('interface P extends BoberPanelConfig {\n  cards?: X[];\n}')).toEqual([
       'cards',
     ]);
+    expect(
+      declaredOptions('interface P extends BoberPanelConfig {\n  cards?: { type: string }[];\n}'),
+    ).toEqual(['cards']);
+  });
+
+  it('still sees covers layout as declared, so its exception cannot go stale', () => {
+    const covers = readFileSync(resolve(__dirname, '..', 'src', 'cards', 'covers.ts'), 'utf8');
+    expect(declaredOptions(covers)).toContain('layout');
   });
 });
 

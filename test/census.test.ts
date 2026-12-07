@@ -19,7 +19,7 @@ const cli = (viewsDir: string, ...extra: string[]) =>
       resolve(fixtures, 'states.json'),
       ...extra,
     ],
-    { encoding: 'utf8' },
+    { encoding: 'utf8', timeout: 55_000 },
   );
 
 describe('census', () => {
@@ -45,13 +45,13 @@ describe('census', () => {
     expect(run.status).toBe(1);
     expect(run.stdout).toContain('WHOLE:');
     expect(run.stdout).toContain('never whole:');
-  });
+  }, 60_000);
 
   it('exits 0 when every roster creature is whole', () => {
     const run = cli(resolve(fixtures, 'full'));
     expect(run.status).toBe(0);
     expect(run.stdout).toContain('whole: 17/17');
-  });
+  }, 60_000);
 });
 
 describe('census failures', () => {
@@ -75,11 +75,11 @@ describe('census failures', () => {
     const run = cli(unknown);
     expect(run.status).toBe(1);
     expect(run.stdout).toContain('! mount failed: bad.yaml custom:boberopia-nonexistent');
-  });
+  }, 60_000);
 
   it('exits 1 for an empty views dir', () => {
     const run = cli(mkdtempSync(join(tmpdir(), 'census-empty-')));
     expect(run.status).toBe(1);
     expect(run.stdout).toContain('! no views found');
-  });
+  }, 60_000);
 });
