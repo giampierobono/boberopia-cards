@@ -6,6 +6,8 @@ with your devices, a dashboard strategy that builds a whole dashboard for you, a
 [theme](https://github.com/giampierobono/boberopia-theme).
 
 [![HACS: custom repository](https://img.shields.io/badge/HACS-custom%20repository-41BDF5)](#hacs-custom-repository)
+[![Release](https://img.shields.io/github/v/release/giampierobono/boberopia-cards?color=7FC77F)](https://github.com/giampierobono/boberopia-cards/releases/latest)
+[![CI](https://github.com/giampierobono/boberopia-cards/actions/workflows/ci.yml/badge.svg)](https://github.com/giampierobono/boberopia-cards/actions/workflows/ci.yml)
 [![Home Assistant 2025.5+](https://img.shields.io/badge/Home%20Assistant-2025.5%2B-18BCF2)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-7FC77F)](LICENSE)
 
