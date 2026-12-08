@@ -10,11 +10,5 @@ First release.
 - Colours come from the `--boberopia-*` palette of the Boberopia theme, with built-in fallbacks.
 - The Fredoka font is bundled, so no request leaves your instance.
 - Creatures move by transform and opacity only, and stop with `prefers-reduced-motion`.
-
-What changed just before the release:
-
-- The panel shows an animated icon (`icon`, `icon_color`, `icon_anim`) and a weather panel's creature stays awake.
-- Creatures react to their device and move while idle.
-- New Christmas-tree creature for festive plugs.
-- The switchboard shows the creature its devices share.
-- `npm run census` reports which creatures render whole in your dashboard views.
+- The panel can show an animated icon (`icon`, `icon_color`, `icon_anim`); on a weather panel the creature stays awake.
+- A switchboard whose devices share one creature shows that creature.

@@ -31,6 +31,39 @@ with your devices, a dashboard strategy that builds a whole dashboard for you, a
 
 ![A tour of the gallery dashboard: the camera snapshots, the clock, the container table with Rackoon, the WireGuard peers and Quillow's event log](docs/images/cards-tour.gif)
 
+## Installation
+
+### HACS (custom repository)
+
+1. In HACS open the three-dot menu, then **Custom repositories**.
+2. Add `https://github.com/giampierobono/boberopia-cards` with the category **Dashboard**.
+3. Find **Boberopia Cards** in HACS, download it and reload the browser.
+
+HACS adds the resource automatically; this is a global setting of Home Assistant, not per
+dashboard. If your dashboards are in YAML mode, add the resource yourself in
+`configuration.yaml`:
+
+```yaml
+lovelace:
+  resources:
+    - url: /hacsfiles/boberopia-cards/boberopia-cards.js
+      type: module
+```
+
+Once the package is accepted into the HACS default store, it will be listed there and the
+custom repository step goes away.
+
+### Manual
+
+1. Download `boberopia-cards.js` from the latest
+   [release](https://github.com/giampierobono/boberopia-cards/releases).
+2. Copy it to `config/www/boberopia-cards.js`.
+3. Add it in **Settings → Dashboards → Resources** as `/local/boberopia-cards.js`, type
+   **JavaScript module**, then reload the browser. In YAML mode add the same entry under
+   `lovelace: resources:` with `url: /local/boberopia-cards.js` and `type: module`.
+
+Requires Home Assistant 2025.5 or later.
+
 ## Creatures
 
 ![All 17 creatures at once: the six whose cards walk them set off along their cards, the others doze, wake up and doze off again in place](docs/images/creatures.gif)
@@ -131,8 +164,8 @@ A creature has five moods, set by its device on every update.
   Every other creature stays where it is: heads on small cards and table rows, and the creatures
   on the switchboard, gauges, event log, camera, gallery, container table and uplink cards.
   Lights, plugs and sensors don't become busy on a dashboard: a light or plug is happy while on
-  and asleep while off, and a sensor never works. Only a panel made about one of them reads its
-  `on` as at work.
+  and asleep while off, and a sensor never works. Only a `boberopia-panel` whose entity is one of
+  them counts its `on` as at work.
 
 - **Weather panels stay awake.** On a `boberopia-panel` with a `weather.*` entity, the creature
   never sleeps or walks: it is happy in calm weather, worried in a storm (`lightning`,
@@ -141,39 +174,6 @@ A creature has five moods, set by its device on every update.
   changes, and never moves otherwise.
 - **Reduced motion.** With `prefers-reduced-motion: reduce` in the system, every creature stays
   still in its mood pose.
-
-## Installation
-
-### HACS (custom repository)
-
-1. In HACS open the three-dot menu, then **Custom repositories**.
-2. Add `giampierobono/boberopia-cards` with the category **Dashboard**.
-3. Find **Boberopia Cards** in HACS, download it and reload the browser.
-
-HACS adds the resource automatically; this is a global setting of Home Assistant, not per
-dashboard. If your dashboards are in YAML mode, add the resource yourself in
-`configuration.yaml`:
-
-```yaml
-lovelace:
-  resources:
-    - url: /hacsfiles/boberopia-cards/boberopia-cards.js
-      type: module
-```
-
-Once the package is accepted into the HACS default store, it will be listed there and the
-custom repository step goes away.
-
-### Manual
-
-1. Download `boberopia-cards.js` from the latest
-   [release](https://github.com/giampierobono/boberopia-cards/releases).
-2. Copy it to `config/www/boberopia-cards.js`.
-3. Add it in **Settings → Dashboards → Resources** as `/local/boberopia-cards.js`, type
-   **JavaScript module**, then reload the browser. In YAML mode add the same entry under
-   `lovelace: resources:` with `url: /local/boberopia-cards.js` and `type: module`.
-
-Requires Home Assistant 2025.5 or later.
 
 ## Strategy
 
@@ -298,8 +298,8 @@ and `--boberopia-cols` (the column count of `boberopia-matrix`). The creatures' 
 mostly fixed in their art; only their blush and a few garden touches follow the variables. The
 font is Fredoka, bundled with the cards, then `Nunito`, `Segoe UI Rounded` and the system font.
 
-A theme can be chosen for the whole app (Profile, or the `frontend.set_theme` action), or per
-view with `theme:` in the view's configuration. A strategy dashboard has no `theme:` option of its
+A theme can be chosen for your profile (Profile > Theme), for everyone with the
+`frontend.set_theme` action, or per view with `theme:` in the view's configuration. A strategy dashboard has no `theme:` option of its
 own: take control of it in the dashboard menu, then add `theme:` to each view.
 
 A blossom variant of the theme. Save it as `themes/boberopia-blossom.yaml` in your configuration

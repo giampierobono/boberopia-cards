@@ -3,9 +3,7 @@
 The advanced cards read their data from entity attributes. Every list is
 defensive: a missing attribute, a non-list, a `null` item, or an item without
 its key shows the card's empty-state line and never throws. Any integration or
-template sensor that produces these shapes works; a small exporter that
-publishes Docker and WireGuard status as Home Assistant sensors is one
-possible source of the Docker and WireGuard sensors.
+template sensor that produces these shapes works.
 
 The shapes are the same as the Bober Terminal cards', so a sensor that feeds a
 `bober-terminal-*` card feeds its `boberopia-*` twin unchanged.

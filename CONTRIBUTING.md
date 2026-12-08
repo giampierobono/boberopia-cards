@@ -7,12 +7,13 @@ npm install
 npm run check   # lint, typecheck, tests, build
 ```
 
-- Cards build on `bober-core`, pinned to an exact tag (`#vX.Y.Z`, never `v1.0.0`). If a card needs
+- Cards build on `bober-core`, pinned to an exact tag (`#vX.Y.Z`, never a branch); today `#v1.2.0`. If a card needs
   logic the core lacks, it is added to the core, never to this set.
 - `npm run check` must be green before every commit. Never use `--no-verify`.
-- `dist/boberopia-cards.js` is committed (HACS installs it from the repository). `npm run check` rebuilds
-  it; commit the rebuilt file with your change. CI fails if the committed bundle is stale.
-- Releases are git tags; nothing is published to HACS while the repo is private.
+- `dist/boberopia-cards.js` is committed. HACS installs the release asset, which the release workflow
+  builds from the same source; `npm run check` rebuilds the bundle, so commit the rebuilt file with your
+  change. CI fails if the committed bundle is stale.
+- Releases are git tags with `boberopia-cards.js` attached as a release asset; HACS installs that asset.
 
 ## Trying it on a real Home Assistant
 
@@ -35,7 +36,6 @@ Copy `.env.example` to `.env`, fill it in and export it (`set -a; . ./.env; set 
   so navigation stays inside the preview. There is no default path. It changes nothing else.
   Any other custom YAML tag fails with an error. It overwrites `preview.local.yaml`; `--keep-first` keeps the existing file's first view
   in front of the generated ones.
-
 - `npm run census -- <viewsDir> <states.json> [--skip sandbox.yaml]` mounts every
   `custom:boberopia-*` card of the view YAML files in `<viewsDir>` in happy-dom (`!include` is
   resolved) and prints, per view, which creatures render whole (`WHOLE:`) and which only as

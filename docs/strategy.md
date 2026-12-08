@@ -2,7 +2,7 @@
 
 Let Boberopia build a whole dashboard from your areas and devices.
 
-1. Go to **Settings, Dashboards, Add dashboard, Boberopia**.
+1. Go to **Settings → Dashboards → Add dashboard → Boberopia**.
 2. Give it a name and create it. Open it.
 
 ## What you get
@@ -34,7 +34,7 @@ With no areas and no supported entities you still get a Home view with a friendl
 | `camera`                              | `boberopia-camera`                          |
 | `image`                               | one `boberopia-gallery`                     |
 
-Sensors are sorted by their attributes, not their current state, so an unavailable sensor still
+Sensors are classified by their attributes, not their current state, so an unavailable sensor still
 gets the right card. Climate cards use the temperature unit of your instance and the
 thermostat's own `min_temp` and `max_temp` as the scale. A thermostat in `heat_cool` mode shows the
 middle of its low/high range as the target. Binary sensors of a problem-type device class

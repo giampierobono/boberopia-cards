@@ -10,22 +10,22 @@ The strategy uses it for thermostats.
 
 ## Options
 
-| Option             | Type                       | Default     | Description                                                                                                                                |
-| ------------------ | -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `entity`           | entity                     | —           | The current value. Without a numeric value the verdict is `No data`.                                                                       |
-| `target_entity`    | entity                     | none        | Entity that gives the target (a number, a select or a thermostat). Ignored when `target` is set.                                           |
-| `title`            | string                     | `Setpoint`  | Title line.                                                                                                                                |
-| `source`           | string                     | —           | Muted text at the right of the title.                                                                                                      |
-| `attribute`        | string                     | state       | Read this attribute of `entity` instead of its state.                                                                                      |
-| `target_attribute` | string                     | state       | Read this attribute of `target_entity` instead of its state.                                                                               |
-| `target`           | number                     | none        | Fixed target. Without any target the verdict is `No target`.                                                                               |
-| `min`              | number                     | `0`         | Left end of the scale.                                                                                                                     |
-| `max`              | number                     | `100`       | Right end of the scale.                                                                                                                    |
-| `unit`             | string                     | entity unit | Text after the numbers.                                                                                                                    |
-| `tolerance`        | number                     | `5`         | Distance from the target that still counts as on target. Twice it is the coral level.                                                      |
-| `decimals`         | number                     | `0`         | Decimals of the numbers.                                                                                                                   |
-| `direction`        | `below`, `above` or `both` | `both`      | Which readings count as off target. `below`: only readings above the target; `above`: only readings below the target; `both`: either side. |
-| `creature`         | string                     | —           | Optional. A creature id (such as `dampling`) to live on the card in place of Thermole.                                                     |
+| Option             | Type                       | Default     | Description                                                                                                                                                              |
+| ------------------ | -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `entity`           | entity                     | —           | The current value. Without a numeric value the verdict is `No data`.                                                                                                     |
+| `target_entity`    | entity                     | none        | Entity that gives the target (a number, a select or a thermostat). Ignored when `target` is set.                                                                         |
+| `title`            | string                     | `Setpoint`  | Title line.                                                                                                                                                              |
+| `source`           | string                     | —           | Muted text at the right of the title.                                                                                                                                    |
+| `attribute`        | string                     | state       | Read this attribute of `entity` instead of its state.                                                                                                                    |
+| `target_attribute` | string                     | state       | Read this attribute of `target_entity` instead of its state.                                                                                                             |
+| `target`           | number                     | none        | Fixed target. Without any target the verdict is `No target`.                                                                                                             |
+| `min`              | number                     | `0`         | Left end of the scale.                                                                                                                                                   |
+| `max`              | number                     | `100`       | Right end of the scale.                                                                                                                                                  |
+| `unit`             | string                     | entity unit | Text after the numbers.                                                                                                                                                  |
+| `tolerance`        | number                     | `5`         | Distance from the target that still counts as on target. Twice it is the coral level.                                                                                    |
+| `decimals`         | number                     | `0`         | Decimals of the numbers.                                                                                                                                                 |
+| `direction`        | `below`, `above` or `both` | `both`      | Which readings count as off target. `below`: the value should stay at or below the target, so only readings above it are off; `above`: the reverse; `both`: either side. |
+| `creature`         | string                     | —           | Optional. A creature id (such as `dampling`) to live on the card in place of Thermole.                                                                                   |
 
 The fill is green within `tolerance` of the target, yellow up to twice that, and coral beyond. The verdict says whether the value is on target, above it or below it. Numbers follow the number format of your Home Assistant profile.
 
