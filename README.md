@@ -499,6 +499,9 @@ The advanced cards read the same attribute shapes as their terminal twins
 
 ## Development
 
+The logic of the cards (config, models, actions, editor) comes from
+[bober-core](https://github.com/giampierobono/bober-core), shared with [Bober Terminal](https://github.com/giampierobono/bober-terminal-cards); this repo holds the look.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, code style, tests, the live dev loop, the
 census and the demo instance. The short version:
 
