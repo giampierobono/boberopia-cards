@@ -130,6 +130,11 @@ const EXPECTED: readonly (readonly [string, string, string])[] = [
     'A robot vacuum lapping its floor tile, a battery bar and command bricks, with Scuttlebot',
   ],
   [
+    'boberopia-lan-devices',
+    'Boberopia LAN Devices',
+    'Devices on the network in rows with a Wiffle head each: address, name, maker, last answer',
+  ],
+  [
     'boberopia-wg-peers',
     'Boberopia WireGuard Peers',
     'WireGuard peers in rows with a Wiffle head each: link, endpoint, handshake, traffic',

@@ -117,6 +117,7 @@ describe('batch B roster', () => {
     [{ cardType: 'boberopia-docker-table' }, 'rackoon'],
     [{ cardType: 'boberopia-uplink' }, 'wiffle'],
     [{ cardType: 'boberopia-wg-peers' }, 'wiffle'],
+    [{ cardType: 'boberopia-lan-devices' }, 'wiffle'],
     [{ deviceClass: 'connectivity' }, 'wiffle'],
     [{ domain: 'binary_sensor', deviceClass: 'connectivity' }, 'wiffle'],
     [{ cardType: 'boberopia-clock' }, 'tockle'],

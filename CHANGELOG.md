@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New card `boberopia-lan-devices`: the devices on the network with address, name, kind, maker, state and last answer, from a sensor with a `devices` attribute.
+
 ## 1.0.0 - 2026-12-07
 
 First release.

@@ -1,7 +1,7 @@
 # Boberopia Cards
 
 Native Lit cards for Home Assistant in cozy pastel bricks, where every device is a little
-creature living on its card. 25 cards, 17 original creatures that wake, work, worry and sleep
+creature living on its card. 26 cards, 17 original creatures that wake, work, worry and sleep
 with your devices, a dashboard strategy that builds a whole dashboard for you, and a matching
 [theme](https://github.com/giampierobono/boberopia-theme).
 
@@ -15,7 +15,7 @@ with your devices, a dashboard strategy that builds a whole dashboard for you, a
 
 ## Features
 
-- 25 cards for tiles, buttons, gauges, tables, logs, cameras, climate, covers and network
+- 26 cards for tiles, buttons, gauges, tables, logs, cameras, climate, covers and network
   status.
 - 17 original creatures. Each device gets the one that fits it, by what the device is: a
   shutter gets Rollipede, a fan Breezle, a lamp Glowmoth. Big cards have a whole creature
@@ -340,6 +340,7 @@ lives on it.
 | [`boberopia-gauges`](docs/cards/boberopia-gauges.md)                 | <img src="docs/images/gauges.png" width="240" alt="boberopia-gauges">                 | Gauges as energy bars with thresholds and a footer of values.             | #009 Peeplet              |
 | [`boberopia-header`](docs/cards/boberopia-header.md)                 | <img src="docs/images/header.png" width="240" alt="boberopia-header">                 | Section title on a brick ledge with a global verdict and the time.        | none, a leaf              |
 | [`boberopia-kv`](docs/cards/boberopia-kv.md)                         | <img src="docs/images/kv.png" width="240" alt="boberopia-kv">                         | Key/value list; tap a row to open its entity.                             | the first row's head      |
+| [`boberopia-lan-devices`](docs/cards/boberopia-lan-devices.md)       | <img src="docs/images/lan-devices.png" width="240" alt="boberopia-lan-devices">       | Devices on the network: address, name, maker and last answer.             |
 | [`boberopia-matrix`](docs/cards/boberopia-matrix.md)                 | <img src="docs/images/matrix.png" width="240" alt="boberopia-matrix">                 | Number table: one row per metric, one brick per period.                   | each row's head           |
 | [`boberopia-number`](docs/cards/boberopia-number.md)                 | <img src="docs/images/number.png" width="240" alt="boberopia-number">                 | Stepper for number and input_number entities.                             | the device's, as a head   |
 | [`boberopia-panel`](docs/cards/boberopia-panel.md)                   | <img src="docs/images/panel.png" width="240" alt="boberopia-panel">                   | Free-form panel: title row, source, templated body and icon.              | the device's              |
@@ -446,7 +447,7 @@ tap_action:
 
 ## Advanced cards
 
-`boberopia-docker-table`, `boberopia-wg-peers`, `boberopia-event-log`,
+`boberopia-docker-table`, `boberopia-wg-peers`, `boberopia-lan-devices`, `boberopia-event-log`,
 `boberopia-restart-button`, `boberopia-panel` and `boberopia-clock` read lists from entity
 attributes or render templates. The attribute shapes, options and examples are in
 [docs/data-formats.md](docs/data-formats.md).

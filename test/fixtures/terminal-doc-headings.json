@@ -24,6 +24,7 @@
       "# Data formats of the advanced cards",
       "## bober-terminal-docker-table",
       "## bober-terminal-wg-peers",
+      "## bober-terminal-lan-devices",
       "## bober-terminal-event-log",
       "## bober-terminal-restart-button",
       "## bober-terminal-panel",
@@ -127,6 +128,13 @@
       "## Tap and hold",
       "## Editor fields"
     ],
+    "docs/cards/bober-terminal-lan-devices.md": [
+      "# bober-terminal-lan-devices",
+      "## Options",
+      "## Examples",
+      "## Tap and hold",
+      "## Editor fields"
+    ],
     "docs/cards/bober-terminal-matrix.md": [
       "# bober-terminal-matrix",
       "## Options",
@@ -207,7 +215,7 @@
   },
   "yamlExamples": {
     "README.md": 4,
-    "docs/data-formats.md": 6,
+    "docs/data-formats.md": 8,
     "docs/cards/bober-terminal-action.md": 2,
     "docs/cards/bober-terminal-button.md": 2,
     "docs/cards/bober-terminal-camera.md": 2,
@@ -232,6 +240,7 @@
     "docs/cards/bober-terminal-tile.md": 2,
     "docs/cards/bober-terminal-uplink.md": 2,
     "docs/cards/bober-terminal-vacuum.md": 2,
-    "docs/cards/bober-terminal-wg-peers.md": 2
+    "docs/cards/bober-terminal-wg-peers.md": 2,
+    "docs/cards/bober-terminal-lan-devices.md": 2
   }
 }

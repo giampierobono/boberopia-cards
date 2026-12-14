@@ -124,7 +124,7 @@ const RULES: MatchRules = {
     'peer',
     'peers',
   ],
-  cardTypes: ['uplink', 'wg-peers'],
+  cardTypes: ['uplink', 'wg-peers', 'lan-devices'],
   deviceClasses: ['connectivity'],
   icons: [
     'wifi',
