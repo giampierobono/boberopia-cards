@@ -7,7 +7,7 @@ npm install
 npm run check   # lint, typecheck, tests, build
 ```
 
-- Cards build on `bober-core`, pinned to an exact tag (`#vX.Y.Z`, never a branch); today `#v1.2.0`. If a card needs
+- Cards build on `bober-core`, pinned to an exact tag (`#vX.Y.Z`, never a branch); today `#v1.3.0`. If a card needs
   logic the core lacks, it is added to the core, never to this set. The core documents the options,
   model and methods of every logic class in its [card pages](https://github.com/giampierobono/bober-core#card-catalogue), and the rest in
   [shared modules](https://github.com/giampierobono/bober-core/blob/main/docs/modules.md) and [dashboard strategy](https://github.com/giampierobono/bober-core/blob/main/docs/strategy.md).
