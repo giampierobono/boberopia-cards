@@ -1,11 +1,11 @@
 {
-  "source": "bober-terminal-cards main at a573b9b: the ATX headings of README.md, docs/data-formats.md and docs/cards/*.md, and how many yaml examples each has",
+  "source": "bober-terminal-cards main at f3ccd6f: the ATX headings of README.md, docs/data-formats.md and docs/cards/*.md, and how many yaml examples each has",
   "files": {
     "README.md": [
       "# Bober Terminal Cards",
       "## Features",
       "## Installation",
-      "### HACS (custom repository)",
+      "### HACS",
       "### Manual",
       "## Strategy",
       "### Options",
