@@ -517,3 +517,5 @@ npm run demo:down
 
 The cards bundle Fredoka, copyright 2016 The Fredoka Project Authors, under the
 [SIL Open Font License 1.1](https://openfontlicense.org).
+
+<p align="center">Made with ❤️ for Lauren</p>
