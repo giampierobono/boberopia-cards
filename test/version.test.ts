@@ -9,9 +9,9 @@ it('__VERSION__ in the build comes from package.json', () => {
   expect(config.define?.__VERSION__).toBe(JSON.stringify(pkg.version));
 });
 
-it('is release 1.1.0 and announces itself with a banner', () => {
+it('is release 1.1.1 and announces itself with a banner', () => {
   const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
-  expect(pkg.version).toBe('1.1.0');
+  expect(pkg.version).toBe('1.1.1');
   expect(readFileSync('src/index.ts', 'utf8')).toContain(
     'console.info(`BOBEROPIA-CARDS ${__VERSION__}`)',
   );

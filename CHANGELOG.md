@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 - 2026-12-18
+
+- The README explains how to install from the HACS default store, without adding a custom repository.
+- Documentation only: the cards work exactly as before.
+
 ## 1.1.0 - 2026-12-14
 
 - New card `boberopia-lan-devices`: the devices on the network with address, name, kind, maker, state and last answer, from a sensor with a `devices` attribute.

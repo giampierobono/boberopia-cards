@@ -37,7 +37,8 @@ with your devices, a dashboard strategy that builds a whole dashboard for you, a
 
 ### HACS
 
-1. In HACS, search for **Boberopia Cards**.
+1. In HACS (**Settings → Marketplace** on recent Home Assistant versions), search for
+   **Boberopia Cards**.
 2. Download it and reload the browser.
 
 HACS adds the resource automatically; this is a global setting of Home Assistant, not per
