@@ -142,6 +142,8 @@ still counts, by its entity id.
 
 A creature has five moods, set by its device on every update.
 
+![Scuttlebot on the vacuum card: asleep on its dock, walking while the robot cleans, worried and asking for help when it gets stuck, then heading home and back to sleep](docs/images/scuttlebot-story.gif)
+
 | Mood    | When                                                                                                                                                                                                                                               | What it does                                                                                                                                                      |
 | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Happy   | The device is up and fine: `on`, `open`, `playing`, `cleaning`, `heat`, `cool`, `auto`, a value within its thresholds, a finished cooking cycle. On the fan, vacuum and panel cards `on` and `cleaning` mean at work, so they count as busy there. | Smiles and plays its little idle gesture in place, blinking now and then.                                                                                         |
